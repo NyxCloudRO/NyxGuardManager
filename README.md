@@ -10,6 +10,9 @@ Manage TLS, reverse proxy routes and application security policies on your own L
 
 [Install](#installation) · [Upgrade](#update-in-place) · [Release notes](release-source/6.0.0/RELEASE-NOTES.md) · [Monitoring](docs/monitoring.md) · [Product site](https://nyxcloud.ro/nyxguard/)
 
+> [!IMPORTANT]
+> 6.0.0 is temporarily withdrawn while upgrade and first-installation corrections are qualified. The [5.0.17 release](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/v5.0.17) is the current stable download.
+
 ## Major Release 6.0.0
 
 <table>
