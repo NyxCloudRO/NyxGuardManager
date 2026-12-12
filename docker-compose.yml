@@ -1,7 +1,7 @@
 services:
   nyxguard-manager:
     container_name: nyxguard-manager
-    image: nyxmael/nyxguardmanager:5.0.17
+    image: nyxmael/nyxguardmanager:6.0.0@sha256:f24ac17510ef07b1f54ff79c5ff904acd7e9700ce69517913f42826c12a8008f
     restart: unless-stopped
     ports:
       - "80:80"
@@ -26,13 +26,10 @@ services:
       # Persistent access-portal session. Chromium caps persistent cookies at 400 days.
       NYXGUARD_ACCESS_SESSION_TTL_SEC: "34560000"
     # Manager readiness is inherited from the accepted image.
-    group_add:
-      - "${DOCKER_SOCK_GID:?Set DOCKER_SOCK_GID to the numeric GID of /var/run/docker.sock}"
     volumes:
       - nyxguard_data:/data
       - ./.maintenance/run:/run/nyxguard-storage:ro
       - nyxguard_letsencrypt:/etc/letsencrypt
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - /etc/localtime:/etc/localtime:ro
       - /proc/1/net/arp:/host/proc/net/arp:ro
       - nyxguard_vpn_auth:/run/nyxguard-vpn-auth:ro
@@ -42,7 +39,7 @@ services:
 
   vpn-client-agent:
     container_name: nyxguard-vpn-agent
-    image: nyxmael/nyxguardmanager-vpn-agent:5.0.2
+    image: nyxmael/nyxguardmanager-vpn-agent:5.0.2-hardened.1@sha256:2f6bd38cba14cd518e440be75dc48bb133bc40af9cddaa75d4f9fb056b4dd2ca
     restart: unless-stopped
     network_mode: "service:nyxguard-manager"
     cap_add:
@@ -67,7 +64,7 @@ services:
 
   db:
     container_name: nyxguard-db
-    image: jc21/mariadb-aria:latest
+    image: nyxmael/nyxguardmanager-mariadb:10.11.20@sha256:d864443ca120a650b605187d0f806b735070720e96451ad320e87778220b985c
     command: ["--skip-innodb=0", "--innodb=ON", "--innodb-flush-log-at-trx-commit=1"]
     restart: unless-stopped
     environment:

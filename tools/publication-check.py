@@ -9,11 +9,15 @@ def require(condition,message):
 version=(ROOT/'.version').read_text().strip();policy_file=ROOT/f'release-source/{version}/internal/release-policy.json';policy=json.loads(policy_file.read_text());agent=policy['agent']
 require(policy['version']==version,'Current release policy differs from .version')
 compose=(ROOT/'docker-compose.yml').read_text();readme=(ROOT/'README.md').read_text()
-require(f'image: nyxmael/nyxguardmanager:{version}' in compose,'Compose Manager version is stale')
-require(f'image: nyxmael/nyxguardmanager-vpn-agent:{agent}' in compose,'Compose Agent version differs from release policy')
-manual=readme.split('```yaml',1)[1].split('```',1)[0]
-require(f'image: nyxmael/nyxguardmanager:{version}' in manual,'README manual Compose Manager version is stale')
-require(f'image: nyxmael/nyxguardmanager-vpn-agent:{agent}' in manual,'README Agent version differs from release policy')
+images=set(re.findall(r'^\s*image:\s*([^\s]+)',compose,re.MULTILINE))
+manager=f'nyxmael/nyxguardmanager:{version}'
+agent_image=policy.get('agentImage') or f'nyxmael/nyxguardmanager-vpn-agent:{agent}'
+database=policy.get('database',{}).get('image')
+require(any(re.fullmatch(re.escape(manager)+r'@sha256:[a-f0-9]{64}',ref) for ref in images),
+        'Compose Manager version and registry digest are required')
+require(agent_image in images,'Compose Agent image differs from release policy')
+require(database in images,'Compose database image differs from release policy')
+require('(docker-compose.yml)' in readme,'README must link to the current Compose references')
 for name in ['upgrade/README.md','release-source/README.md']:
  require(f'Current Manager release: **{version}**' in (ROOT/name).read_text(),f'{name}: current release overview is stale')
 for name in ['install.sh','update.sh']:

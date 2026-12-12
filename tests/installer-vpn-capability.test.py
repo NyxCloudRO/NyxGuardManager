@@ -6,8 +6,9 @@ class InstallerVPNCapability(unittest.TestCase):
     def install(self, usable=True, preparation=False, virt='none', kernel='generic', required=False):
         with tempfile.TemporaryDirectory() as directory:
             script = (ROOT / 'install.sh').read_text().rsplit('\nmain "$@"', 1)[0]
+            script = script.replace('[[ -d /run/systemd/system ]] && have_cmd systemctl', 'have_cmd systemctl', 1)
             script += r'''
-for function in install_base_packages install_docker install_node_exporter ensure_install_dir ensure_env ensure_socket_gid ensure_vault_key write_compose_file write_version_file; do
+for function in need_root install_base_packages install_docker ensure_install_dir ensure_env ensure_socket_gid ensure_vault_key write_compose_file write_version_file verify_tun_interface; do
   eval "$function() { :; }"
 done
 have_cmd() { return 0; }
@@ -21,9 +22,10 @@ uname() { echo "$TEST_KERNEL"; }
 hostname() { echo 192.0.2.1; }
 docker() {
   if [[ "$1 $2" == "volume ls" ]]; then return 0;
+  elif [[ "$1 $2" == "image inspect" && "$*" == *'org.nyxguard.host-observation'* ]]; then echo '<no value>';
   elif [[ "$1 $2" == "image inspect" ]]; then echo 5.0.4;
   elif [[ "$1" == inspect ]]; then echo healthy;
-  elif [[ "$1" == run && "$*" == *'console.log(p.agent)'* ]]; then echo 5.0.0;
+  elif [[ "$1" == run && "$*" == *'console.log(JSON.stringify(p))'* ]]; then echo '{"version":"5.0.4","agent":"5.0.0"}';
   else echo "DOCKER $*"; fi
 }
 start_vpn_stack() { echo VPN_STACK; }

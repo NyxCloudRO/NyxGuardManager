@@ -270,6 +270,7 @@ ensure_vault_key() {
 write_compose_file() {
   local image_ref="$1"
   local vpn_agent_ref="$2"
+  local database_ref="$3"
 
   cat >"${INSTALL_DIR}/docker-compose.yml" <<'YAML'
 services:
@@ -337,7 +338,7 @@ services:
 
   db:
     container_name: __INSTANCE__-db
-    image: jc21/mariadb-aria:latest
+    image: __DATABASE_IMAGE_REF__
     command: ["--skip-innodb=0", "--innodb=ON", "--innodb-flush-log-at-trx-commit=1"]
     restart: unless-stopped
     environment:
@@ -366,6 +367,7 @@ YAML
   sed -i "s|__INSTANCE__|${INSTANCE}|g;s|__VAULT_DIR__|${VAULT_DIR}|g;s|__HTTP_PORT__|${HTTP_PORT}|g;s|__HTTPS_PORT__|${HTTPS_PORT}|g;s|__ADMIN_PORT__|${ADMIN_PORT}|g" "${INSTALL_DIR}/docker-compose.yml"
   sed -i "s|__IMAGE_REF__|${image_ref}|g" "${INSTALL_DIR}/docker-compose.yml"
   sed -i "s|__VPN_AGENT_IMAGE_REF__|${vpn_agent_ref}|g" "${INSTALL_DIR}/docker-compose.yml"
+  sed -i "s|__DATABASE_IMAGE_REF__|${database_ref}|g" "${INSTALL_DIR}/docker-compose.yml"
 }
 
 write_version_file() {
@@ -483,30 +485,61 @@ main() {
   fi
   [[ "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$image_ref")" == "${selected_tag#v}" ]] || { echo "ERROR: Target artifact version differs." >&2; return 1; }
   docker run --rm --network none --no-healthcheck --entrypoint node -e ACCEPTED_VERSION="${selected_tag#v}" "$image_ref" -e 'const fs=require("fs");if(JSON.parse(fs.readFileSync("/app/package.json")).version!==process.env.ACCEPTED_VERSION||process.env.NPM_BUILD_VERSION!==process.env.ACCEPTED_VERSION)process.exit(1)' || { echo "ERROR: Target runtime version identity differs." >&2; return 1; }
-  local policy_agent
-  policy_agent="$(docker run --rm --network none --no-healthcheck --entrypoint node "$image_ref" -e 'try {const p=require("/app/internal/release-policy.json");if(p.version!==process.env.NPM_BUILD_VERSION)process.exit(1);console.log(p.agent)}catch(e){process.exit(2)}')" || policy_agent="$(vpn_agent_tag_for_manager "$selected_tag")"
+  local policy policy_agent policy_agent_image database_ref database_image database_repository database_version host_observation
+  database_ref='jc21/mariadb-aria:latest'
+  host_observation="$(docker image inspect -f '{{index .Config.Labels "org.nyxguard.host-observation"}}' "$image_ref")"
+  if policy="$(docker run --rm --network none --no-healthcheck --entrypoint node "$image_ref" -e 'const p=require("/app/internal/release-policy.json");if(p.version!==process.env.NPM_BUILD_VERSION)process.exit(1);console.log(JSON.stringify(p))')"; then
+    policy_agent="$(jq -r '.agent // empty' <<< "$policy")"
+    policy_agent_image="$(jq -r '.agentImage // empty' <<< "$policy")"
+    if [[ "$(jq -r '.database.image | type' <<< "$policy")" != null ]]; then
+      database_ref="$(jq -r '.database.image' <<< "$policy")"
+      [[ "$database_ref" =~ ^(mariadb|nyxmael/nyxguardmanager-mariadb):(10\.11\.[0-9]+)@(sha256:[a-f0-9]{64})$ ]] || { echo 'ERROR: Invalid MariaDB release digest.' >&2; return 1; }
+      database_repository="${BASH_REMATCH[1]}"
+      database_version="${BASH_REMATCH[2]}"
+      docker pull "$database_ref"
+      docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$database_ref" | grep -Fxq "${database_repository}@${database_ref##*@}" || { echo 'ERROR: MariaDB image digest differs.' >&2; return 1; }
+      database_image="$(docker image inspect -f '{{.Id}}' "$database_ref")"
+      docker run --rm --network none --entrypoint mariadbd "$database_image" --version | grep -Fq " ${database_version}-MariaDB" || { echo 'ERROR: MariaDB executable version differs.' >&2; return 1; }
+    fi
+  else
+    policy_agent="$(vpn_agent_tag_for_manager "$selected_tag")"
+  fi
   is_semver "$policy_agent" || { echo 'ERROR: No valid Agent compatibility contract.' >&2; return 1; }
-  vpn_agent_ref="${VPN_AGENT_REPO}:${policy_agent}"
+  if [[ -n "${policy_agent_image:-}" ]]; then
+    [[ "$policy_agent_image" =~ ^nyxmael/nyxguardmanager-vpn-agent:([a-z0-9._-]+)@(sha256:[a-f0-9]{64})$ ]] || { echo 'ERROR: Invalid Agent release digest.' >&2; return 1; }
+    vpn_agent_ref="$policy_agent_image"
+  else
+    vpn_agent_ref="${VPN_AGENT_REPO}:${policy_agent}"
+  fi
   if [[ "$vpn_enabled" == 1 ]]; then
     docker pull "$vpn_agent_ref"
+    if [[ -n "${policy_agent_image:-}" ]]; then
+      docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$vpn_agent_ref" | grep -Fxq "nyxmael/nyxguardmanager-vpn-agent@${vpn_agent_ref##*@}" || { echo 'ERROR: Agent image digest differs.' >&2; return 1; }
+      [[ "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$vpn_agent_ref")" == "$policy_agent" ]] || { echo 'ERROR: Agent version differs.' >&2; return 1; }
+    fi
     if ! verify_tun_interface "$vpn_agent_ref"; then
       print_tun_warning
       [[ "$REQUIRE_VPN" != 1 ]] || { echo "ERROR: TUN interface creation failed." >&2; return 1; }
       vpn_enabled=0
     fi
   fi
-  ensure_socket_gid
+  if [[ "$host_observation" != 1 ]]; then
+    ensure_socket_gid
+  fi
   ensure_vault_key
 
-  write_compose_file "${image_ref}" "${vpn_agent_ref}"
+  write_compose_file "${image_ref}" "${vpn_agent_ref}" "${database_ref}"
   if version_at_least "${selected_tag}" "5.0.17"; then
     install -d -m 700 "${INSTALL_DIR}/.maintenance"
     install -d -m 755 "${INSTALL_DIR}/.maintenance/run"
-    python3 - "${INSTALL_DIR}" <<'NYX_STORAGE_MOUNT'
+    python3 - "${INSTALL_DIR}" "$host_observation" <<'NYX_STORAGE_MOUNT'
 import pathlib,sys
 p=pathlib.Path(sys.argv[1])/"docker-compose.yml"
 s=p.read_text();needle="      - nyxguard_data:/data"
 assert s.count(needle)==1
+if sys.argv[2]=="1":
+ s="".join(line for line in s.splitlines(keepends=True)
+           if line.strip()!="group_add:" and "DOCKER_SOCK_GID:?" not in line and "/var/run/docker.sock:" not in line)
 p.write_text(s.replace(needle,needle+"\n      - "+sys.argv[1]+"/.maintenance/run:/run/nyxguard-storage:ro"))
 NYX_STORAGE_MOUNT
   fi
@@ -529,14 +562,31 @@ NYX_STORAGE_MOUNT
     sleep 2
   done
   [[ "$ready" == 1 ]] || { echo 'ERROR: Manager/database readiness failed.' >&2; return 1; }
+  if [[ -n "${database_image:-}" && "$(docker inspect -f '{{.Image}}' "${INSTANCE}-db")" != "$database_image" ]]; then
+    echo 'ERROR: The running database differs from the accepted MariaDB image.' >&2
+    return 1
+  fi
   docker exec "${INSTANCE}-manager" nginx -t >/dev/null 2>&1
   install_systemd_unit "${vpn_enabled}"
   if version_at_least "${selected_tag}" "5.0.17"; then
     local storage_installer
     storage_installer="$(mktemp)"
     chmod 700 "${storage_installer}"
-    docker cp "${INSTANCE}-manager:/app/internal/install-storage-host.py" "${storage_installer}"
-    python3 "${storage_installer}" "${INSTALL_DIR}" "${INSTANCE}-manager"
+    if [[ "$host_observation" == 1 ]]; then
+      local observation_image observation_source
+      observation_image="$(docker image inspect -f '{{.Id}}' "$image_ref")"
+      observation_source="$(docker create --network none --no-healthcheck "$observation_image")"
+      if ! docker cp "${observation_source}:/app/internal/install-storage-host.py" "${storage_installer}"; then
+        docker rm -v "$observation_source" >/dev/null
+        rm -f "$storage_installer"
+        return 1
+      fi
+      docker rm -v "$observation_source" >/dev/null
+      python3 "${storage_installer}" "${INSTALL_DIR}" "${INSTANCE}-manager" "$observation_image"
+    else
+      docker cp "${INSTANCE}-manager:/app/internal/install-storage-host.py" "${storage_installer}"
+      python3 "${storage_installer}" "${INSTALL_DIR}" "${INSTANCE}-manager"
+    fi
     rm -f "${storage_installer}"
   fi
 

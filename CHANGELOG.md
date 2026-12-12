@@ -1,3 +1,38 @@
+# NyxGuard Manager changelog
+
+## 6.0.0
+
+### Interface and daily operations
+
+- Redesigned the Dashboard, application navigation, reports and dialogs. Related actions and details remain accessible in the workflow, including on shorter screens.
+- The Custom Locations step in Add and Edit Proxy Host now fits the content more naturally, avoiding needless scrolling in small forms.
+- Preserved six language choices and persistent account language preferences. Retired the previous theme selector and its individual appearance presets.
+
+### Dashboard, traffic and monitoring
+
+- Refreshed Dashboard traffic and resource views and clarified the distinction between upstream HTTP responses and enforcement events.
+- Geographic indicators follow the selected chart interval. Empty windows clear old indicators and multiple observations from the same country use one indicator.
+- Improved time-window consistency and bounded retained-traffic lookups. Historical results reflect retained observations, available data sources and retention settings.
+- Released optional Grafana Dashboard 2.0.0 with the established integration. Existing users can intentionally import the new dashboard and preserve external datasource configuration.
+
+### Accounts, access and application protection
+
+- Expanded local account security with TOTP, WebAuthn, account recovery and session controls. Fresh installations initialize the first administrator using a host-generated setup token.
+- Refined delegated permissions, protected-app access and Access Policy credential storage. Existing supported browser and native Basic workflows remain available, including encrypted configuration backups.
+- Hardened trusted proxy handling and gave configuration activation a verified transactional path with recovery. Existing WAF, SQL Shield, DDoS Protection, Bot Defence, GlobalGate, GeoIP and Traffic Rules carry forward.
+- Scoped Docker observation and storage operations through a dedicated host service. The standard deployment removes the Manager container's raw Docker socket mount.
+
+### Runtime, reliability and performance
+
+- Updated OpenResty, Node, SQLite, cURL, Expat and other dependencies. Optional multi-site WireGuard uses the hardened Agent 5.0.2 image.
+- Moved to patched MariaDB 10.11.20 and Schema 51, including account security and transactional storage changes. Supported upgrades preserve the existing data volumes and service configuration.
+- In the matched fixture, combined Dashboard chart and geography p95 latency fell about 58%. Protected traffic held steady in the controlled repeat, credential processing used less cumulative CPU and peak Manager memory, and measured policy activation improved. Results depend on workload and data coverage, with some individual queries retaining latency trade-offs.
+- Improved startup and recovery checks, cold backup verification and preservation of the accepted database, proxy configuration, TLS, monitoring, and VPN identity.
+
+### Upgrade from 5.x
+
+The supported host updater accepts Manager 5.0.0–5.0.17 with the expected starting schema. Schedule downtime, take an independent backup and allow space for verified recovery. Plan to sign in again after the credential transition. Review the [upgrade procedure](docs/upgrade-6.0.0.md) and [recovery guidance](docs/advanced-recovery.md) before applying the release.
+
 # NyxGuard Manager v5.0.17
 
 ## Added

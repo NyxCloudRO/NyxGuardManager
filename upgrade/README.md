@@ -1,6 +1,6 @@
 # Public host updater
 
-Current Manager release: **5.0.17**, compatible VPN Agent **5.0.2**, schema **49**. The self-contained `update.sh` supports the published 5.0.0–5.0.12 source/schema policy, verifies a cold backup, and replaces application code using existing Compose services and storage. It does not download handover helpers. See [application lifecycle](../docs/application-lifecycle.md).
+Current Manager release: **6.0.0**, compatible hardened VPN Agent **5.0.2**, patched MariaDB **10.11.20**, schema **51**. See the [current release guide](../docs/upgrade-6.0.0.md). Historical source and recovery paths follow.
 
 
 ## Historical adapter and runtime provenance through 5.0.9

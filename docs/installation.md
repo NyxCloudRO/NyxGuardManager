@@ -1,54 +1,42 @@
 # Installation and operating system compatibility
 
-Candidate Manager release: **5.0.14**, compatible VPN Agent **5.0.2**, schema **49**. See [candidate qualification](validation-5.0.14.md) for focused acceptance; the historical OS evidence below remains distinct.
-
-Use the [README installation commands](../README.md#installation) for a root shell or an ordinary user with sudo privileges. Existing installations use the [guarded update procedure](../README.md#update-in-place).
+NyxGuard Manager **6.0.0** uses patched MariaDB **10.11.20**, schema **51**, and optional compatible VPN Agent **5.0.2**. Existing users should follow the [6.0.0 upgrade procedure](upgrade-6.0.0.md).
 
 ## Supported operating systems
 
-| Operating system | Official support | Historical validation | 5.0.11 OS retesting |
-| --- | --- | --- | --- |
-| Ubuntu 22.x | Supported | Working installs recorded in 3.0.0 | No new OS-specific validation claimed |
-| Ubuntu 24.x | Supported | Working installs recorded in 3.0.0; 5.0.7 runtime install with existing packages | No new OS-specific validation claimed |
-| Ubuntu 25.x | Supported | Advertised as tested in the historical README; detailed acceptance not recovered | No new OS-specific validation claimed |
-| Ubuntu 26.04 LTS | Supported | 26.04.1 runtime, startup/reboot and VPN accepted in 5.0.4 | No new OS-specific validation claimed |
-| Debian 12 | Supported | Working installs recorded in 3.0.0; 5.0.7 privilege/package checks | No new OS-specific validation claimed |
-| Debian 13 | Supported | Working installs recorded in 3.0.0 | Controlled runtime/upgrade checks; fresh-host OS retesting not claimed |
+The official 6.0.0 image set is Linux amd64. Use systemd, Docker Engine and Compose v2 on a maintained Ubuntu or Debian release.
 
-Support carries forward independently of hotfix retesting. The [compatibility evidence below](#compatibility-evidence) records the evidence and configuration limits; [historical 5.0.11 coverage](validation-5.0.11.md) and [5.0.14 candidate coverage](validation-5.0.14.md) distinguish executed tests. Historical family labels do not certify every point release.
+| Distribution | Support and validation |
+| --- | --- |
+| Ubuntu 22.04 LTS | Supported. Earlier NyxGuard installations established the distribution-family baseline. |
+| Ubuntu 24.04 LTS | Supported. A 24.04.5 host ran the 6.0.0 operational qualification. Version 5.0.12 also passed native fresh-install and VPN checks on this host family. |
+| Ubuntu 26.04 LTS | Supported. Version 5.0.4 was verified on 26.04.1 for installer, startup/reboot and VPN operation. |
+| Debian 12 | Supported under Debian's current lifecycle. Earlier releases verified installation and prerequisite resolution. |
+| Debian 13 | Supported. Earlier releases established working installs and a controlled historical update and rollback on this family. |
+| Ubuntu 25.04 and 25.10 | Historical releases. Both reached the end of their standard maintenance period in 2026. Move to a maintained release. |
 
-For 5.0.12, native Ubuntu 24.04.5 fresh installations passed with stock installer deadlines, including Manager-only without TUN and Manager plus Agent with TUN. Required-VPN rejection, later Agent activation and same-version no-op were also checked.
+See the distribution-maintained [Ubuntu release cycle](https://ubuntu.com/about/release-cycle) and [Debian release information](https://www.debian.org/releases/) for current maintenance coverage. Qualification on one release family or environment covers the recorded checks. Historical details are linked in [5.0.7 validation](validation-5.0.7.md), [5.0.9 validation](validation-5.0.9.md) and [5.0.4 release notes](../release-source/5.0.4/RELEASE-NOTES.md#ubuntu-2604-lts).
 
-The installer requires Ubuntu or Debian, apt-get and a running systemd host; it prepares Docker/Compose dependencies. VPN also requires usable host TUN and a reachable WireGuard endpoint. Restricted guests without TUN can run Manager and MariaDB without VPN. Other distributions and versions outside this matrix have no established official support; manual Docker deployment is an evaluation path, not a support guarantee.
+## Install
 
-## Compatibility evidence
+On a fresh system, install `ca-certificates` and `curl` if needed. Review the [installer](../install.sh), then use the [root or sudo command](../README.md#installation). The installer prepares Docker/Compose and the scoped observation service. It refuses to overwrite an existing application volume or vault key.
 
-The matrix restores the established support contract; the focused hotfix test list does not replace it.
+The default proxy listener ports are TCP 80/443, while HTTPS administration uses TCP 8443. Keep the administration surface on a trusted network. Let's Encrypt HTTP-01 requires inbound TCP 80. DNS challenges require credentials for a supported DNS provider. Preserve CA verification when administering a deployed TLS endpoint.
 
-- **Ubuntu 22.x, Ubuntu 24.x, Debian 12 and Debian 13:** the [3.0.0 changelog](../CHANGELOG.md#300---2026-02-10) records confirmed working installs. The [historical README](https://github.com/NyxCloudRO/NyxGuardManager/blob/3120d1d0dc7ae3a8de6b1d4906eb96b7165010b5/README.md#supported-distributions) also records these supported families, including Debian 13 production-style validation. These are historical published results; current-release coverage is recorded separately.
-- **Ubuntu 25.x:** the maintainer's [support-matrix change](https://github.com/NyxCloudRO/NyxGuardManager/commit/643f73df90b9bfde33915c8e01e202cf7e45feff) explicitly advertised this family as tested; it remained in subsequent release matrices. The reviewed history did not recover detailed acceptance results or exact 25.x point releases. Official support is retained without inventing those details.
-- **Ubuntu 26.04 LTS:** the [5.0.4 release notes](../release-source/5.0.4/RELEASE-NOTES.md#ubuntu-2604-lts) record accepted Manager/MariaDB operation, installer execution with distribution Docker/Compose packages, schema 45, application APIs, systemd startup and reboot persistence on 26.04.1. VPN acceptance required usable TUN and included handshakes, connectivity and restart/reboot checks.
-- **Later focused coverage:** [5.0.7](validation-5.0.7.md) records Ubuntu 24.04 runtime installation with existing packages and Debian 12 privilege/package resolution. These checks are narrower than full fresh-host validation. [5.0.8](validation-5.0.8.md) records upgrade, recovery and host-contract tests and explicitly states their limits; it does not establish new fresh-host acceptance for every OS in the matrix.
+Use the [Compose reference](../docker-compose.yml) to inspect the exact images. Standard host provisioning through the installer also creates the protected vault key, maintenance socket directory and host service.
 
-The [installer](../install.sh) checks distribution identity (Ubuntu/Debian), apt-get availability and a running systemd host; it does not filter OS version numbers. That broad check is an installation prerequisite, not evidence that every release or derivative is officially supported. The 5.0.14 host workflow is documented in [application lifecycle](application-lifecycle.md); historical compatibility evidence remains unchanged.
+## Initialize the administrator
 
-The [5.0.9 validation guide](validation-5.0.9.md) records the isolated Debian 13 existing-data upgrade, verified rollback/retry and focused contracts. It does not claim fresh-host installation across the matrix.
-
-## Prerequisites and manual installation
-
-The one-line installer needs `curl`, trusted CA certificates and root privileges. On a minimal host, prepare the download tools first:
+Open the administration URL printed by the installer. Generate a short-lived first-run token on the host:
 
 ```bash
-apt-get update
-apt-get install -y ca-certificates curl
+docker exec -u 0 -w /app nyxguard-manager node scripts/auth-console.mjs setup-token
 ```
 
-Ordinary sudo users prefix both commands with `sudo`. Then use the [root or sudo one-line command](../README.md#installation). To review the script before executing it, download it with `curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/install.sh -o /tmp/nyxguard-install.sh`, inspect it, then run `bash /tmp/nyxguard-install.sh` as root (or `sudo bash /tmp/nyxguard-install.sh`). Manual Docker Compose installation remains in the [README](../README.md#docker-deployment).
+For custom installations, substitute their Manager container name. Enter the token in the browser's setup screen, set an administrator identity and password, and finish the security setup. Store the generated recovery material offline and sign in.
 
-Current installation and update commands, storage identities and version pinning are documented in [application lifecycle](application-lifecycle.md).
+## Optional VPN
 
-### Readiness command retries
+Allow usable `/dev/net/tun` and connectivity to the remote WireGuard peer. Restricted guests can run Manager and MariaDB without VPN. Toggle the installer behavior with `NYXGUARD_VPN=off` or `NYXGUARD_VPN=required` when invoking a downloaded installer. The default `auto` enables VPN when TUN is usable.
 
-The host updater retries temporary Docker lookup, inspection and acceptance-command failures within the existing bounded readiness window. Each command retains its independent timeout. Diagnostics identify the command category without recording credentials or command arguments. Confirmed service exits and startup failures still trigger rollback.
-
-Set `NYXGUARD_READINESS_TIMEOUT_SECONDS` to an integer between 1 and 1800 to set the global readiness deadline. The target startup policy still enforces its idle limits; health, application readiness, database and Nginx acceptance remain required. Backups and rollback are unchanged.
+[VPN activation guide](vpn-client.md#host-tun-prerequisite) · [System sizing](../README.md#system-requirements)

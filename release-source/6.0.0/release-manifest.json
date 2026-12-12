@@ -1,0 +1,24 @@
+{
+  "managerVersion": "6.0.0",
+  "architecture": "linux/amd64",
+  "databaseSchema": 51,
+  "components": {
+    "manager": {
+      "version": "6.0.0",
+      "image": "nyxmael/nyxguardmanager:6.0.0@sha256:f24ac17510ef07b1f54ff79c5ff904acd7e9700ce69517913f42826c12a8008f"
+    },
+    "vpnAgent": {
+      "version": "5.0.2",
+      "image": "nyxmael/nyxguardmanager-vpn-agent:5.0.2-hardened.1@sha256:2f6bd38cba14cd518e440be75dc48bb133bc40af9cddaa75d4f9fb056b4dd2ca"
+    },
+    "database": {
+      "version": "10.11.20",
+      "image": "nyxmael/nyxguardmanager-mariadb:10.11.20@sha256:d864443ca120a650b605187d0f806b735070720e96451ad320e87778220b985c"
+    }
+  },
+  "grafanaDashboard": {
+    "version": "2.0.0",
+    "uid": "nyxguard-monitoring-v2",
+    "sha256": "008166ba692490171c619baee319c5058e9cf58f7ce6579970799db055191151"
+  }
+}

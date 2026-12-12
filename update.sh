@@ -113,7 +113,8 @@ def verify_database_identity(m,rollback=False):
   if current['Id']!=m['database_id']:raise RuntimeError('Database container identity changed')
  else:
   if expected and current['Id']!=expected:raise RuntimeError('Database container changed after the controlled engine transition')
-  if current['Image']!=m['database_image']:raise RuntimeError('Database image changed during engine transition')
+  image=m['database_image'] if rollback else m.get('database_active_image',m['database_image'])
+  if current['Image']!=image:raise RuntimeError('Database image differs from the verified transition')
   mounts=sorted((x['Type'],x['Source'],x['Destination'],x.get('RW',False))for x in current['Mounts'])
   if mounts!=[tuple(x)for x in m['database_mounts']]:raise RuntimeError('Database mounts changed during engine transition')
 
@@ -121,7 +122,7 @@ def version(c):
  v=docker('exec',c,'node','-e','console.log(require("/app/package.json").version)',capture=True).strip();semver(v);return v
 
 STARTUP_STATUS=r'''
-try {const s=JSON.parse(require('fs').readFileSync('/tmp/nyxguard-startup.json','utf8'));
+try {const s=require('/app/internal/startup-status-reader.cjs')();
 const phases=['startup','migration-schema','migration-start','migration-finished','migration-schema-counted','migration-schema-columns','migration-schema-category-index','migration-schema-actor-index','migration-schema-action-index','migration-audit','migration-rules','migration-history','migration-event-center','migration-event-center-columns','migration-event-center-noise-index','migration-event-center-time-index','migration-history-index','migration-complete','setup','configuration','schema','nginx','ip-ranges','ready','failed'];
 console.log(JSON.stringify({phase:phases.includes(s.phase)?s.phase:'initialization',units:Number.isSafeInteger(s.units)&&s.units>=0?s.units:0,total:Number.isSafeInteger(s.total)&&s.total>=0?s.total:0,complete:s.complete===true,failed:s.failed===true,attempt:typeof s.attempt==='string'?s.attempt:null,migration:typeof s.migration==='string'&&/^[A-Za-z0-9_.-]+$/.test(s.migration)?s.migration:null,migrationStatus:['running','complete','failed'].includes(s.migrationStatus)?s.migrationStatus:null}));
 } catch {console.log('null');}
@@ -168,7 +169,7 @@ def health(m,readiness=None):
     if c['State']['Status'] in ('exited','dead'):raise RuntimeError('Service exited during readiness: '+svc)
     if not c['State']['Running'] or (svc!='db' and status!='healthy'):good=False
    now=time.monotonic()
-   if manager and manager['State']['Running'] and now-last_sample>=5:
+   if readiness and manager and manager['State']['Running'] and now-last_sample>=5:
     try:progress=json.loads(docker('exec',manager['Id'],'node','-e',STARTUP_STATUS,capture=True,timeout=command_budget()))
     except (RuntimeError,ValueError,subprocess.TimeoutExpired) as error:
      progress=None
@@ -237,12 +238,19 @@ def health(m,readiness=None):
 # migration bookkeeping, retention and notification dispatch are not corruption.
 SNAPSHOT=r'''
 const mysql=require('/app/node_modules/mysql2/promise');const crypto=require('crypto');
-(async()=>{let c=await mysql.createConnection({host:process.env.DB_MYSQL_HOST,port:process.env.DB_MYSQL_PORT||3306,user:process.env.DB_MYSQL_USER,password:process.env.DB_MYSQL_PASSWORD,database:process.env.DB_MYSQL_NAME,timezone:"Z",jsonStrings:true});
+const enabled=value=>/^(1|true|yes|on)$/i.test((value||'').trim());
+const ssl=enabled(process.env.DB_MYSQL_SSL)?{
+ rejectUnauthorized:enabled(process.env.DB_MYSQL_SSL_REJECT_UNAUTHORIZED??'true'),
+ verifyIdentity:enabled(process.env.DB_MYSQL_SSL_VERIFY_IDENTITY??'true'),
+}:false;
+(async()=>{let c=await mysql.createConnection({host:process.env.DB_MYSQL_HOST,port:process.env.DB_MYSQL_PORT||3306,user:process.env.DB_MYSQL_USER,password:process.env.DB_MYSQL_PASSWORD,database:process.env.DB_MYSQL_NAME,ssl,timezone:"Z",jsonStrings:true});
 let [tables]=await c.query('SHOW TABLES');let names=tables.map(t=>Object.values(t)[0]);let result={};
 const important=['user','auth','user_permission','setting','proxy_host','certificate','access_list','access_list_auth','access_list_client','nyxguard_settings','nyxguard_country_rule','nyxguard_ip_rule','nyxguard_waf_rule','dead_host','redirection_host','stream','nyxcloud_license_state','audit_log'];
 const history={nyxcloud_license_state:['id','installation_id'],audit_log:['id','created_on','action','object_type','object_id']};
-let previous=JSON.parse(require('fs').readFileSync(0,'utf8')||'null')?.tables || null;
-for(let t of important.filter(t=>names.includes(t))){
+let input=JSON.parse(require('fs').readFileSync(0,'utf8')||'null');
+let previous=input?.tables || null;
+let accessCredentials,accessCredentialIdentity;
+for(let t of input?.metadataOnly ? [] : important.filter(t=>names.includes(t))){
  let [cols]=await c.query('SHOW COLUMNS FROM `'+t+'`');let keys=previous?.[t]?.columns || history[t] || cols.map(x=>x.Field).filter(x=>!['modified_on','last_used_at','last_login','last_login_at'].includes(x));
  if(!keys.every(k=>/^[A-Za-z0-9_]+$/.test(k)))throw Error('Invalid column');
  let clause='';
@@ -253,25 +261,95 @@ for(let t of important.filter(t=>names.includes(t))){
   if(days>0)clause=' WHERE created_on >= DATE_SUB(NOW(), INTERVAL '+Math.max(0,days-1)+' DAY)';
  }
  let [rows]=await c.query('SELECT '+keys.map(k=>'`'+k+'`').join(',')+' FROM `'+t+'`'+clause);
+ if(t==='access_list_auth'&&input?.captureAccessCredentials){
+  if(!['id','password','meta'].every(key=>keys.includes(key)))throw Error('Missing credential transition fields');
+  accessCredentials=rows.map(({id,password,meta})=>({id,password,meta}));
+  const identity=keys.filter(key=>!['password','meta'].includes(key));
+  accessCredentialIdentity={columns:identity,rows:rows.map(r=>crypto.createHash('sha256')
+   .update(JSON.stringify(identity.map(k=>r[k]))).digest('hex')).sort()};
+ }
  result[t]={columns:keys,rows:rows.map(r=>crypto.createHash('sha256').update(JSON.stringify(keys.map(k=>r[k]))).digest('hex')).sort()};
 }
 let [migrations]=await c.query('SELECT name FROM migrations ORDER BY id');let [lock]=await c.query('SELECT is_locked FROM migrations_lock');
 if(lock.some(x=>x.is_locked))throw Error('Database migration is locked');
+const [[{databaseVersion}]]=await c.query('SELECT VERSION() AS databaseVersion');
 const [engines]=await c.query('SHOW ENGINES');const innodbAvailable=engines.some(x=>x.Engine==='InnoDB'&&['YES','DEFAULT'].includes(x.Support));
-console.log(JSON.stringify({tables:result,migrations:migrations.map(x=>x.name),innodbAvailable}));await c.end();
+const [catalogue]=await c.query('SELECT TABLE_NAME AS name, ENGINE AS engine, COALESCE(DATA_LENGTH,0)+COALESCE(INDEX_LENGTH,0) AS bytes FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND ENGINE IS NOT NULL');
+const tableEngines=Object.fromEntries(catalogue.map(row=>[row.name,row.engine]));
+const tableBytes=Object.fromEntries(catalogue.map(row=>[row.name,Number(row.bytes)]));
+console.log(JSON.stringify({tables:result,migrations:migrations.map(x=>x.name),databaseVersion,innodbAvailable,tableEngines,tableBytes,accessCredentials,accessCredentialIdentity}));await c.end();
 })().catch(()=>{console.error('Database/configuration acceptance failed');process.exit(1)});
 '''
-def snapshot(manager,baseline=None):
+def snapshot(manager,baseline=None,metadata_only=False):
  # Only comparison columns cross into the verifier; large row fingerprints stay
  # in the host recovery record. Stdin avoids execve argument/environment limits.
- metadata={'tables':{name:{'columns':table['columns']} for name,table in baseline['tables'].items()}} if baseline else None
+ metadata={'metadataOnly':metadata_only}
+ if baseline: metadata['tables']={name:{'columns':table['columns']} for name,table in baseline['tables'].items()}
  return json.loads(docker('exec','-i',manager,'node','-e',SNAPSHOT,input=json.dumps(metadata),capture=True))
+
+def cold_snapshot(manager,database,helper,capture_credentials):
+ # Run the verifier after pausing application writes, using the same SQL TLS policy.
+ net=next(iter(database['NetworkSettings']['Networks']))
+ args=['run','--rm','--name',helper,'--network',net,'--entrypoint','node','-i']
+ installed=inspect(manager)
+ env=dict(value.split('=',1) for value in installed['Config']['Env'] if '=' in value)
+ required=('DB_MYSQL_HOST','DB_MYSQL_USER','DB_MYSQL_PASSWORD','DB_MYSQL_NAME')
+ for key in required:
+  if key not in env:raise RuntimeError('Required database connection setting is unavailable: '+key)
+ optional=('DB_MYSQL_PORT','DB_MYSQL_SSL','DB_MYSQL_SSL_REJECT_UNAUTHORIZED','DB_MYSQL_SSL_VERIFY_IDENTITY')
+ for key in (*required,*optional):
+  if key in env:args+=['-e',key+'='+env[key]]
+ with tempfile.TemporaryDirectory(prefix='database-trust-',dir=STATE) as directory:
+  trust=env.get('NODE_EXTRA_CA_CERTS')
+  if trust and env.get('DB_MYSQL_SSL','').strip().lower() in ('1','true','yes','on'):
+   if not trust.startswith('/'):raise RuntimeError('Database TLS CA path must be absolute')
+   ca=pathlib.Path(directory)/'ca.pem'
+   docker('cp','-L',manager+':'+trust,str(ca),capture=True,timeout=15)
+   if ca.is_symlink() or not ca.is_file():raise RuntimeError('Database TLS CA file is unavailable')
+   ca.chmod(0o400)
+   args+=['-v',str(ca)+':/run/nyxguard-database-ca.pem:ro','-e','NODE_EXTRA_CA_CERTS=/run/nyxguard-database-ca.pem']
+  return json.loads(docker(*args,installed['Image'],'-e',SNAPSHOT,
+   input=json.dumps({'captureAccessCredentials':capture_credentials}),capture=True))
+
 def preservation(before,after):
  for name,b in before['tables'].items():
   if name not in after['tables']:raise RuntimeError('Persistent table missing: '+name)
   if collections.Counter(b['rows'])-collections.Counter(after['tables'][name]['rows']):
    raise RuntimeError('Persistent application record changed: '+name)
  if not set(before['migrations']).issubset(after['migrations']):raise RuntimeError('Migration history regressed')
+
+VERIFY_ACCESS_CREDENTIALS=r'''
+import {readFileSync} from 'node:fs';
+import {isDeepStrictEqual} from 'node:util';
+import db from '/app/db.js';
+import {credentialMeta,preservesAccessPassword} from '/app/internal/access-password.mjs';
+const knex=db();
+try {
+ const before=JSON.parse(readFileSync(0,'utf8'));
+ const after=await knex('access_list_auth').select('id','password','meta');
+ const byId=new Map(after.map(row=>[row.id,row]));
+ if(before.length!==after.length)throw Error('Credential count changed');
+ for(const item of before){
+  const current=byId.get(item.id);
+  if(!current)throw Error('Credential identity changed');
+  const previousMeta={...credentialMeta(item.meta)};
+  const currentMeta={...credentialMeta(current.meta)};
+  delete previousMeta.credential_format;
+  delete currentMeta.credential_format;
+  if(!isDeepStrictEqual(previousMeta,currentMeta) || !await preservesAccessPassword(item,current)){
+   throw Error('Credential semantics changed');
+  }
+ }
+} catch {
+ process.exitCode=1;
+} finally {
+ await knex.destroy();
+}
+'''
+
+def verify_access_transition(manager,credentials):
+ docker('exec','-i','-u','npm','-w','/app',manager,'node','--input-type=module','-e',
+        VERIFY_ACCESS_CREDENTIALS,input=json.dumps(credentials),capture=True)
 
 def cleanup_baseline(m):
  name=m.get('baseline_helper')
@@ -295,13 +373,30 @@ function safe(e){
 let input='';process.stdin.setEncoding('utf8');process.stdin.on('data',v=>{input+=v;if(input.length>4096)throw Error('Event exceeds safe limit');});
 process.stdin.on('end',()=>{
  const event=safe(JSON.parse(input));if(!event)throw Error('Invalid operational event');let events=[];
- try{const stat=fs.lstatSync(path);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>131072)throw Error('Unsafe operational artifact');const prior=JSON.parse(fs.readFileSync(path,'utf8'));if(prior.format==='nyxguard-host-operational-v1'&&Array.isArray(prior.events))events=prior.events.map(safe).filter(Boolean).slice(-63);}
+ try{
+  const previous=fs.openSync(path,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);
+  let prior;
+  try{
+   const info=fs.fstatSync(previous);
+   if(!info.isFile()||info.uid!==0||info.nlink!==1||(info.mode&0o022)!==0||info.size>131072)throw Error('Unsafe operational artifact');
+   prior=JSON.parse(fs.readFileSync(previous,'utf8'));
+  }finally{fs.closeSync(previous);}
+  if(prior.format==='nyxguard-host-operational-v1'&&Array.isArray(prior.events))events=prior.events.map(safe).filter(Boolean).slice(-63);}
  catch(error){if(error.code!=='ENOENT')throw error;}
  if(!events.some(e=>e.event_id===event.event_id))events.push(event);
  const value=JSON.stringify({format:'nyxguard-host-operational-v1',events});if(Buffer.byteLength(value)>131072)throw Error('Operational artifact exceeds safe limit');
- const temporary=path+'.'+event.event_id+'.tmp';const fd=fs.openSync(temporary,'wx',0o644);
- try{fs.writeFileSync(fd,value);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
- fs.chmodSync(temporary,0o644);fs.renameSync(temporary,path);const dir=fs.openSync('/data','r');try{fs.fsyncSync(dir);}finally{fs.closeSync(dir);}
+ const temporary=path+'.'+require('node:crypto').randomUUID()+'.tmp';
+ const fd=fs.openSync(temporary,'wx',0o600);
+ try{
+  try{
+   fs.writeFileSync(fd,value);
+   fs.fchownSync(fd,0,fs.statSync('/data').gid);
+   fs.fchmodSync(fd,0o640);
+   fs.fsyncSync(fd);
+  }finally{fs.closeSync(fd);}
+  fs.renameSync(temporary,path);
+  const dir=fs.openSync('/data','r');try{fs.fsyncSync(dir);}finally{fs.closeSync(dir);}
+ }finally{fs.rmSync(temporary,{force:true});}
 });
 '''
 def public_failure(m,failed_stage,recovery_state):
@@ -356,8 +451,7 @@ def restore(m):
   saved=backup/'files'/str(m['files'].index(path))
   shutil.copy2(saved,path)
   if sha(pathlib.Path(path))!=m['hashes']['files/'+str(m['files'].index(path))]:raise RuntimeError('Restored installation file differs from the verified backup')
- # Restore exact previous service configuration. A target-declared engine transition
- # may require recreating DB on the same verified image and persistent storage.
+ # Restore the previous database image and configuration on the verified storage.
  old=json.loads((backup/'rollback-compose.json').read_text())
  atom(ROOT/'docker-compose.yml',json.dumps(old))
  overlay=ROOT/'docker-compose.vpn.yml'
@@ -390,6 +484,123 @@ def latest():
  with urllib.request.urlopen(req,timeout=30) as r:d=json.load(r)
  if d.get('draft') or d.get('prerelease'):raise RuntimeError('No eligible stable release')
  v=d['tag_name'].removeprefix('v');semver(v);return v
+
+def prepare_agent(policy,active):
+ repo='nyxmael/nyxguardmanager-vpn-agent'
+ version=policy.get('agent')
+ semver(version)
+ pinned=policy.get('agentImage')
+ if pinned is not None and (not isinstance(pinned,str) or not re.fullmatch(re.escape(repo)+r':[a-z0-9._-]+@sha256:[a-f0-9]{64}',pinned)):
+  raise RuntimeError('Invalid Agent release digest')
+ ref=pinned or repo+':'+version
+ if not active:return ref,None
+ docker('pull',ref)
+ image=json.loads(docker('image','inspect',ref,capture=True))[0]
+ digests=image.get('RepoDigests') or []
+ if pinned:
+  if repo+'@'+pinned.rsplit('@',1)[1] not in digests or image['Config'].get('Labels',{}).get('org.opencontainers.image.version')!=version:
+   raise RuntimeError('Agent image identity differs from the release policy')
+  return pinned,image['Id']
+ # Earlier releases can alias an unchanged build under a compatibility tag.
+ digest=next((value for value in digests if value.startswith(repo+'@sha256:')),None)
+ if not digest:raise RuntimeError('Agent artifact has no official registry digest')
+ return digest,image['Id']
+
+def prepare_release(current,target,manager):
+ stage('Preflight: fetching and validating the target image')
+ ref=os.environ.get('NYXGUARD_CANDIDATE_IMAGE') or 'nyxmael/nyxguardmanager:'+target
+ if not os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):docker('pull',ref)
+ image=json.loads(docker('image','inspect',ref,capture=True))[0]
+ if image['Config'].get('Labels',{}).get('org.opencontainers.image.version')!=target:raise RuntimeError('Target image version label differs')
+ docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','if(require("/app/package.json").version!=='+json.dumps(target)+'||process.env.NPM_BUILD_VERSION!=='+json.dumps(target)+')process.exit(1)',capture=True)
+ policy=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','console.log(JSON.stringify(require("/app/internal/release-policy.json")))',capture=True))
+ baseline=snapshot(manager,metadata_only=True)
+ require_source(policy,current,target,baseline)
+ if semver(current)[0]!=semver(target)[0]:
+  ledger=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e',
+   'console.log(JSON.stringify(require("node:fs").readdirSync("/app/migrations").filter(n=>n.endsWith(".js")).sort()))',capture=True))
+  if len(ledger)!=policy.get('schema') or baseline['migrations']!=ledger[:len(baseline['migrations'])]:
+   raise RuntimeError('Installed migration history differs from the target release ledger')
+ return image,policy,baseline
+
+def require_source(policy,current,target,baseline):
+ if policy.get('version')!=target or policy.get('sources',{}).get(current)!=len(baseline['migrations']):
+  raise RuntimeError('Target does not support the installed application version and schema')
+ if semver(current)[0]!=semver(target)[0]:
+  permitted=policy.get('majorUpgradeSources')
+  if not isinstance(permitted,list) or current not in permitted:
+   raise RuntimeError('Cross-major upgrade source is absent from the target release policy')
+ tables=policy.get('database',{}).get('transactionalTables',[])
+ if not isinstance(tables,list) or not all(isinstance(t,str) and re.fullmatch(r'[a-z0-9_]+',t) for t in tables):
+  raise RuntimeError('Target transactional table policy is invalid')
+ engines=baseline['tableEngines']
+ for table in tables:
+  if table in engines and engines[table] not in ('Aria','InnoDB'):
+   raise RuntimeError('Unsupported storage engine for '+table)
+ if tables and not baseline['innodbAvailable'] and policy.get('database',{}).get('trafficEngine')!='InnoDB':
+  raise RuntimeError('Target has no configuration for enabling the required InnoDB engine')
+
+def reviewed_nginx_startup_mount(config,image):
+ if image['Config'].get('Labels',{}).get('org.nyxguard.nginx-startup')!='1':return None
+ target='/etc/s6-overlay/s6-rc.d/nginx/run'
+ matches=[mount for mount in config.get('volumes',[]) if mount['target']==target]
+ if not matches:return None
+ expected=ROOT/'.maintenance'/'startup'/'nginx-run'
+ if (len(matches)!=1 or matches[0].get('type')!='bind' or not matches[0].get('read_only')
+     or pathlib.Path(matches[0].get('source',''))!=expected or expected.resolve()!=expected
+     or not expected.is_file() or expected.stat().st_uid!=0 or expected.stat().st_mode & 0o022
+     or sha(expected)!='ac784e66197144d0f9308596c879a4f19e4eefefa94532d12a8055e9dd460527'):
+  raise RuntimeError('The mounted NGINX startup override requires compatibility review')
+ return target
+
+def prepare_database_image(policy,baseline,database):
+ ref=policy.get('database',{}).get('image')
+ if ref is None:return None
+ match=re.fullmatch(r'(mariadb|nyxmael/nyxguardmanager-mariadb):(10\.11\.\d+)@(sha256:[a-f0-9]{64})',ref) if isinstance(ref,str) else None
+ source=re.match(r'(10\.11\.\d+)-MariaDB',baseline['databaseVersion'])
+ if not match or not source or semver(match[2])<semver(source[1]):
+  raise RuntimeError('The database release policy must pin a non-downgrading MariaDB 10.11 image')
+ if any(m['Destination']=='/etc/my.cnf' or (m['Destination'].startswith('/etc/my.cnf.d') and
+        m['Destination']!='/etc/my.cnf.d/99_traffic_innodb.cnf') for m in database['Mounts']):
+  raise RuntimeError('MariaDB configuration uses legacy paths requiring compatibility review')
+ docker('pull',ref)
+ image=json.loads(docker('image','inspect',ref,capture=True))[0]
+ if match[1]+'@'+match[3] not in image.get('RepoDigests',[]):
+  raise RuntimeError('Database image lacks the release policy registry digest')
+ observed=docker('run','--rm','--network','none','--entrypoint','mariadbd',image['Id'],'--version',capture=True)
+ if not re.search(r'\b'+re.escape(match[2])+r'-MariaDB\b',observed):
+  raise RuntimeError('Database executable differs from the pinned release policy version')
+ return ref,image['Id'],match[2]
+
+def configure_database(new,policy,baseline,database,target):
+ recreated=configure_traffic_engine(new,policy,baseline,database)
+ if target is None or target[1]==database['Image']:return recreated
+ service=new['services']['db']
+ service['image']=target[0]
+ # The official image uses /etc/mysql. Preserve the existing explicitly mounted
+ # engine config by loading this supported legacy file before other arguments.
+ if any(m['Destination']=='/etc/my.cnf.d/99_traffic_innodb.cnf' for m in database['Mounts']):
+  command=service.get('command') or []
+  if isinstance(command,str):command=shlex.split(command)
+  if command and command[0] in ('mysqld','mariadbd'):command=command[1:]
+  if not all(isinstance(value,str) and value.startswith('--') and not value.startswith('--defaults') for value in command):
+   raise RuntimeError('Unsupported database arguments for the MariaDB image transition')
+  service['command']=['--defaults-extra-file=/etc/my.cnf.d/99_traffic_innodb.cnf',*command]
+ return True
+
+def require_capacity(required,available,operation):
+ if available<required:
+  raise RuntimeError('Insufficient disk space for '+operation+'; no services changed')
+
+def engine_copy_space(policy,baseline,database):
+ tables=policy.get('database',{}).get('transactionalTables',[])
+ if not tables:return None,0
+ data=next((mount['Source'] for mount in database['Mounts'] if mount['Destination']=='/var/lib/mysql'),None)
+ if not data:raise RuntimeError('Cannot establish the MariaDB data filesystem for migration')
+ aria=[table for table in tables if baseline['tableEngines'].get(table)=='Aria']
+ if not aria:return None,0
+ bytes_to_copy=sum(baseline['tableBytes'][table] for table in aria)
+ return pathlib.Path(data),bytes_to_copy*3+2*1024**3
 
 def main():
  global ROOT, STATE, DIAGNOSTIC
@@ -438,7 +649,7 @@ def main():
  target=os.environ.get('FORCE_TAG') or latest();target=target.removeprefix('v')
  log('Installed Manager: '+current+'; target release: '+target)
  if semver(current)==semver(target):log('Already current. No application or storage changes required.');return
- if semver(target)<=semver(current) or semver(current)[0]!=semver(target)[0]:raise RuntimeError('Only forward upgrades within the supported major version are supported')
+ if semver(target)<=semver(current):raise RuntimeError('Only forward upgrades are supported')
  services=['db','nyxguard-manager']
  agent=compose('ps','-aq','vpn-client-agent',capture=True).strip() if 'vpn-client-agent' in cfg['services'] else ''
  if agent:
@@ -446,9 +657,23 @@ def main():
   services.append('vpn-client-agent')
  m={'services':services,'current':current,'target':target,'database_id':cid('db')}
  health(m)
+ image,policy,preflight=prepare_release(current,target,manager)
+ agent_ref,agent_image=prepare_agent(policy,bool(agent)) if 'vpn-client-agent' in cfg['services'] else (None,None)
+ access_transition=image['Config'].get('Labels',{}).get('org.nyxguard.access-credential-format')=='1'
+ access_credentials=None
+ access_identity=None
+ refs=image.get('RepoDigests') or []
+ accepted=next((r for r in refs if r.startswith('nyxmael/nyxguardmanager@sha256:')),None)
+ if not accepted and not os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):
+  raise RuntimeError('Official image has no verified registry digest')
+ accepted=accepted or image['Id']
+ nginx_startup_mount=reviewed_nginx_startup_mount(cfg['services']['nyxguard-manager'],image)
  cs=[inspect(cid(s)) for s in services]
  m['diagnostic_image']=next(c.get('Image') for c in cs if c['Id']==manager)
  database=next(c for c in cs if c['Id']==m['database_id'])
+ database_target=prepare_database_image(policy,preflight,database)
+ if database_target:configure_database({'services':{'db':dict(cfg['services']['db'])}},policy,preflight,database,database_target)
+ engine_fs,engine_space=engine_copy_space(policy,preflight,database)
  m['database_image']=database['Image']
  m['database_mounts']=sorted((x['Type'],x['Source'],x['Destination'],x.get('RW',False))for x in database['Mounts'])
  m['database_reconfigured']=False
@@ -488,7 +713,12 @@ def main():
  total=0
  for p in storage:total+=int(run(['du','-sb',p],capture=True).split()[0])
  # Backup + verification extraction + recovery headroom + target image download.
- if shutil.disk_usage(STATE).free < total*3+2*1024**3:raise RuntimeError('Insufficient disk space for verified backup and image download; no services changed')
+ backup_space=total*3+2*1024**3
+ if engine_fs and engine_fs.stat().st_dev==STATE.stat().st_dev:
+  backup_space+=engine_space
+ elif engine_fs:
+  require_capacity(engine_space,shutil.disk_usage(engine_fs).free,'transactional table conversion')
+ require_capacity(backup_space,shutil.disk_usage(STATE).free,'verified backup and migration workspace')
  if os.environ.get('NYXGUARD_AUTO_YES')!='1':
   try:
    with open('/dev/tty','r') as tty_input, open('/dev/tty','w') as tty:
@@ -515,24 +745,24 @@ def main():
   db=inspect(m['database_id'])
   # Capture SQL through an ephemeral read-only process in the old image, sharing
   # only the existing DB network; no replacement stack or cloned database.
-  net=next(iter(db['NetworkSettings']['Networks']))
   helper='nyxguard-baseline-'+backup.name+'-'+str(os.getpid())
   m['baseline_helper']=helper;save(m)
-  args=['run','--rm','--name',helper,'--network',net,'--entrypoint','node','-i']
-  managerenv={x.split('=',1)[0]:x.split('=',1)[1] for x in inspect(manager)['Config']['Env'] if '=' in x}
-  for k in ['DB_MYSQL_HOST','DB_MYSQL_PORT','DB_MYSQL_USER','DB_MYSQL_PASSWORD','DB_MYSQL_NAME']:
-   # The application's SQL connection defaults an omitted port to 3306.
-   if k=='DB_MYSQL_PORT' and k not in managerenv:continue
-   if k not in managerenv:raise RuntimeError('Required database connection setting is unavailable: '+k)
-   args+=['-e',k+'='+managerenv[k]]
-  args+=[inspect(manager)['Image']]
-  try:m['baseline']=json.loads(docker(*args,'-e',SNAPSHOT,input='null',capture=True))
+  try:
+   baseline=cold_snapshot(manager,db,helper,access_transition)
+   access_credentials=baseline.pop('accessCredentials',None)
+   access_identity=baseline.pop('accessCredentialIdentity',None)
+   if access_transition and (access_credentials is None or access_identity is None):
+    raise RuntimeError('Access Policy credential baseline unavailable')
+   m['baseline']=baseline
   except BaseException as primary:
    try:cleanup_baseline(m)
    except BaseException as cleanup:
     diagnostic('baseline-cleanup-failed',errorType=type(cleanup).__name__,reason=failure_reason(cleanup),originalErrorType=type(primary).__name__,originalReason=failure_reason(primary))
    raise
   else:cleanup_baseline(m)
+  require_source(policy,current,target,m['baseline'])
+  if any(m['baseline'][key]!=preflight[key] for key in ('migrations','tableEngines','databaseVersion','innodbAvailable')):
+   raise RuntimeError('Database prerequisites changed after upgrade preflight')
   compose('stop','-t','120','db')
   if inspect(m['database_id'])['State']['ExitCode']!=0:raise RuntimeError('Database did not shut down cleanly; cold backup refused')
   for c in cs:
@@ -566,29 +796,18 @@ def main():
   public_failure(m,failed_stage,'services_restarted')
   raise
  try:
-  stage('Release: fetching and validating the target image')
-  ref=os.environ.get('NYXGUARD_CANDIDATE_IMAGE') or 'nyxmael/nyxguardmanager:'+target
-  if not os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):docker('pull',ref)
-  image=json.loads(docker('image','inspect',ref,capture=True))[0]
-  if image['Config'].get('Labels',{}).get('org.opencontainers.image.version')!=target:raise RuntimeError('Target image version label differs')
-  docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','if(require("/app/package.json").version!=='+json.dumps(target)+'||process.env.NPM_BUILD_VERSION!=='+json.dumps(target)+')process.exit(1)',capture=True)
-  policy=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','console.log(JSON.stringify(require("/app/internal/release-policy.json")))',capture=True))
-  if policy.get('version')!=target or policy.get('sources',{}).get(current)!=len(m['baseline']['migrations']):raise RuntimeError('Target does not support the installed application/schema')
-  agent_ref=None
-  if agent:
-   agent_ref='nyxmael/nyxguardmanager-vpn-agent:'+policy['agent']
-   docker('pull',agent_ref)
-   ai=json.loads(docker('image','inspect',agent_ref,capture=True))[0]
-   # Published Agent tags can alias an unchanged build (5.0.1 labels 4.0.18).
-   # Verify the registry digest; the Manager policy selects the compatible tag.
-   agent_ref=next((r for r in ai.get('RepoDigests',[]) if r.startswith('nyxmael/nyxguardmanager-vpn-agent@sha256:')),None)
-   if not agent_ref:raise RuntimeError('Agent artifact has no official registry digest')
-  # Registry digest is authoritative; qualification may use reviewed local image IDs.
-  refs=image.get('RepoDigests') or []
-  accepted=next((r for r in refs if r.startswith('nyxmael/nyxguardmanager@sha256:')),None)
-  if not accepted and not os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):raise RuntimeError('Official image has no verified registry digest')
-  accepted=accepted or image['Id']
-  new=json.loads(json.dumps(cfg));new['services']['nyxguard-manager']['image']=accepted
+  stage('Release: configuring the verified target image')
+  new=json.loads(json.dumps(cfg));manager_config=new['services']['nyxguard-manager'];manager_config['image']=accepted
+  if nginx_startup_mount:
+   manager_config['volumes']=[mount for mount in manager_config['volumes'] if mount['target']!=nginx_startup_mount]
+  host_observation=image['Config'].get('Labels',{}).get('org.nyxguard.host-observation')=='1'
+  if host_observation:
+   socket_paths={'/run/docker.sock','/var/run/docker.sock'}
+   volumes=manager_config.get('volumes',[])
+   manager_config['volumes']=[v for v in volumes if v['target'] not in socket_paths and v.get('source') not in socket_paths]
+   socket_group=str(os.stat('/var/run/docker.sock').st_gid)
+   if 'group_add' in manager_config:
+    manager_config['group_add']=[g for g in manager_config['group_add'] if str(g)!=socket_group]
   if semver(target)>=(5,0,17):
    maintenance=ROOT/'.maintenance'
    if maintenance.is_symlink():raise RuntimeError('Maintenance directory must not be a symlink')
@@ -599,11 +818,12 @@ def main():
    volumes=new['services']['nyxguard-manager'].setdefault('volumes',[])
    volumes[:]=[v for v in volumes if not (isinstance(v,dict)and v.get('target')=='/run/nyxguard-storage')]
    volumes.append({'type':'bind','source':str(socket_dir),'target':'/run/nyxguard-storage','read_only':True})
-  if 'vpn-client-agent' in new['services']:new['services']['vpn-client-agent']['image']=agent_ref or 'nyxmael/nyxguardmanager-vpn-agent:'+policy['agent']
+  if agent_ref:new['services']['vpn-client-agent']['image']=agent_ref
   for k in ('NPM_BUILD_VERSION','NPM_BUILD_COMMIT','NPM_BUILD_DATE'):new['services']['nyxguard-manager'].get('environment',{}).pop(k,None)
   database=inspect(m['database_id'])
-  m['database_reconfigured']=configure_traffic_engine(new,policy,m['baseline'],database)
+  m['database_reconfigured']=configure_database(new,policy,m['baseline'],database,database_target)
   m['database_image']=database['Image']
+  m['database_active_image']=database_target[1] if database_target else m['database_image']
   m['database_mounts']=sorted((x['Type'],x['Source'],x['Destination'],x.get('RW',False))for x in database['Mounts'])
   m['phase']='applying';save(m)
   atom(ROOT/'docker-compose.yml',json.dumps(new))
@@ -612,28 +832,48 @@ def main():
    compose('up','-d','--no-deps','db');m['database_active_id']=cid('db');save(m)
   else:compose('start','db')
   compose('up','-d','--no-deps','nyxguard-manager')
-  # The Agent shares Manager's network namespace, so only that attachment is
-  # recreated with the SAME Agent image, keys and persistent storage.
+  # Recreate the Agent in the new Manager network namespace with existing storage.
   if agent:compose('up','-d','--no-deps','--force-recreate','vpn-client-agent')
   health(m,policy.get('readiness'))
   verify_database_identity(m)
+  if agent_image and inspect(cid('vpn-client-agent'))['Image']!=agent_image:
+   raise RuntimeError('Running Agent differs from the accepted official image')
   if policy.get('database',{}).get('trafficEngine')=='InnoDB' and not snapshot(cid('nyxguard-manager'))['innodbAvailable']:raise RuntimeError('Required transactional engine is unavailable')
   if version(cid('nyxguard-manager'))!=target:raise RuntimeError('Running application version differs from target')
   if inspect(cid('nyxguard-manager'))['Image']!=image['Id']:raise RuntimeError('Running Manager differs from accepted image')
   stage('Acceptance: verifying schema and persistent data')
-  after=snapshot(cid('nyxguard-manager'),m['baseline'])
+  baseline=m['baseline']
+  if access_transition:
+   verify_access_transition(cid('nyxguard-manager'),access_credentials)
+   access_credentials=None
+   baseline={**baseline,'tables':{**baseline['tables'],'access_list_auth':access_identity}}
+   log('Access Policy credential transition verified.')
+  after=snapshot(cid('nyxguard-manager'),baseline)
+  if database_target and not after['databaseVersion'].startswith(database_target[2]+'-MariaDB'):
+   raise RuntimeError('Running MariaDB version differs from the verified release policy')
   if len(after['migrations'])!=policy['schema']:raise RuntimeError('Required database migrations are incomplete')
-  preservation(m['baseline'],after)
+  if any(after['tableEngines'].get(table)!='InnoDB'
+         for table in policy.get('database',{}).get('transactionalTables',[])):
+   raise RuntimeError('Required transactional tables were not converted to InnoDB')
+  preservation(baseline,after)
   attached={x['Name'] for svc in services for x in inspect(cid(svc))['Mounts'] if x['Type']=='volume'}
   if attached!=volume_names:raise RuntimeError('Persistent Docker volume identities changed')
+  if nginx_startup_mount and any(mount['Destination']==nginx_startup_mount for mount in inspect(cid('nyxguard-manager'))['Mounts']):
+   raise RuntimeError('The legacy NGINX startup mount still masks packaged startup')
   if sha(pathlib.Path(vault))!=m['hashes']['files/'+str(files.index(vault))]:raise RuntimeError('Licensing vault key changed')
   atom(ROOT/'.version',target+'\n')
-  atom(backup/'result.json',json.dumps({'result':'success','from':current,'to':target,'image':accepted,'database_container_preserved':not m.get('database_reconfigured',False),'volumes_preserved':True}))
+  atom(backup/'result.json',json.dumps({'result':'success','from':current,'to':target,'image':accepted,'database_container_preserved':not m.get('database_reconfigured',False),'volumes_preserved':True,'legacy_nginx_startup_mount_removed':bool(nginx_startup_mount)}))
 
   if semver(target)>=(5,0,17):
    installer=ROOT/'.maintenance'/'install-storage-host.py'
-   docker('cp',cid('nyxguard-manager')+':/app/internal/install-storage-host.py',str(installer))
-   run(['python3',str(installer),str(ROOT),cid('nyxguard-manager')])
+   if host_observation:
+    source=docker('create','--network','none','--no-healthcheck',image['Id'],capture=True).strip()
+    try:docker('cp',source+':/app/internal/install-storage-host.py',str(installer))
+    finally:docker('rm','-v',source)
+    run(['python3',str(installer),str(ROOT),cid('nyxguard-manager'),image['Id']])
+   else:
+    docker('cp',cid('nyxguard-manager')+':/app/internal/install-storage-host.py',str(installer))
+    run(['python3',str(installer),str(ROOT),cid('nyxguard-manager')])
   pending.unlink();log('Upgrade successful: '+current+' -> '+target+'. Persistent storage preserved; database engine prerequisites verified.')
   log('Verified Manager image: '+accepted)
  except BaseException as primary:
