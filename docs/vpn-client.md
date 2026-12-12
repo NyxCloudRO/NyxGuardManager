@@ -9,7 +9,7 @@ NyxGuard Manager 5.0.13 can connect to multiple remote sites as a WireGuard clie
 The supported stack uses two compatible images:
 
 - `nyxmael/nyxguardmanager:5.0.13` runs the web application without network-administration privileges.
-- `nyxmael/nyxguardmanager-vpn-agent:5.0.2` owns WireGuard operations and receives only `NET_ADMIN` plus `/dev/net/tun`.
+- `nyxmael/nyxguardmanager-vpn-agent:5.0.2-hardened.1` owns WireGuard operations and receives only `NET_ADMIN` plus `/dev/net/tun`.
 
 The agent shares the manager network namespace but listens only on loopback. Calls are authenticated with a random token stored in a dedicated shared volume. Client private keys stay in the restricted VPN volume and are never returned by the API.
 
@@ -116,7 +116,7 @@ curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/ins
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | bash
 ```
 
-Ordinary sudo users replace `bash` with `sudo bash`. Manager 5.0.13 supports the published source/schema policy for 5.0.0–5.0.12, reuses persistent storage, and preserves installed VPN topology. Historical 4.x major transitions remain in their release runbooks. See [application lifecycle](application-lifecycle.md) for normal upgrades and backups.
+Ordinary sudo users replace `bash` with `sudo bash`. Manager 6.0.0 accepts supported 5.0.0–5.0.17 installations under the published source/schema policy and preserves installed VPN topology. Its compatible Agent is 5.0.2, using the hardened image pinned in the release policy. Historical 4.x major transitions remain in their release runbooks. See [application lifecycle](application-lifecycle.md) for normal upgrades and backups.
 
 ### Host TUN prerequisite
 

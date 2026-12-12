@@ -1,0 +1,36 @@
+# Upgrade to NyxGuard Manager 6.0.0
+
+The host updater accepts published Manager **5.0.0–5.0.17** installations with the matching starting schema. It upgrades to Manager 6.0.0, patched MariaDB 10.11.20 and schema 51. Existing VPN installations use Agent 5.0.2 with the hardened image. Use the historical runbook appropriate to an older installation before attempting this upgrade.
+
+## Before the maintenance window
+
+1. Confirm that Manager, MariaDB and any enabled VPN Agent are healthy. Identify the Compose installation directory and any local overrides. Use a maintenance window with host console access.
+2. Take an independent restorable backup. Include the installation files, named volumes and persistent bind mounts, TLS material, the licensing vault key and any VPN state. Back up external monitoring configuration separately. Keep the independent backup off the installation host.
+3. Allow space for the new images, cold backups, verification extraction and recovery. Remove previous backup artifacts only through the supported storage management procedure after confirming they are no longer needed.
+4. Review custom database mounts and credentials, trusted proxy settings and automation that assumes direct Docker socket access in Manager. An unsupported database mount or incompatible schema requires review before proceeding.
+
+## Run the supported host updater
+
+Use a terminal attached to the installation host. Run the following in a root shell, or use `sudo bash` on the right side of the pipe.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | bash
+```
+
+Confirm the discovered starting version and target **6.0.0** at the prompt. If an earlier release is reported, check the [stable GitHub release](https://github.com/NyxCloudRO/NyxGuardManager/releases/latest) before proceeding. The updater checks component digests and verifies the cold backup before changing the Compose stack.
+
+The update temporarily pauses the application and database for the backup, applies the Schema 51 migrations and preserves the existing named volumes. Existing proxy settings, TLS keys, licensing keys and VPN configuration carry forward. Credential verifiers can be migrated and existing sessions can require reauthentication.
+
+## Verify the upgraded installation
+
+```bash
+docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+docker exec nyxguard-manager nginx -t
+docker exec nyxguard-manager node -p "require('/app/package.json').version"
+```
+
+Adjust the container name for a custom installation. Verify the three component identities against the [Compose references](../docker-compose.yml), confirm readiness, and sign in to confirm Dashboard and Proxy Hosts. Check representative TLS routes and protected paths with existing credentials. If configured, check monitoring scrapes and WireGuard handshake and permitted-destination connectivity.
+
+## Recover if validation fails
+
+Retain the updater's root-only diagnostic and backup paths. A failure during or after replacement invokes verified recovery when possible. Keep the backup archives, volume names and image references intact. The saved updater supports recovering an interrupted transaction. [Advanced recovery](advanced-recovery.md) explains how to restore a verified pre-upgrade backup and the resulting loss of writes made after that point.
