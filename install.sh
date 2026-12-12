@@ -485,6 +485,7 @@ main() {
   fi
   [[ "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$image_ref")" == "${selected_tag#v}" ]] || { echo "ERROR: Target artifact version differs." >&2; return 1; }
   docker run --rm --network none --no-healthcheck --entrypoint node -e ACCEPTED_VERSION="${selected_tag#v}" "$image_ref" -e 'const fs=require("fs");if(JSON.parse(fs.readFileSync("/app/package.json")).version!==process.env.ACCEPTED_VERSION||process.env.NPM_BUILD_VERSION!==process.env.ACCEPTED_VERSION)process.exit(1)' || { echo "ERROR: Target runtime version identity differs." >&2; return 1; }
+  local database_version_text
   local policy policy_agent policy_agent_image database_ref database_image database_repository database_version host_observation
   database_ref='jc21/mariadb-aria:latest'
   host_observation="$(docker image inspect -f '{{index .Config.Labels "org.nyxguard.host-observation"}}' "$image_ref")"
@@ -499,7 +500,12 @@ main() {
       docker pull "$database_ref"
       docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$database_ref" | grep -Fxq "${database_repository}@${database_ref##*@}" || { echo 'ERROR: MariaDB image digest differs.' >&2; return 1; }
       database_image="$(docker image inspect -f '{{.Id}}' "$database_ref")"
-      docker run --rm --network none --entrypoint mariadbd "$database_image" --version | grep -Fq " ${database_version}-MariaDB" || { echo 'ERROR: MariaDB executable version differs.' >&2; return 1; }
+      # MariaDB can emit a server-UID MAC warning in this network-isolated version probe.
+      if ! database_version_text="$(docker run --rm --network none --entrypoint mariadbd "$database_image" --version 2>&1)" ||
+         ! grep -Fq " ${database_version}-MariaDB" <<< "$database_version_text"; then
+        printf 'ERROR: MariaDB executable version could not be verified.\n%s\n' "$database_version_text" >&2
+        return 1
+      fi
     fi
   else
     policy_agent="$(vpn_agent_tag_for_manager "$selected_tag")"
@@ -612,6 +618,17 @@ NYX_STORAGE_MOUNT
   echo "  Note: The admin panel uses a self-signed certificate on"
   echo "  first launch. Your browser will show a security warning"
   echo "  -- accept it to proceed."
+  if version_at_least "$selected_tag" 6.0.0; then
+    echo
+    echo "  Set up your first administrator"
+    echo "  1. Open the administration URL above."
+    echo "  2. On this Docker host, run the following command as root or prefix it with sudo:"
+    echo "     docker exec -u 0 -w /app ${INSTANCE}-manager node scripts/auth-console.mjs setup-token"
+    echo "  3. Copy the bootstrap value from the command output into One-time setup code."
+    echo "     The code expires after 30 minutes and works once. Run the same command"
+    echo "     again if you need a replacement. Keep the code in your private console."
+    echo "  4. Create your account, verify an authenticator and save your recovery codes."
+  fi
   echo ""
   echo "  Data is stored in Docker volumes and will be preserved"
   echo "  across updates."
