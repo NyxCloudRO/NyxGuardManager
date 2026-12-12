@@ -2,36 +2,57 @@
 
 ## 6.0.0
 
-### Interface and daily operations
+NyxGuard Manager 6.0.0 brings the reverse proxy, protection controls, account security and operational monitoring into a redesigned administration console. It also introduces a data-preserving move to Schema 51 and separates Manager's limited host observations from Docker orchestration.
 
-- Redesigned the Dashboard, application navigation, reports and dialogs. Related actions and details remain accessible in the workflow, including on shorter screens.
-- The Custom Locations step in Add and Edit Proxy Host now fits the content more naturally, avoiding needless scrolling in small forms.
-- Preserved six language choices and persistent account language preferences. Retired the previous theme selector and its individual appearance presets.
+### Interface and navigation
 
-### Dashboard, traffic and monitoring
+- Redesigned the application shell with grouped navigation for monitoring, protection, management and system settings. The account dock keeps profile, license, diagnostics and support actions close at hand.
+- Reworked the Dashboard, resource cards, activity views and configuration dialogs around a common visual layout. Compact controls and responsive panels improve access to actions on shorter screens.
+- Kept the six application languages and account language preferences. The former theme catalog and theme selector were retired in favor of a consistent presentation.
+- Fixed Custom Locations in Add and Edit Proxy Host. Short forms fit their contents without unnecessary scrolling, while longer forms still scroll and keep the save controls in reach.
 
-- Refreshed Dashboard traffic and resource views and clarified the distinction between upstream HTTP responses and enforcement events.
-- Geographic indicators follow the selected chart interval. Empty windows clear old indicators and multiple observations from the same country use one indicator.
-- Improved time-window consistency and bounded retained-traffic lookups. Historical results reflect retained observations, available data sources and retention settings.
-- Released optional Grafana Dashboard 2.0.0 with the established integration. Existing users can intentionally import the new dashboard and preserve external datasource configuration.
+### Dashboard, monitoring and traffic visibility
 
-### Accounts, access and application protection
+- The Dashboard separates current host and container usage, retained traffic, security detections and proxy configuration status. Scope and freshness indicators help operators interpret partial coverage.
+- Traffic geography follows the selected chart interval. Empty intervals clear stale flags, repeated observations from the same country use one indicator, and late responses cannot overwrite a newer selection.
+- Dashboard traffic views distinguish upstream HTTP response outcomes from enforcement decisions. Traffic reports and Threat Activity use consistent retained occurrence windows where available. Historical counts depend on observation coverage and retention, while expired records remain outside the selected source data.
+- Grafana Dashboard 2.0.0 uses the existing token-protected Prometheus integration. Import its new dashboard alongside the previous one, keeping external datasources and retention settings under the monitoring operator's control.
+- Event Center continues to record administrative activity. Threat Activity, Traffic Rules and IP Intelligence help operators inspect origin, enforcement and policy context before taking action.
 
-- Expanded local account security with TOTP, WebAuthn, account recovery and session controls. Fresh installations initialize the first administrator using a host-generated setup token.
-- Refined delegated permissions, protected-app access and Access Policy credential storage. Existing supported browser and native Basic workflows remain available, including encrypted configuration backups.
-- Hardened trusted proxy handling and gave configuration activation a verified transactional path with recovery. Existing WAF, SQL Shield, DDoS Protection, Bot Defence, GlobalGate, GeoIP and Traffic Rules carry forward.
-- Scoped Docker observation and storage operations through a dedicated host service. The standard deployment removes the Manager container's raw Docker socket mount.
+### Proxy Management and protection
 
-### Runtime, reliability and performance
+- HTTP/HTTPS proxy hosts, certificates and per-host routing remain managed through Proxy Manager. The existing wizard keeps routing, protection, Custom Locations and TLS in the same workflow.
+- Policy changes now use verified configuration activation and recovery checks. A failed apply preserves the previously accepted policy and proxy configuration.
+- WAF, SQL Shield, DDoS Protection, Bot Defence, GlobalGate and GeoIP controls continue to work with the existing traffic policy. The release improves enforcement consistency, decision attribution and handling of failed configuration changes.
+- Forwarded request information depends on the configured trusted proxy boundary. Review that boundary for installations behind an additional reverse proxy.
 
-- Updated OpenResty, Node, SQLite, cURL, Expat and other dependencies. Optional multi-site WireGuard uses the hardened Agent 5.0.2 image.
-- Moved to patched MariaDB 10.11.20 and Schema 51, including account security and transactional storage changes. Supported upgrades preserve the existing data volumes and service configuration.
-- In the matched fixture, combined Dashboard chart and geography p95 latency fell about 58%. Protected traffic held steady in the controlled repeat, credential processing used less cumulative CPU and peak Manager memory, and measured policy activation improved. Results depend on workload and data coverage, with some individual queries retaining latency trade-offs.
-- Improved startup and recovery checks, cold backup verification and preservation of the accepted database, proxy configuration, TLS, monitoring, and VPN identity.
+### Identity, account security and Access Policies
 
-### Upgrade from 5.x
+- Expanded Identity &amp; Access with account MFA enrollment, session controls, delegated permissions, and recovery. TOTP and WebAuthn are available under the supported configuration, with Authentik OIDC still supported for external sign-in.
+- Fresh setup guides the first administrator through host authorization, account creation, MFA, account recovery codes, an installation emergency code and a final review. The installer prints the exact host command to obtain a short-lived setup code. A valid browser session resumes after refresh.
+- First setup is separate from console-authorized emergency recovery. The recovery path stays available after enrollment, and remote visitors still need local installation authorization to claim a fresh instance.
+- Access Policies preserve supported browser and native Basic workflows. Existing credential verifiers are upgraded under compatibility checks. Encrypted configuration exports continue to protect portable credentials. Administrators may need to sign in again after migration.
 
-The supported host updater accepts Manager 5.0.0–5.0.17 with the expected starting schema. Schedule downtime, take an independent backup and allow space for verified recovery. Plan to sign in again after the credential transition. Review the [upgrade procedure](docs/upgrade-6.0.0.md) and [recovery guidance](docs/advanced-recovery.md) before applying the release.
+### Networking, storage and runtime
+
+- Optional multi-site WireGuard remains available with the hardened Agent 5.0.2 image. Existing profiles, credentials and network routes carry forward on supported upgrades. TUN is required for VPN and optional for Manager and MariaDB.
+- The scoped host broker provides approved observations and maintenance functions. The standard deployment removes the Manager container's raw Docker socket mount and retains host-managed Docker orchestration.
+- Schema 51 adds account security and transactional storage changes. Supported upgrades transition MariaDB to the patched 10.11.20 rebuild on the retained database volume.
+- Updated OpenResty, Node, SQLite, cURL, Expat and other runtime dependencies. The release retains the qualified MariaDB server binary, updated Ubuntu database runtime packages and native dependency hardening across the image set.
+
+### Performance and reliability
+
+- Bounded traffic indexing and aggregation reduce the cost of combining Dashboard chart and geography queries. Matched fixture p95 fell by approximately 58% for that combined refresh. Some individual endpoints have workload-dependent trade-offs.
+- Protected-request latency remained stable in the controlled repeat. In the measured credential workload, Manager used less cumulative CPU and peak memory. Policy activation improved in the 5.0.17 comparison. These results apply to the observed workloads and data windows.
+- Revised startup and recovery checks handle known legacy NGINX wrappers and remove their mount when packaged startup takes over. The updater continues to reject unknown or unsafe overrides before service downtime.
+- The host updater verifies cold backups before replacement and preserves the prior effective mount state when restoring. Tested rollback and re-upgrade preserve the application data volume, TLS, supported credentials, monitoring and VPN configuration.
+
+### Installation and upgrade
+
+- Manager 5.0.0 through 5.0.17 can upgrade with the expected starting schema and supported Compose topology. Schedule downtime, take an independent backup and reserve space for images, backup verification and recovery.
+- Fresh installations require local proof of ownership and an enrolled factor. The one-time setup code expires after 30 minutes. Use the same terminal command for a replacement code and save recovery material offline.
+- Early 6.0.0 evaluation installations can refresh through the exact-image guarded procedure. Ordinary same-version checks continue to report the installed version.
+- [Installation and administrator setup](docs/installation.md) · [Upgrade to 6.0.0](docs/upgrade-6.0.0.md) · [Monitoring](docs/monitoring.md) · [Advanced recovery](docs/advanced-recovery.md)
 
 # NyxGuard Manager v5.0.17
 
