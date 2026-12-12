@@ -7,7 +7,7 @@ The host updater accepts published Manager **5.0.0–5.0.17** installations with
 1. Confirm that Manager, MariaDB and any enabled VPN Agent are healthy. Identify the Compose installation directory and any local overrides. Use a maintenance window with host console access.
 2. Take an independent restorable backup. Include the installation files, named volumes and persistent bind mounts, TLS material, the licensing vault key and any VPN state. Back up external monitoring configuration separately. Keep the independent backup off the installation host.
 3. Allow space for the new images, cold backups, verification extraction and recovery. Remove previous backup artifacts only through the supported storage management procedure after confirming they are no longer needed.
-4. Review custom database mounts and credentials, trusted proxy settings and automation that assumes direct Docker socket access in Manager. An unsupported database mount or incompatible schema requires review before proceeding.
+4. Review custom database mounts and credentials, trusted proxy settings and automation that assumes direct Docker socket access in Manager. An unsupported database mount or incompatible schema requires review before proceeding. The updater accepts the reviewed root-owned, read-only NGINX startup wrapper at `.maintenance/startup/nginx-run` within the installation directory. Unknown wrapper contents or mount paths require compatibility review. Preserve the existing wrapper and original Compose files for that review.
 
 ## Run the supported host updater
 
@@ -34,3 +34,14 @@ Adjust the container name for a custom installation. Verify the three component 
 ## Recover if validation fails
 
 Retain the updater's root-only diagnostic and backup paths. A failure during or after replacement invokes verified recovery when possible. Keep the backup archives, volume names and image references intact. The saved updater supports recovering an interrupted transaction. [Advanced recovery](advanced-recovery.md) explains how to restore a verified pre-upgrade backup and the resulting loss of writes made after that point.
+
+## Refresh an early 6.0.0 installation
+
+Use this procedure only when the installation still runs the exact withdrawn 6.0.0 image. Download the current updater and review its contents before running it.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh -o /tmp/nyxguard-update.sh
+sudo bash /tmp/nyxguard-update.sh --refresh-6.0.0
+```
+
+The refresh checks the original and corrected Manager image identities and the complete Schema 51 ledger. It verifies a cold backup, preserves volumes, and restores the original installation if application of the corrected image fails. Active services experience the normal maintenance-window downtime.

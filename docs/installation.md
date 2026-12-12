@@ -33,7 +33,11 @@ Open the administration URL printed by the installer. Generate a short-lived fir
 docker exec -u 0 -w /app nyxguard-manager node scripts/auth-console.mjs setup-token
 ```
 
-For custom installations, substitute their Manager container name. Enter the token in the browser's setup screen, set an administrator identity and password, and finish the security setup. Store the generated recovery material offline and sign in.
+On a custom installation, substitute its Manager container name. If your account uses sudo, prefix the command with `sudo`. Enter the printed `bootstrap` value in **One-time setup code**. The code expires after 30 minutes and works once. Run the same command for a replacement. Keep the code in your private terminal.
+
+Continue through administrator account creation, MFA verification, account recovery codes, the installation emergency code and review. Save both sets of recovery material offline, then sign in. Setup resumes after refresh in the same browser while its secure session is valid. If you lose that session or it expires, generate a fresh code on the host and restart setup. Emergency administrator recovery is available separately after setup.
+
+The installer verifies the MariaDB executable in a temporary container without a network interface. MariaDB can report a missing MAC during that version probe because it cannot calculate its network-derived server UID there. The probe verifies the binary version and the installer separately checks the running database; licensing and persisted data use their existing storage.
 
 ## Optional VPN
 
