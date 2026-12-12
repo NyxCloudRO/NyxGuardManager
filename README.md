@@ -1,4 +1,6 @@
-<p align="center"><img src="assets/nyxguard-wordmark-clean.svg" width="370" alt="NyxGuard Manager"></p>
+<p align="center">
+  <img src="assets/nyxguard-cover-panoramic.webp" alt="NyxGuard Manager — reverse proxy, application security and visibility" width="1000" />
+</p>
 
 # NyxGuard Manager
 
