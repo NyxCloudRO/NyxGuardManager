@@ -1,4 +1,4 @@
-# NyxGuard Manager v5.0.17
+# NyxGuard Manager changelog
 
 ## 6.0.0
 
@@ -32,6 +32,8 @@
 ### Upgrade from 5.x
 
 The supported host updater accepts Manager 5.0.0–5.0.17 with the expected starting schema. Schedule downtime, take an independent backup and allow space for verified recovery. Plan to sign in again after the credential transition. Review the [upgrade procedure](docs/upgrade-6.0.0.md) and [recovery guidance](docs/advanced-recovery.md) before applying the release.
+
+# NyxGuard Manager v5.0.17
 
 ## Added
 
