@@ -29,3 +29,4 @@ jobs:
         run: |
           python3 tests/updater-preparation.test.py
           python3 tests/updater-readiness.test.py
+          python3 tests/installer-vpn-capability.test.py
