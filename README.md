@@ -35,12 +35,6 @@ Manage TLS, reverse proxy routes and application security policies on your own L
 
 Manager runs OpenResty/NGINX and the administration service. MariaDB persists configuration and history. The optional VPN Agent handles privileged tunnel operations. The Manager uses a scoped host broker for Docker observation and selected maintenance. [Application lifecycle](docs/application-lifecycle.md)
 
-## Dashboard preview
-
-![Dashboard traffic and security chart with three geographic groups](assets/traffic-geography-6.0.0.png)
-
-The Dashboard groups retained observations by geography for the selected chart interval. This preview uses synthetic traffic.
-
 ## System requirements
 
 | Sizing guide | vCPU | RAM | SSD |
