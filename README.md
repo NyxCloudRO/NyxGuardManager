@@ -12,36 +12,110 @@ Manage TLS, reverse proxy routes and application security policies on your own L
 
 ## Major Release 6.0.0
 
-| Component | Current release |
-| --- | --- |
-| NyxGuard Manager | **6.0.0** |
-| VPN Agent | **5.0.2**, hardened image `5.0.2-hardened.1` |
-| MariaDB | **Patched 10.11.20**, database schema **51** |
-| Grafana integration | **Dashboard 2.0.0** |
+<table>
+  <thead>
+    <tr>
+      <th width="25%" align="left">Component</th>
+      <th width="75%" align="left">Current release</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="240" align="left">NyxGuard Manager</td>
+      <td width="720" align="left"><strong>6.0.0</strong></td>
+    </tr>
+    <tr>
+      <td width="240" align="left">VPN Agent</td>
+      <td width="720" align="left"><strong>5.0.2</strong>, hardened image <code>5.0.2-hardened.1</code></td>
+    </tr>
+    <tr>
+      <td width="240" align="left">MariaDB</td>
+      <td width="720" align="left"><strong>Patched 10.11.20</strong>, database schema <strong>51</strong></td>
+    </tr>
+    <tr>
+      <td width="240" align="left">Grafana integration</td>
+      <td width="720" align="left"><strong>Dashboard 2.0.0</strong></td>
+    </tr>
+  </tbody>
+</table>
 
 6.0.0 redesigns the application shell and Dashboard, expands account security and delegated permissions, improves policy activation and recovery, and moves Docker observation to a scoped host service. The supported updater migrates existing Manager 5.0.0–5.0.17 installations in place. [Full changelog](CHANGELOG.md)
 
 ## Capabilities
 
-| Area | Capabilities |
-| --- | --- |
-| Proxy and TLS | HTTP/HTTPS proxy hosts, Custom Locations, upstream routing, Let's Encrypt and custom certificates, access lists and per-application policies |
-| Protection | WAF, SQL Shield, DDoS Protection, Bot Defence, GlobalGate, GeoIP controls, Traffic Rules and IP Intelligence |
-| Visibility | Dashboard, host and container resources, traffic reports, Threat Activity, Event Center, alert integrations and retained history |
-| Identity & Access | Local accounts, TOTP, WebAuthn, recovery, session controls, delegated permissions, Access Policies, and supported Authentik OIDC |
-| Networking | Optional multi-site WireGuard client with isolated interfaces, routes, connectivity checks and reconnect handling |
-| Operations | Optional Prometheus and Grafana, encrypted configuration export/import, verified pre-upgrade backups and host-managed updates |
-| Administration | Six UI languages and persistent language preferences, optional licensing and Professional Support diagnostics |
+<table>
+  <thead>
+    <tr>
+      <th width="25%" align="left">Area</th>
+      <th width="75%" align="left">Capabilities</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="240" align="left">Proxy and TLS</td>
+      <td width="720" align="left">HTTP/HTTPS proxy hosts, Custom Locations, upstream routing, Let's Encrypt and custom certificates, access lists and per-application policies</td>
+    </tr>
+    <tr>
+      <td width="240" align="left">Protection</td>
+      <td width="720" align="left">WAF, SQL Shield, DDoS Protection, Bot Defence, GlobalGate, GeoIP controls, Traffic Rules and IP Intelligence</td>
+    </tr>
+    <tr>
+      <td width="240" align="left">Visibility</td>
+      <td width="720" align="left">Dashboard, host and container resources, traffic reports, Threat Activity, Event Center, alert integrations and retained history</td>
+    </tr>
+    <tr>
+      <td width="240" align="left">Identity &amp; Access</td>
+      <td width="720" align="left">Local accounts, TOTP, WebAuthn, recovery, session controls, delegated permissions, Access Policies, and supported Authentik OIDC</td>
+    </tr>
+    <tr>
+      <td width="240" align="left">Networking</td>
+      <td width="720" align="left">Optional multi-site WireGuard client with isolated interfaces, routes, connectivity checks and reconnect handling</td>
+    </tr>
+    <tr>
+      <td width="240" align="left">Operations</td>
+      <td width="720" align="left">Optional Prometheus and Grafana, encrypted configuration export/import, verified pre-upgrade backups and host-managed updates</td>
+    </tr>
+    <tr>
+      <td width="240" align="left">Administration</td>
+      <td width="720" align="left">Six UI languages and persistent language preferences, optional licensing and Professional Support diagnostics</td>
+    </tr>
+  </tbody>
+</table>
 
 Manager runs OpenResty/NGINX and the administration service. MariaDB persists configuration and history. The optional VPN Agent handles privileged tunnel operations. The Manager uses a scoped host broker for Docker observation and selected maintenance. [Application lifecycle](docs/application-lifecycle.md)
 
 ## System requirements
 
-| Sizing guide | vCPU | RAM | SSD |
-| --- | ---: | ---: | ---: |
-| Small starting point | 1 | 1 GB | 10 GB |
-| Recommended starting point | 2 | 2 GB | 20 GB |
-| Larger deployment starting point | 4+ | 4+ GB | 40+ GB |
+<table>
+  <thead>
+    <tr>
+      <th width="25%" align="center">Resource</th>
+      <th width="25%" align="center">Small deployment</th>
+      <th width="25%" align="center">Recommended</th>
+      <th width="25%" align="center">Larger deployment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="240" align="center">CPU</td>
+      <td width="240" align="center">1 vCPU</td>
+      <td width="240" align="center">2 vCPU</td>
+      <td width="240" align="center">4+ vCPU</td>
+    </tr>
+    <tr>
+      <td width="240" align="center">RAM</td>
+      <td width="240" align="center">1 GB</td>
+      <td width="240" align="center">2 GB</td>
+      <td width="240" align="center">4+ GB</td>
+    </tr>
+    <tr>
+      <td width="240" align="center">Storage</td>
+      <td width="240" align="center">10 GB SSD</td>
+      <td width="240" align="center">20 GB SSD</td>
+      <td width="240" align="center">40+ GB SSD</td>
+    </tr>
+  </tbody>
+</table>
 
 These are operational starting estimates for the host, including Linux and Docker. Scale for traffic, retained logs, enabled protections, database growth, image pulls and verified recovery backups. Plan Prometheus and Grafana storage separately. No maximum capacity is inferred from fixture measurements.
 
