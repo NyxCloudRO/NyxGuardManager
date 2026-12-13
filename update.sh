@@ -15,7 +15,7 @@ _saved=pathlib.Path(__file__).resolve().parent
 ROOT=pathlib.Path(os.environ.get('INSTALL_DIR',str(_saved.parent) if _saved.name=='.upgrade' else '/opt/nyxguardmanager'))
 STATE=ROOT/'.upgrade'
 WITHDRAWN_600_IMAGE='sha256:f24ac17510ef07b1f54ff79c5ff904acd7e9700ce69517913f42826c12a8008f'
-CORRECTED_600_IMAGE='sha256:ed1e58b80767305b5e1e46abb0cf345b7b2f944162cf4e53bf287b742222b4bd'
+CORRECTED_600_IMAGE='sha256:5525845ef27b1c5cf1d743550a745e3633cdff19cc47dfd554e1f6ebc5d87177'
 
 STARTED=time.monotonic()
 OPERATION='Preflight'
