@@ -17,7 +17,7 @@ Use a terminal attached to the installation host. Run the following in a root sh
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | bash
 ```
 
-Confirm the discovered starting version and target **6.0.0** at the prompt. If an earlier release is reported, check the [stable GitHub release](https://github.com/NyxCloudRO/NyxGuardManager/releases/latest) before proceeding. The updater checks component digests and verifies the cold backup before changing the Compose stack.
+Use the current host updater from the command above. The original 5.0.17 Settings update workflow directs operators to this command for host-managed updates. Confirm the discovered starting version and target **6.0.0** at the prompt. The corrected official release uses GitHub tag [`6.0.0`](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/6.0.0). If an earlier release is reported, check the [stable GitHub release](https://github.com/NyxCloudRO/NyxGuardManager/releases/latest) before proceeding. The updater checks component digests and verifies the cold backup before changing the Compose stack.
 
 The update temporarily pauses the application and database for the backup, applies the Schema 51 migrations and preserves the existing named volumes. Existing proxy settings, TLS keys, licensing keys and VPN configuration carry forward. Credential verifiers can be migrated and existing sessions can require reauthentication.
 
@@ -30,6 +30,14 @@ docker exec nyxguard-manager node -p "require('/app/package.json').version"
 ```
 
 Adjust the container name for a custom installation. Verify the three component identities against the [Compose references](../docker-compose.yml), confirm readiness, and sign in to confirm Dashboard and Proxy Hosts. Check representative TLS routes and protected paths with existing credentials. If configured, check monitoring scrapes and WireGuard handshake and permitted-destination connectivity.
+
+## Review account security
+
+Sign in with your existing account. Open **My Account → Password & Security → Post-upgrade security setup**. The guide shows your enrolled authentication methods and the number of active account recovery codes. TOTP remains available. WebAuthn requires the configured hostname and trusted HTTPS.
+
+Add a method through the existing account security workflow if desired. Activating a new method may ask you to sign in again before you continue. Keep active methods and saved recovery codes. When generating replacements, copy or download the new set and acknowledge that you saved it. Activating the new set invalidates the previous codes.
+
+Administrators can see the installation emergency recovery status. To configure it, follow the wizard's local-console instructions and keep the code offline. Standard Users can use the same account security workflow for their own factors and account recovery codes. The guide is available again in **My Account** if you defer optional steps.
 
 ## Recover if validation fails
 
