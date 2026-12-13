@@ -8,10 +8,13 @@
 
 Manage TLS, reverse proxy routes and application security policies on your own Linux host. NyxGuard Manager gives self-hosters and infrastructure operators a single place to configure traffic controls, investigate events, manage access and reach private services over optional WireGuard tunnels.
 
-[Install](#installation) · [Upgrade](#update-in-place) · [Release notes](release-source/6.0.0/RELEASE-NOTES.md) · [Monitoring](docs/monitoring.md) · [Product site](https://nyxcloud.ro/nyxguard/)
+[![Stable release](https://img.shields.io/github/v/release/NyxCloudRO/NyxGuardManager?style=flat-square&label=Stable%20release)](https://github.com/NyxCloudRO/NyxGuardManager/releases/latest)
+[![Docker pulls](https://img.shields.io/docker/pulls/nyxmael/nyxguardmanager?style=flat-square&logo=docker&label=Docker%20pulls)](https://hub.docker.com/r/nyxmael/nyxguardmanager)
+[![Linux amd64](https://img.shields.io/badge/Linux-amd64-286981?style=flat-square&logo=linux&logoColor=white)](#system-requirements)
+[![Ubuntu and Debian](https://img.shields.io/badge/Hosts-Ubuntu%20%7C%20Debian-286981?style=flat-square)](docs/installation.md#supported-operating-systems)
+[![License terms](https://img.shields.io/badge/License-NyxCloud-286981?style=flat-square)](LICENSE.md)
 
-> [!IMPORTANT]
-> 6.0.0 is temporarily withdrawn while upgrade and first-installation corrections are qualified. The [5.0.17 release](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/v5.0.17) is the current stable download.
+[Install](#installation) · [Upgrade](#update-in-place) · [Changelog](CHANGELOG.md) · [Monitoring](docs/monitoring.md) · [Product site](https://nyxcloud.ro/nyxguard/)
 
 ## Major Release 6.0.0
 
@@ -42,7 +45,7 @@ Manage TLS, reverse proxy routes and application security policies on your own L
   </tbody>
 </table>
 
-6.0.0 redesigns the application shell and Dashboard, expands account security and delegated permissions, improves policy activation and recovery, and moves Docker observation to a scoped host service. The supported updater migrates existing Manager 5.0.0–5.0.17 installations in place. [Full changelog](CHANGELOG.md)
+6.0.0 redesigns the application shell and Dashboard, expands account security and delegated permissions, improves policy activation and recovery, and moves Docker observation to a scoped host service. The supported updater migrates existing Manager 5.0.0–5.0.17 installations in place. [Official release](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/6.0.0) · [Full changelog](CHANGELOG.md)
 
 ## Capabilities
 
@@ -122,7 +125,7 @@ Manager runs OpenResty/NGINX and the administration service. MariaDB persists co
 
 These are operational starting estimates for the host, including Linux and Docker. Scale for traffic, retained logs, enabled protections, database growth, image pulls and verified recovery backups. Plan Prometheus and Grafana storage separately. No maximum capacity is inferred from fixture measurements.
 
-Use an amd64 Ubuntu or Debian system with `apt-get`, systemd, Docker Engine and Compose v2. The installer can provision missing prerequisites. Current host families include Ubuntu 22.04/24.04/26.04 LTS and Debian 12/13. Ubuntu 25.x is historical. Check [OS compatibility and validation scope](docs/installation.md#supported-operating-systems).
+Use an amd64 Ubuntu or Debian system with `apt-get`, systemd, Docker Engine and Compose v2. The installer can provision missing prerequisites. Supported hosts include Ubuntu 22.04, 24.04 and 26.04 LTS and Debian 12 or 13. Check [OS compatibility and validation scope](docs/installation.md#supported-operating-systems).
 
 ## Installation
 
@@ -140,7 +143,13 @@ With sudo:
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/install.sh | sudo bash
 ```
 
-The installer selects the latest stable GitHub release. Allow HTTPS egress to GitHub, Docker Hub and the required OS repositories. The default inbound ports are TCP 80/443 for proxies and TCP 8443 for the administration interface. Limit administrative reachability to a trusted network. VPN requires usable `/dev/net/tun` and a reachable WireGuard peer. [Install and initialize the administrator](docs/installation.md) · [VPN guide](docs/vpn-client.md)
+The installer selects the latest stable GitHub release. Allow HTTPS egress to GitHub, Docker Hub and the required OS repositories. The default inbound ports are TCP 80/443 for proxies and TCP 8443 for the administration interface. Limit administrative reachability to a trusted network. VPN requires usable `/dev/net/tun` and a reachable WireGuard peer.
+
+### First administrator setup
+
+Open the HTTPS address printed by the installer. Generate a setup authorization code using the host command shown in the installer output. Enter it in the browser, create your administrator, enroll an authentication method and save your account recovery codes and installation emergency code. The code is valid for 30 minutes and works once.
+
+[Install and initialize the administrator](docs/installation.md#initialize-the-administrator) · [VPN guide](docs/vpn-client.md)
 
 ## Update in place
 
@@ -160,9 +169,21 @@ curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/upd
 
 Confirm Manager 6.0.0 at the prompt. The updater validates the starting schema and configuration, verifies a cold backup, selects the release components and checks recovery before completing the upgrade. Prepare to sign in again after credential migration. Validate proxy routes, TLS, monitoring and any configured VPN afterward.
 
+### Post-upgrade security setup
+
+Sign in with your existing account and open **My Account → Password & Security → Post-upgrade security setup**. The guide shows currently enrolled methods and recovery code status. It offers TOTP and WebAuthn where supported. Administrators can use the protected host console to configure installation emergency recovery. You can return to optional steps later.
+
+[Account security after upgrading](docs/upgrade-6.0.0.md#review-account-security) · [Recovery procedures](docs/advanced-recovery.md)
+
 ## Docker deployment
 
 Use the [installer](docs/installation.md) for standard host provisioning, automatic recovery and the scoped observation service. The [Compose reference](docker-compose.yml) lists the exact component pins for operators managing the host integration themselves.
+
+## Monitoring and VPN
+
+Connect the optional Prometheus integration using a scoped scrape token and import Grafana Dashboard 2.0.0. To reach private services over WireGuard, enable the optional VPN Agent on a host with usable TUN.
+
+[Monitoring guide](docs/monitoring.md) · [VPN host requirements and setup](docs/vpn-client.md)
 
 ## Licensing and support
 

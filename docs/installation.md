@@ -27,13 +27,19 @@ Use the [Compose reference](../docker-compose.yml) to inspect the exact images. 
 
 ## Initialize the administrator
 
-Open the administration URL printed by the installer. Generate a short-lived first-run token on the host:
+Open the administration URL printed by the installer. Generate a short-lived setup authorization code on the host:
 
 ```bash
 docker exec -u 0 -w /app nyxguard-manager node scripts/auth-console.mjs setup-token
 ```
 
-For custom installations, substitute their Manager container name. Enter the token in the browser's setup screen, set an administrator identity and password, and finish the security setup. Store the generated recovery material offline and sign in.
+On a custom installation, substitute its Manager container name. If your account uses sudo, prefix the command with `sudo`. Enter the printed `bootstrap` value in **Setup authorization code**. The code expires after 30 minutes and works once. Run the same command for a replacement. Keep the code in your private terminal.
+
+The setup page guides you through administrator identity, authentication, account recovery codes, installation emergency recovery and a final review. Enroll a TOTP authenticator, or choose a passkey or FIDO2 security key when the installation has a configured hostname and trusted HTTPS. Copy or download the account recovery codes, confirm you saved them and keep the installation emergency code offline separately. Account recovery codes are single-use and require your password at sign-in. The installation emergency code is used through the protected local console.
+
+Choose **Go to sign-in** after the setup confirmation. Refreshing the page in the same browser resumes the acknowledged steps while the setup session is valid. The browser only shows recovery material when issued. If you lose the session or its authorization expires, generate a fresh code on the host and start again. See [installation emergency recovery](advanced-recovery.md) for console-authorized recovery after setup.
+
+The installer verifies the MariaDB executable in a temporary container without a network interface. MariaDB can report a missing MAC during that version probe because it cannot calculate its network-derived server UID there. The probe verifies the binary version and the installer separately checks the running database; licensing and persisted data use their existing storage.
 
 ## Optional VPN
 

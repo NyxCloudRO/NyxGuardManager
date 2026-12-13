@@ -5,7 +5,7 @@
   "components": {
     "manager": {
       "version": "6.0.0",
-      "image": "nyxmael/nyxguardmanager:6.0.0@sha256:f24ac17510ef07b1f54ff79c5ff904acd7e9700ce69517913f42826c12a8008f"
+      "image": "nyxmael/nyxguardmanager:6.0.0@sha256:9fab2228953aec83cefdf19f23207b42cc8d1138affabcba33f58419ebaaa6e0"
     },
     "vpnAgent": {
       "version": "5.0.2",

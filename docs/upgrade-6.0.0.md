@@ -7,7 +7,7 @@ The host updater accepts published Manager **5.0.0–5.0.17** installations with
 1. Confirm that Manager, MariaDB and any enabled VPN Agent are healthy. Identify the Compose installation directory and any local overrides. Use a maintenance window with host console access.
 2. Take an independent restorable backup. Include the installation files, named volumes and persistent bind mounts, TLS material, the licensing vault key and any VPN state. Back up external monitoring configuration separately. Keep the independent backup off the installation host.
 3. Allow space for the new images, cold backups, verification extraction and recovery. Remove previous backup artifacts only through the supported storage management procedure after confirming they are no longer needed.
-4. Review custom database mounts and credentials, trusted proxy settings and automation that assumes direct Docker socket access in Manager. An unsupported database mount or incompatible schema requires review before proceeding.
+4. Review custom database mounts and credentials, trusted proxy settings and automation that assumes direct Docker socket access in Manager. An unsupported database mount or incompatible schema requires review before proceeding. The updater accepts the reviewed root-owned, read-only NGINX startup wrapper at `.maintenance/startup/nginx-run` within the installation directory. Unknown wrapper contents or mount paths require compatibility review. Preserve the existing wrapper and original Compose files for that review.
 
 ## Run the supported host updater
 
@@ -17,7 +17,7 @@ Use a terminal attached to the installation host. Run the following in a root sh
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | bash
 ```
 
-Confirm the discovered starting version and target **6.0.0** at the prompt. If an earlier release is reported, check the [stable GitHub release](https://github.com/NyxCloudRO/NyxGuardManager/releases/latest) before proceeding. The updater checks component digests and verifies the cold backup before changing the Compose stack.
+Use the current host updater from the command above. The original 5.0.17 Settings update workflow directs operators to this command for host-managed updates. Confirm the discovered starting version and target **6.0.0** at the prompt. The corrected official release uses GitHub tag [`6.0.0`](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/6.0.0). If an earlier release is reported, check the [stable GitHub release](https://github.com/NyxCloudRO/NyxGuardManager/releases/latest) before proceeding. The updater checks component digests and verifies the cold backup before changing the Compose stack.
 
 The update temporarily pauses the application and database for the backup, applies the Schema 51 migrations and preserves the existing named volumes. Existing proxy settings, TLS keys, licensing keys and VPN configuration carry forward. Credential verifiers can be migrated and existing sessions can require reauthentication.
 
@@ -31,6 +31,25 @@ docker exec nyxguard-manager node -p "require('/app/package.json').version"
 
 Adjust the container name for a custom installation. Verify the three component identities against the [Compose references](../docker-compose.yml), confirm readiness, and sign in to confirm Dashboard and Proxy Hosts. Check representative TLS routes and protected paths with existing credentials. If configured, check monitoring scrapes and WireGuard handshake and permitted-destination connectivity.
 
+## Review account security
+
+Sign in with your existing account. Open **My Account → Password & Security → Post-upgrade security setup**. The guide shows your enrolled authentication methods and the number of active account recovery codes. TOTP remains available. WebAuthn requires the configured hostname and trusted HTTPS.
+
+Add a method through the existing account security workflow if desired. Activating a new method may ask you to sign in again before you continue. Keep active methods and saved recovery codes. When generating replacements, copy or download the new set and acknowledge that you saved it. Activating the new set invalidates the previous codes.
+
+Administrators can see the installation emergency recovery status. To configure it, follow the wizard's local-console instructions and keep the code offline. Standard Users can use the same account security workflow for their own factors and account recovery codes. The guide is available again in **My Account** if you defer optional steps.
+
 ## Recover if validation fails
 
 Retain the updater's root-only diagnostic and backup paths. A failure during or after replacement invokes verified recovery when possible. Keep the backup archives, volume names and image references intact. The saved updater supports recovering an interrupted transaction. [Advanced recovery](advanced-recovery.md) explains how to restore a verified pre-upgrade backup and the resulting loss of writes made after that point.
+
+## Refresh an early 6.0.0 installation
+
+Use this procedure only when the installation still runs the exact withdrawn 6.0.0 image. Download the current updater and review its contents before running it.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh -o /tmp/nyxguard-update.sh
+sudo bash /tmp/nyxguard-update.sh --refresh-6.0.0
+```
+
+The refresh checks the original and corrected Manager image identities and the complete Schema 51 ledger. It verifies a cold backup, preserves volumes, and restores the original installation if application of the corrected image fails. Active services experience the normal maintenance-window downtime.

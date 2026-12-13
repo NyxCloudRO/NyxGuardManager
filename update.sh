@@ -14,6 +14,8 @@ import collections,contextlib,fcntl,hashlib,json,os,pathlib,re,shlex,shutil,sign
 _saved=pathlib.Path(__file__).resolve().parent
 ROOT=pathlib.Path(os.environ.get('INSTALL_DIR',str(_saved.parent) if _saved.name=='.upgrade' else '/opt/nyxguardmanager'))
 STATE=ROOT/'.upgrade'
+WITHDRAWN_600_IMAGE='sha256:f24ac17510ef07b1f54ff79c5ff904acd7e9700ce69517913f42826c12a8008f'
+CORRECTED_600_IMAGE='sha256:9fab2228953aec83cefdf19f23207b42cc8d1138affabcba33f58419ebaaa6e0'
 
 STARTED=time.monotonic()
 OPERATION='Preflight'
@@ -469,6 +471,13 @@ def restore(m):
  preservation(m['baseline'],restored)
  verify_database_identity(m,rollback=True)
  restored_containers=[inspect(cid(service)) for service in m['services']]
+ startup=m.get('legacy_nginx_startup')
+ if startup:
+  manager=next(container for container,service in zip(restored_containers,m['services']) if service=='nyxguard-manager')
+  mounted=[mount for mount in manager['Mounts'] if mount['Destination']==startup['target']]
+  if (len(mounted)!=int(startup['mounted']) or
+      (mounted and (mounted[0]['Type']!='bind' or mounted[0]['RW'] or mounted[0]['Source']!=startup['source']))):
+   raise RuntimeError('Restored NGINX startup mount differs from the original running configuration')
  attached={mount['Name'] for container in restored_containers for mount in container['Mounts'] if mount['Type']=='volume'}
  if attached!=set(m['volume_names']):raise RuntimeError('Restored persistent Docker volume identities changed')
  vaults={mount['Source'] for container in restored_containers for mount in container['Mounts'] if mount['Destination']=='/run/nyxguard-licensing/vault.key'}
@@ -506,25 +515,29 @@ def prepare_agent(policy,active):
  if not digest:raise RuntimeError('Agent artifact has no official registry digest')
  return digest,image['Id']
 
-def prepare_release(current,target,manager):
+def prepare_release(current,target,manager,refresh=False):
  stage('Preflight: fetching and validating the target image')
  ref=os.environ.get('NYXGUARD_CANDIDATE_IMAGE') or 'nyxmael/nyxguardmanager:'+target
  if not os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):docker('pull',ref)
  image=json.loads(docker('image','inspect',ref,capture=True))[0]
  if image['Config'].get('Labels',{}).get('org.opencontainers.image.version')!=target:raise RuntimeError('Target image version label differs')
+ if refresh and image['Id']!=CORRECTED_600_IMAGE:raise RuntimeError('The verified corrected 6.0.0 image is unavailable')
  docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','if(require("/app/package.json").version!=='+json.dumps(target)+'||process.env.NPM_BUILD_VERSION!=='+json.dumps(target)+')process.exit(1)',capture=True)
  policy=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','console.log(JSON.stringify(require("/app/internal/release-policy.json")))',capture=True))
  baseline=snapshot(manager,metadata_only=True)
- require_source(policy,current,target,baseline)
- if semver(current)[0]!=semver(target)[0]:
+ require_source(policy,current,target,baseline,refresh)
+ if refresh or semver(current)[0]!=semver(target)[0]:
   ledger=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e',
    'console.log(JSON.stringify(require("node:fs").readdirSync("/app/migrations").filter(n=>n.endsWith(".js")).sort()))',capture=True))
-  if len(ledger)!=policy.get('schema') or baseline['migrations']!=ledger[:len(baseline['migrations'])]:
+  installed=baseline['migrations']
+  compatible=sorted(installed)==ledger if refresh else installed==ledger[:len(installed)]
+  if len(ledger)!=policy.get('schema') or not compatible:
    raise RuntimeError('Installed migration history differs from the target release ledger')
  return image,policy,baseline
 
-def require_source(policy,current,target,baseline):
- if policy.get('version')!=target or policy.get('sources',{}).get(current)!=len(baseline['migrations']):
+def require_source(policy,current,target,baseline,refresh=False):
+ expected_schema=51 if refresh and current==target=='6.0.0' and policy.get('schema')==51 else policy.get('sources',{}).get(current)
+ if policy.get('version')!=target or expected_schema!=len(baseline['migrations']):
   raise RuntimeError('Target does not support the installed application version and schema')
  if semver(current)[0]!=semver(target)[0]:
   permitted=policy.get('majorUpgradeSources')
@@ -540,18 +553,29 @@ def require_source(policy,current,target,baseline):
  if tables and not baseline['innodbAvailable'] and policy.get('database',{}).get('trafficEngine')!='InnoDB':
   raise RuntimeError('Target has no configuration for enabling the required InnoDB engine')
 
-def reviewed_nginx_startup_mount(config,image):
+def reviewed_nginx_startup_mount(config,image,installed,policy):
  if image['Config'].get('Labels',{}).get('org.nyxguard.nginx-startup')!='1':return None
  target='/etc/s6-overlay/s6-rc.d/nginx/run'
- matches=[mount for mount in config.get('volumes',[]) if mount['target']==target]
- if not matches:return None
+ declared=[mount for mount in config.get('volumes',[]) if mount['target']==target]
+ active=[mount for mount in installed['Mounts'] if mount['Destination']==target]
+ if not declared and not active:return None
  expected=ROOT/'.maintenance'/'startup'/'nginx-run'
- if (len(matches)!=1 or matches[0].get('type')!='bind' or not matches[0].get('read_only')
-     or pathlib.Path(matches[0].get('source',''))!=expected or expected.resolve()!=expected
-     or not expected.is_file() or expected.stat().st_uid!=0 or expected.stat().st_mode & 0o022
-     or sha(expected)!='ac784e66197144d0f9308596c879a4f19e4eefefa94532d12a8055e9dd460527'):
-  raise RuntimeError('The mounted NGINX startup override requires compatibility review')
- return target
+ error='The mounted NGINX startup override requires compatibility review'
+ layout_help=' Review the read-only, root-owned installation startup mount in the upgrade guide.'
+ if (len(declared)!=1 or declared[0].get('type')!='bind' or not declared[0].get('read_only')
+     or pathlib.Path(declared[0].get('source',''))!=expected or expected.resolve()!=expected
+     or not expected.is_file() or expected.stat().st_uid!=0 or expected.stat().st_mode & 0o022):
+  raise RuntimeError(error+layout_help)
+ if active and (len(active)!=1 or active[0]['Type']!='bind' or active[0]['RW']
+                or active[0]['Source']!=str(expected)):
+  raise RuntimeError(error+layout_help)
+ digest=sha(expected)
+ # The earlier image knew one reviewed wrapper. Updated release policy includes
+ # the byte-exact variant whose only difference is a comment.
+ approved=policy.get('legacyNginxStartupSha256',['ac784e66197144d0f9308596c879a4f19e4eefefa94532d12a8055e9dd460527'])
+ if not isinstance(approved,list) or digest not in approved:
+  raise RuntimeError(error+' The wrapper contents are unrecognized. Keep the file and request compatibility review before retrying.')
+ return {'target':target,'source':str(expected),'sha256':digest,'mounted':bool(active)}
 
 def prepare_database_image(policy,baseline,database):
  ref=policy.get('database',{}).get('image')
@@ -646,10 +670,16 @@ def main():
   if '--recover-only' in sys.argv:return
  if '--recover-only' in sys.argv:return
  cfg=config();manager=cid('nyxguard-manager');current=version(manager)
- target=os.environ.get('FORCE_TAG') or latest();target=target.removeprefix('v')
+ refresh='--refresh-6.0.0' in sys.argv[1:]
+ if refresh:
+  if sys.argv[1:]!=['--refresh-6.0.0'] or current!='6.0.0' or inspect(manager)['Image']!=WITHDRAWN_600_IMAGE:
+   raise RuntimeError('The 6.0.0 refresh requires the exact withdrawn 6.0.0 Manager image')
+  target='6.0.0'
+ else:
+  target=(os.environ.get('FORCE_TAG') or latest()).removeprefix('v')
  log('Installed Manager: '+current+'; target release: '+target)
- if semver(current)==semver(target):log('Already current. No application or storage changes required.');return
- if semver(target)<=semver(current):raise RuntimeError('Only forward upgrades are supported')
+ if not refresh and semver(current)==semver(target):log('Already current. No application or storage changes required.');return
+ if semver(target)<semver(current):raise RuntimeError('Only forward upgrades are supported')
  services=['db','nyxguard-manager']
  agent=compose('ps','-aq','vpn-client-agent',capture=True).strip() if 'vpn-client-agent' in cfg['services'] else ''
  if agent:
@@ -657,7 +687,7 @@ def main():
   services.append('vpn-client-agent')
  m={'services':services,'current':current,'target':target,'database_id':cid('db')}
  health(m)
- image,policy,preflight=prepare_release(current,target,manager)
+ image,policy,preflight=prepare_release(current,target,manager,refresh)
  agent_ref,agent_image=prepare_agent(policy,bool(agent)) if 'vpn-client-agent' in cfg['services'] else (None,None)
  access_transition=image['Config'].get('Labels',{}).get('org.nyxguard.access-credential-format')=='1'
  access_credentials=None
@@ -667,8 +697,10 @@ def main():
  if not accepted and not os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):
   raise RuntimeError('Official image has no verified registry digest')
  accepted=accepted or image['Id']
- nginx_startup_mount=reviewed_nginx_startup_mount(cfg['services']['nyxguard-manager'],image)
  cs=[inspect(cid(s)) for s in services]
+ installed_manager=next(c for c in cs if c['Id']==manager)
+ nginx_startup_mount=reviewed_nginx_startup_mount(cfg['services']['nyxguard-manager'],image,installed_manager,policy)
+ if nginx_startup_mount:m['legacy_nginx_startup']=nginx_startup_mount
  m['diagnostic_image']=next(c.get('Image') for c in cs if c['Id']==manager)
  database=next(c for c in cs if c['Id']==m['database_id'])
  database_target=prepare_database_image(policy,preflight,database)
@@ -681,6 +713,7 @@ def main():
  volume_names=set();storage=[];files=[str(ROOT/'docker-compose.yml'),str(ROOT/'.env')]
  if (ROOT/'.version').exists():files.append(str(ROOT/'.version'))
  if (ROOT/'docker-compose.vpn.yml').exists():files.append(str(ROOT/'docker-compose.vpn.yml'))
+ if nginx_startup_mount:files.append(nginx_startup_mount['source'])
  skip={'/run/nyxguard-storage','/var/run/docker.sock','/etc/localtime','/host/proc/net/arp'}
  vault=None
  for c in cs:
@@ -760,7 +793,7 @@ def main():
     diagnostic('baseline-cleanup-failed',errorType=type(cleanup).__name__,reason=failure_reason(cleanup),originalErrorType=type(primary).__name__,originalReason=failure_reason(primary))
    raise
   else:cleanup_baseline(m)
-  require_source(policy,current,target,m['baseline'])
+  require_source(policy,current,target,m['baseline'],refresh)
   if any(m['baseline'][key]!=preflight[key] for key in ('migrations','tableEngines','databaseVersion','innodbAvailable')):
    raise RuntimeError('Database prerequisites changed after upgrade preflight')
   compose('stop','-t','120','db')
@@ -770,8 +803,15 @@ def main():
   old=json.loads(json.dumps(cfg))
   for svc in services:
    old['services'][svc]['image']=inspect(cid(svc))['Image']
+  if nginx_startup_mount and not nginx_startup_mount['mounted']:
+   # Match the running source. Its saved Compose file retains the dormant declaration.
+   saved_manager=old['services']['nyxguard-manager']
+   saved_manager['volumes']=[mount for mount in saved_manager['volumes'] if mount['target']!=nginx_startup_mount['target']]
   atom(backup/'rollback-compose.json',json.dumps(old))
   for i,p in enumerate(files):shutil.copy2(p,backup/'files'/str(i))
+  if nginx_startup_mount:
+   saved_startup=backup/'files'/str(files.index(nginx_startup_mount['source']))
+   if sha(saved_startup)!=nginx_startup_mount['sha256']:raise RuntimeError('Reviewed NGINX startup override changed during backup')
   stage('Backup: archiving and verifying persistent storage')
   for i,p in enumerate(storage):
    log('Persistent storage archive '+str(i+1)+' of '+str(len(storage)))
@@ -799,7 +839,7 @@ def main():
   stage('Release: configuring the verified target image')
   new=json.loads(json.dumps(cfg));manager_config=new['services']['nyxguard-manager'];manager_config['image']=accepted
   if nginx_startup_mount:
-   manager_config['volumes']=[mount for mount in manager_config['volumes'] if mount['target']!=nginx_startup_mount]
+   manager_config['volumes']=[mount for mount in manager_config['volumes'] if mount['target']!=nginx_startup_mount['target']]
   host_observation=image['Config'].get('Labels',{}).get('org.nyxguard.host-observation')=='1'
   if host_observation:
    socket_paths={'/run/docker.sock','/var/run/docker.sock'}
@@ -814,7 +854,13 @@ def main():
    maintenance.mkdir(mode=0o700,exist_ok=True)
    socket_dir=maintenance/'run'
    if socket_dir.is_symlink():raise RuntimeError('Maintenance socket directory must not be a symlink')
-   socket_dir.mkdir(mode=0o755,exist_ok=True)
+   try:
+    socket_dir.mkdir(mode=0o755)
+   except FileExistsError:
+    if not socket_dir.is_dir():raise RuntimeError('Maintenance socket path is not a directory')
+   else:
+    # Ensure Manager can traverse this dedicated bind even from a restrictive root umask.
+    socket_dir.chmod(0o755)
    volumes=new['services']['nyxguard-manager'].setdefault('volumes',[])
    volumes[:]=[v for v in volumes if not (isinstance(v,dict)and v.get('target')=='/run/nyxguard-storage')]
    volumes.append({'type':'bind','source':str(socket_dir),'target':'/run/nyxguard-storage','read_only':True})
@@ -858,7 +904,7 @@ def main():
   preservation(baseline,after)
   attached={x['Name'] for svc in services for x in inspect(cid(svc))['Mounts'] if x['Type']=='volume'}
   if attached!=volume_names:raise RuntimeError('Persistent Docker volume identities changed')
-  if nginx_startup_mount and any(mount['Destination']==nginx_startup_mount for mount in inspect(cid('nyxguard-manager'))['Mounts']):
+  if nginx_startup_mount and any(mount['Destination']==nginx_startup_mount['target'] for mount in inspect(cid('nyxguard-manager'))['Mounts']):
    raise RuntimeError('The legacy NGINX startup mount still masks packaged startup')
   if sha(pathlib.Path(vault))!=m['hashes']['files/'+str(files.index(vault))]:raise RuntimeError('Licensing vault key changed')
   atom(ROOT/'.version',target+'\n')
