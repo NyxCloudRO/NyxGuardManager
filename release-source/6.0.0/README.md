@@ -1,6 +1,6 @@
 # NyxGuard Manager 6.0.0 release packaging
 
-The Docker Hub image is the supported application distribution. This directory publishes the release policy, component identities and the database rebuild recipe. The Manager remains distributed under the project license.
+The Docker Hub image is the supported application distribution. This directory publishes the release policy, component identities and the database rebuild recipe. The original proprietary Manager material is distributed under the [NyxGuard Manager Proprietary License Agreement](../../LICENSE.md). [Third-party notices](../../THIRD_PARTY_NOTICES.md) identify independent terms and source references.
 
 - [Current distribution manifest](../../release-manifest.json) and [host script checksums](../../SHA256SUMS)
 - [Release notes](RELEASE-NOTES.md)

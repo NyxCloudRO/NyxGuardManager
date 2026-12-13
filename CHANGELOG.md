@@ -4,6 +4,10 @@
 
 NyxGuard Manager 6.0.0 brings the reverse proxy, protection controls, account security and operational monitoring into a redesigned administration console. It also introduces a data-preserving move to Schema 51 and separates Manager's limited host observations from Docker orchestration.
 
+### License documentation
+
+- NMPLA Version 1.1 clarifies no-fee commercial and enterprise use, authorized deployment and backup, optional Professional Support, and independent third-party rights. The application version remains 6.0.0. [License](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
 ### December 13 publication correction
 
 - Corrected upgrade acceptance for a historical password record with an unfinished TOTP enrollment. Acceptance validates the expected change and preserves the existing password, recovery key and other account configuration.
