@@ -1,5 +1,11 @@
 # NyxGuard Manager 6.0.0 — Major Release
 
+## Publication correction
+
+Use the current [installer](../../install.sh) or [updater](../../update.sh) from GitHub main. The [distribution manifest](../../release-manifest.json) identifies the Docker Hub build. The immutable GitHub assets retain the original publication.
+
+The updater now verifies the expected legacy authentication transition, including unfinished TOTP enrollment and existing recovery-key metadata. First administrator setup has copyable host commands, readable console output and permitted MFA deferral. Account recovery codes are available after MFA enrollment. The installation emergency code remains required during first setup.
+
 NyxGuard Manager 6.0.0 is a major release of the Self-Hosted Security & Reverse Proxy Platform.
 
 - Redesigned Dashboard, navigation, reports and configuration workflows. Custom Locations dialogs now fit their content, and Dashboard country indicators follow the selected chart window.

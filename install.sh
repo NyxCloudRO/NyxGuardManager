@@ -14,6 +14,7 @@ HTTP_PORT="${NYXGUARD_HTTP_PORT:-80}"
 HTTPS_PORT="${NYXGUARD_HTTPS_PORT:-443}"
 ADMIN_PORT="${NYXGUARD_ADMIN_PORT:-8443}"
 APP_TAG="${APP_TAG:-}" # Optional override (example: 5.0.3). If empty, auto-detect latest.
+SETUP_REQUIRE_MFA="${NYXGUARD_SETUP_REQUIRE_MFA:-0}"
 VPN_MODE="${NYXGUARD_VPN:-auto}" # auto, off, or required for fresh provisioning.
 REQUIRE_VPN="${NYXGUARD_REQUIRE_VPN:-0}" # Set to 1 to abort when /dev/net/tun is unavailable.
 
@@ -292,6 +293,7 @@ services:
       DB_MYSQL_PASSWORD: "${DB_MYSQL_PASSWORD}"
       DB_MYSQL_NAME: "${DB_MYSQL_NAME:-nyxguard}"
       SKIP_CERTBOT_OWNERSHIP: "true"
+      NYXGUARD_SETUP_REQUIRE_MFA: "__SETUP_REQUIRE_MFA__"
       NYXCLOUD_LICENSE_VAULT_KEY_PATH: "/run/nyxguard-licensing/vault.key"
       NYXCLOUD_AUTHORITY_URL: "https://licensing.nyxcloud.ro"
       NYXCLOUD_SUPPORT_URL: "https://support-storage.nyxcloud.ro"
@@ -364,7 +366,7 @@ volumes:
     name: __INSTANCE___vpn_auth
 YAML
 
-  sed -i "s|__INSTANCE__|${INSTANCE}|g;s|__VAULT_DIR__|${VAULT_DIR}|g;s|__HTTP_PORT__|${HTTP_PORT}|g;s|__HTTPS_PORT__|${HTTPS_PORT}|g;s|__ADMIN_PORT__|${ADMIN_PORT}|g" "${INSTALL_DIR}/docker-compose.yml"
+  sed -i "s|__SETUP_REQUIRE_MFA__|${SETUP_REQUIRE_MFA}|g; s|__INSTANCE__|${INSTANCE}|g;s|__VAULT_DIR__|${VAULT_DIR}|g;s|__HTTP_PORT__|${HTTP_PORT}|g;s|__HTTPS_PORT__|${HTTPS_PORT}|g;s|__ADMIN_PORT__|${ADMIN_PORT}|g" "${INSTALL_DIR}/docker-compose.yml"
   sed -i "s|__IMAGE_REF__|${image_ref}|g" "${INSTALL_DIR}/docker-compose.yml"
   sed -i "s|__VPN_AGENT_IMAGE_REF__|${vpn_agent_ref}|g" "${INSTALL_DIR}/docker-compose.yml"
   sed -i "s|__DATABASE_IMAGE_REF__|${database_ref}|g" "${INSTALL_DIR}/docker-compose.yml"
@@ -432,6 +434,7 @@ start_vpn_stack() {
 
 main() {
   need_root
+  [[ "$SETUP_REQUIRE_MFA" =~ ^[01]$ ]] || { echo "ERROR: NYXGUARD_SETUP_REQUIRE_MFA must be 0 or 1." >&2; return 1; }
   [[ "$VPN_MODE" == auto || "$VPN_MODE" == off || "$VPN_MODE" == required ]] || { echo "ERROR: NYXGUARD_VPN must be auto, off, or required." >&2; return 1; }
   [[ "$VPN_MODE" != required ]] || REQUIRE_VPN=1
   [[ "$INSTANCE" =~ ^[a-z][a-z0-9_-]{0,40}$ ]] || { echo "ERROR: Invalid installation instance." >&2; return 1; }
@@ -482,6 +485,12 @@ main() {
     [[ "$NYXGUARD_ACCEPTED_IMAGE_ID" =~ ^sha256:[a-f0-9]{64}$ && "$(docker image inspect -f '{{.Id}}' "$image_ref")" == "$NYXGUARD_ACCEPTED_IMAGE_ID" ]] || { echo "ERROR: Prefetched target artifact differs." >&2; return 1; }
   else
     docker pull "$image_ref"
+  fi
+  if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.0 ]]; then
+    local expected_manager=sha256:9e15604b742eb09f8cf1b6164b8f710e6e42da9f805c030664cfb8eccafe3e0e
+    [[ "$(docker image inspect -f '{{.Id}}' "$image_ref")" == "$expected_manager" ]] &&
+      docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image_ref" | grep -Fxq "$IMAGE_REPO@$expected_manager" ||
+      { echo "ERROR: The verified corrected Manager 6.0.0 image is unavailable." >&2; return 1; }
   fi
   [[ "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$image_ref")" == "${selected_tag#v}" ]] || { echo "ERROR: Target artifact version differs." >&2; return 1; }
   docker run --rm --network none --no-healthcheck --entrypoint node -e ACCEPTED_VERSION="${selected_tag#v}" "$image_ref" -e 'const fs=require("fs");if(JSON.parse(fs.readFileSync("/app/package.json")).version!==process.env.ACCEPTED_VERSION||process.env.NPM_BUILD_VERSION!==process.env.ACCEPTED_VERSION)process.exit(1)' || { echo "ERROR: Target runtime version identity differs." >&2; return 1; }
@@ -623,11 +632,12 @@ NYX_STORAGE_MOUNT
     echo "  Set up your first administrator"
     echo "  1. Open the administration URL above."
     echo "  2. On this Docker host, run the following command as root or prefix it with sudo:"
-    echo "     docker exec -u 0 -w /app ${INSTANCE}-manager node scripts/auth-console.mjs setup-token"
+    echo "     docker exec -u 0 -w /app ${INSTANCE}-manager node scripts/auth-console.mjs setup-token --format text"
     echo "  3. Enter the code returned by that command in Setup authorization code."
     echo "     The code expires after 30 minutes and works once. Run the same command"
     echo "     again if you need a replacement. Keep the code in your private console."
-    echo "  4. Create your administrator, verify an authenticator and save both types of recovery code."
+    echo "  4. Create your administrator and choose your account security settings."
+    echo "     Save the installation emergency code offline."
   fi
   echo ""
   echo "  Data is stored in Docker volumes and will be preserved"

@@ -17,9 +17,9 @@ Use a terminal attached to the installation host. Run the following in a root sh
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | bash
 ```
 
-Use the current host updater from the command above. The original 5.0.17 Settings update workflow directs operators to this command for host-managed updates. Confirm the discovered starting version and target **6.0.0** at the prompt. The corrected official release uses GitHub tag [`6.0.0`](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/6.0.0). If an earlier release is reported, check the [stable GitHub release](https://github.com/NyxCloudRO/NyxGuardManager/releases/latest) before proceeding. The updater checks component digests and verifies the cold backup before changing the Compose stack.
+Download a fresh copy from GitHub main on every retry. The immutable release downloads record the original publication. The command above gets the current updater. The original 5.0.17 Settings update workflow directs operators to this command for host-managed updates. Confirm the discovered starting version and target **6.0.0** at the prompt. The corrected official release uses GitHub tag [`6.0.0`](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/6.0.0). If an earlier release is reported, check the [stable GitHub release](https://github.com/NyxCloudRO/NyxGuardManager/releases/latest) before proceeding. The updater checks component digests and verifies the cold backup before changing the Compose stack.
 
-The update temporarily pauses the application and database for the backup, applies the Schema 51 migrations and preserves the existing named volumes. Existing proxy settings, TLS keys, licensing keys and VPN configuration carry forward. Credential verifiers can be migrated and existing sessions can require reauthentication.
+The update temporarily pauses the application and database for the backup, applies the Schema 51 migrations and preserves the existing named volumes. Existing proxy settings, TLS keys, licensing keys and VPN configuration carry forward. The updater verifies the legacy authentication transition, including removal of unfinished authenticator enrollment and preservation of existing passwords and recovery-key metadata. Existing sessions can require reauthentication.
 
 ## Verify the upgraded installation
 
@@ -27,9 +27,10 @@ The update temporarily pauses the application and database for the backup, appli
 docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
 docker exec nyxguard-manager nginx -t
 docker exec nyxguard-manager node -p "require('/app/package.json').version"
+docker inspect -f '{{.Image}}' nyxguard-manager
 ```
 
-Adjust the container name for a custom installation. Verify the three component identities against the [Compose references](../docker-compose.yml), confirm readiness, and sign in to confirm Dashboard and Proxy Hosts. Check representative TLS routes and protected paths with existing credentials. If configured, check monitoring scrapes and WireGuard handshake and permitted-destination connectivity.
+The corrected Manager identity is `sha256:9e15604b742eb09f8cf1b6164b8f710e6e42da9f805c030664cfb8eccafe3e0e`. Adjust the container name for a custom installation. Verify the three component identities against the [Compose references](../docker-compose.yml), confirm readiness, and sign in to confirm Dashboard and Proxy Hosts. Check representative TLS routes and protected paths with existing credentials. If configured, check monitoring scrapes and WireGuard handshake and permitted-destination connectivity.
 
 ## Review account security
 
@@ -43,13 +44,15 @@ Administrators can see the installation emergency recovery status. To configure 
 
 Retain the updater's root-only diagnostic and backup paths. A failure during or after replacement invokes verified recovery when possible. Keep the backup archives, volume names and image references intact. The saved updater supports recovering an interrupted transaction. [Advanced recovery](advanced-recovery.md) explains how to restore a verified pre-upgrade backup and the resulting loss of writes made after that point.
 
-## Refresh an early 6.0.0 installation
+## Refresh an earlier 6.0.0 installation
 
-Use this procedure only when the installation still runs the exact withdrawn 6.0.0 image. Download the current updater and review its contents before running it.
+Use this procedure on either previously published 6.0.0 Manager image. An installation already running the corrected digest returns without service downtime. Download the current updater and review its contents before running it.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh -o /tmp/nyxguard-update.sh
-sudo bash /tmp/nyxguard-update.sh --refresh-6.0.0
+bash /tmp/nyxguard-update.sh --refresh-6.0.0
 ```
 
-The refresh checks the original and corrected Manager image identities and the complete Schema 51 ledger. It verifies a cold backup, preserves volumes, and restores the original installation if application of the corrected image fails. Active services experience the normal maintenance-window downtime.
+For an ordinary user, prefix the second command with `sudo`.
+
+The refresh checks the installed and corrected Manager image identities and the complete Schema 51 ledger. It verifies a cold backup, preserves volumes, and restores the original installation if application of the corrected image fails. Active services experience the normal maintenance-window downtime.

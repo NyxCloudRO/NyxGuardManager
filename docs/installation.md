@@ -30,12 +30,14 @@ Use the [Compose reference](../docker-compose.yml) to inspect the exact images. 
 Open the administration URL printed by the installer. Generate a short-lived setup authorization code on the host:
 
 ```bash
-docker exec -u 0 -w /app nyxguard-manager node scripts/auth-console.mjs setup-token
+docker exec -u 0 -w /app nyxguard-manager node scripts/auth-console.mjs setup-token --format text
 ```
 
 On a custom installation, substitute its Manager container name. If your account uses sudo, prefix the command with `sudo`. Enter the printed `bootstrap` value in **Setup authorization code**. The code expires after 30 minutes and works once. Run the same command for a replacement. Keep the code in your private terminal.
 
-The setup page guides you through administrator identity, authentication, account recovery codes, installation emergency recovery and a final review. Enroll a TOTP authenticator, or choose a passkey or FIDO2 security key when the installation has a configured hostname and trusted HTTPS. Copy or download the account recovery codes, confirm you saved them and keep the installation emergency code offline separately. Account recovery codes are single-use and require your password at sign-in. The installation emergency code is used through the protected local console.
+Enter only the complete authorization code printed on its own line. The code expires after 30 minutes and works once. Generate a replacement with the same command. Existing automation can use `setup-token --format json` or the original command without a format option.
+
+Create the first administrator and choose an authentication method. Select **Skip for now** if your installation permits MFA deferral. In that case, account recovery codes become available after you enroll a method from **My Account → Password & Security**. The installation emergency code still requires acknowledgment and offline storage. Install with `NYXGUARD_SETUP_REQUIRE_MFA=1` to require a verified MFA method during first setup. Use trusted HTTPS and a configured relying-party origin for WebAuthn.
 
 Choose **Go to sign-in** after the setup confirmation. Refreshing the page in the same browser resumes the acknowledged steps while the setup session is valid. The browser only shows recovery material when issued. If you lose the session or its authorization expires, generate a fresh code on the host and start again. See [installation emergency recovery](advanced-recovery.md) for console-authorized recovery after setup.
 
