@@ -15,7 +15,7 @@ class HostFixture(unittest.TestCase):
    (self.root/name).write_text(body)
   self.original={name:(self.root/name).read_bytes() for name in ('.env','docker-compose.yml','vault.key')}
   self.current='5.0.0';self.calls=[]
-  self.target=None
+  self.target=None;self.unqualified_image=False
   for name in ('database','data','certificates'):(self.root/name).mkdir()
   self.services={'db':{'Id':'db','Image':'fixture-db-image','Mounts':[{'Destination':'/var/lib/mysql','Type':'volume','Source':str(self.root/'database'),'Name':'fixture_database'}]},
    'nyxguard-manager':{'Id':'nyxguard-manager','Mounts':[
@@ -27,10 +27,12 @@ class HostFixture(unittest.TestCase):
   if args==('ps','-aq'):return 'db\nnyxguard-manager\n'
   reference='nyxmael/nyxguardmanager:'+self.target
   if args==('pull',reference):return ''
+  accepted=runner['CORRECTED_600_IMAGE'] if self.target=='6.0.0' and not self.unqualified_image else 'sha256:'+'1'*64
+  image_id=accepted if self.target=='6.0.0' and not self.unqualified_image else 'fixture-target-image'
   if args==('image','inspect',reference):
-   return json.dumps([{'Id':'fixture-target-image','RepoDigests':['nyxmael/nyxguardmanager@sha256:'+'1'*64],
+   return json.dumps([{'Id':image_id,'RepoDigests':['nyxmael/nyxguardmanager@'+accepted],
     'Config':{'Labels':{'org.opencontainers.image.version':self.target}}}])
-  if args[:7]==('run','--rm','--network','none','--entrypoint','node','fixture-target-image'):
+  if args[:7]==('run','--rm','--network','none','--entrypoint','node',image_id):
    if 'internal/release-policy.json' in args[-1]:
     return json.dumps({'version':self.target,'sources':{self.current:1},'majorUpgradeSources':[]})
    if args[-1].startswith('if(require("/app/package.json").version'):return ''
@@ -80,6 +82,12 @@ class Containment(HostFixture):
    self.run_command('6.0.0')
   self.assert_installation_retained()
   self.assertEqual([call[0] for call in self.calls],['pull','image','run','run'])
+ def test_different_image_under_the_same_version_cannot_mutate_application(self):
+  self.unqualified_image=True
+  with self.assertRaisesRegex(RuntimeError,'The verified corrected 6.0.0 image is unavailable'):
+   self.run_command('6.0.0')
+  self.assert_installation_retained()
+  self.assertEqual([call[0] for call in self.calls],['pull','image'])
  def test_insufficient_disk_rejects_before_stopping_or_backup(self):
   with self.assertRaisesRegex(RuntimeError,'Insufficient disk space'):self.run_command('5.0.11')
   self.assert_installation_retained()
