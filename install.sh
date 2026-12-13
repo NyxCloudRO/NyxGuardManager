@@ -487,7 +487,7 @@ main() {
     docker pull "$image_ref"
   fi
   if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.0 ]]; then
-    local expected_manager=sha256:f2f87af84e662d81388b30b47e1e0ccae40b759b6ca2d900238a3f90fa1ec08b
+    local expected_manager=sha256:9e15604b742eb09f8cf1b6164b8f710e6e42da9f805c030664cfb8eccafe3e0e
     [[ "$(docker image inspect -f '{{.Id}}' "$image_ref")" == "$expected_manager" ]] &&
       docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image_ref" | grep -Fxq "$IMAGE_REPO@$expected_manager" ||
       { echo "ERROR: The verified corrected Manager 6.0.0 image is unavailable." >&2; return 1; }

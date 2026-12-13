@@ -6,10 +6,10 @@
       "6.0.0",
       "latest"
     ],
-    "image": "nyxmael/nyxguardmanager@sha256:f2f87af84e662d81388b30b47e1e0ccae40b759b6ca2d900238a3f90fa1ec08b",
+    "image": "nyxmael/nyxguardmanager@sha256:9e15604b742eb09f8cf1b6164b8f710e6e42da9f805c030664cfb8eccafe3e0e",
     "platform": "linux/amd64",
-    "sourceRevision": "fc7d33b16747153bec36fa91230f14c8a9080647",
-    "sourceFingerprint": "fc7d33b16747153bec36fa91230f14c8a908064716fe43f01ce3a640434b5cc2"
+    "sourceRevision": "902e13b98a1b807b93420b5c4c7317ee0636205c",
+    "sourceFingerprint": "902e13b98a1b807b93420b5c4c7317ee0636205c690c3d2dfd86ec9b067feb9c"
   },
   "agent": {
     "version": "5.0.2",
@@ -29,8 +29,8 @@
     "distributionBranch": "main"
   },
   "sha256": {
-    "install.sh": "0f18f818267ab84ed0ecf034045800409fa5b7bc7c7e09714ec32de5cf8e91c9",
-    "update.sh": "c9f6ee6f66101e869f3df2bbe2ece70673f387f05f0f66db433239d4513ceb7a",
-    "docker-compose.yml": "21ff9ff328c07c36214026859559a3f67e4f062c5cc70e17335eaf692a5226ec"
+    "install.sh": "43b4ed9072ea7525615c14494306fb144078e6e29802789e304959689a4c7842",
+    "update.sh": "98fa6b07f85556cb5e785e81d9c89519ee1860a75f2b04359a09650ad06dea72",
+    "docker-compose.yml": "29eb1c08c6ee5591c030575b629ac246136d87513b5dfc8b6608ff704dd88285"
   }
 }
