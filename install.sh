@@ -624,10 +624,10 @@ NYX_STORAGE_MOUNT
     echo "  1. Open the administration URL above."
     echo "  2. On this Docker host, run the following command as root or prefix it with sudo:"
     echo "     docker exec -u 0 -w /app ${INSTANCE}-manager node scripts/auth-console.mjs setup-token"
-    echo "  3. Copy the bootstrap value from the command output into One-time setup code."
+    echo "  3. Enter the code returned by that command in Setup authorization code."
     echo "     The code expires after 30 minutes and works once. Run the same command"
     echo "     again if you need a replacement. Keep the code in your private console."
-    echo "  4. Create your account, verify an authenticator and save your recovery codes."
+    echo "  4. Create your administrator, verify an authenticator and save both types of recovery code."
   fi
   echo ""
   echo "  Data is stored in Docker volumes and will be preserved"
