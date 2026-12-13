@@ -1,7 +1,7 @@
 services:
   nyxguard-manager:
     container_name: nyxguard-manager
-    image: nyxmael/nyxguardmanager:6.0.0@sha256:5525845ef27b1c5cf1d743550a745e3633cdff19cc47dfd554e1f6ebc5d87177
+    image: nyxmael/nyxguardmanager:6.0.0@sha256:ef2327df2bd1100f4ab866f18f349e4983d080231da2eea29fd3f3753789ca9e
     restart: unless-stopped
     ports:
       - "80:80"

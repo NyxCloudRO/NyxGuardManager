@@ -15,7 +15,7 @@ _saved=pathlib.Path(__file__).resolve().parent
 ROOT=pathlib.Path(os.environ.get('INSTALL_DIR',str(_saved.parent) if _saved.name=='.upgrade' else '/opt/nyxguardmanager'))
 STATE=ROOT/'.upgrade'
 WITHDRAWN_600_IMAGE='sha256:f24ac17510ef07b1f54ff79c5ff904acd7e9700ce69517913f42826c12a8008f'
-CORRECTED_600_IMAGE='sha256:5525845ef27b1c5cf1d743550a745e3633cdff19cc47dfd554e1f6ebc5d87177'
+CORRECTED_600_IMAGE='sha256:ef2327df2bd1100f4ab866f18f349e4983d080231da2eea29fd3f3753789ca9e'
 
 STARTED=time.monotonic()
 OPERATION='Preflight'
@@ -854,7 +854,13 @@ def main():
    maintenance.mkdir(mode=0o700,exist_ok=True)
    socket_dir=maintenance/'run'
    if socket_dir.is_symlink():raise RuntimeError('Maintenance socket directory must not be a symlink')
-   socket_dir.mkdir(mode=0o755,exist_ok=True)
+   try:
+    socket_dir.mkdir(mode=0o755)
+   except FileExistsError:
+    if not socket_dir.is_dir():raise RuntimeError('Maintenance socket path is not a directory')
+   else:
+    # Ensure Manager can traverse this dedicated bind even from a restrictive root umask.
+    socket_dir.chmod(0o755)
    volumes=new['services']['nyxguard-manager'].setdefault('volumes',[])
    volumes[:]=[v for v in volumes if not (isinstance(v,dict)and v.get('target')=='/run/nyxguard-storage')]
    volumes.append({'type':'bind','source':str(socket_dir),'target':'/run/nyxguard-storage','read_only':True})
