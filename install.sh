@@ -481,13 +481,16 @@ main() {
   fi
   echo "Using image: ${image_ref}"
 
+  if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.0 ]]; then
+    image_ref+="@sha256:9938a285615659d09b72e0d17f4e02ae92d9d74978d0f701c64a35df8b11ef76"
+  fi
   if [[ -n "${NYXGUARD_ACCEPTED_IMAGE_ID:-}" ]]; then
     [[ "$NYXGUARD_ACCEPTED_IMAGE_ID" =~ ^sha256:[a-f0-9]{64}$ && "$(docker image inspect -f '{{.Id}}' "$image_ref")" == "$NYXGUARD_ACCEPTED_IMAGE_ID" ]] || { echo "ERROR: Prefetched target artifact differs." >&2; return 1; }
   else
     docker pull "$image_ref"
   fi
   if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.0 ]]; then
-    local expected_manager=sha256:9e15604b742eb09f8cf1b6164b8f710e6e42da9f805c030664cfb8eccafe3e0e
+    local expected_manager=sha256:9938a285615659d09b72e0d17f4e02ae92d9d74978d0f701c64a35df8b11ef76
     [[ "$(docker image inspect -f '{{.Id}}' "$image_ref")" == "$expected_manager" ]] &&
       docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image_ref" | grep -Fxq "$IMAGE_REPO@$expected_manager" ||
       { echo "ERROR: The verified corrected Manager 6.0.0 image is unavailable." >&2; return 1; }

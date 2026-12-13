@@ -8,7 +8,7 @@ This notice identifies major components and exact license or source references a
 
 | Component | Notices and source information |
 |---|---|
-| Nginx Proxy Manager material retained in Manager | [Inherited MIT notice](third-party/licenses/nginx-proxy-manager-MIT.txt) and [upstream project](https://github.com/NginxProxyManager/nginx-proxy-manager). |
+| Nginx Proxy Manager | [MIT notice](third-party/licenses/nginx-proxy-manager-MIT.txt) and [upstream project](https://github.com/NginxProxyManager/nginx-proxy-manager). |
 | Node.js 22.24.0 | [Release license and bundled notices](third-party/licenses/node-v22.24.0.txt) and [versioned source](https://github.com/nodejs/node/tree/v22.24.0). The Node.js notice covers independently licensed bundled code as well as the project itself. |
 | React and other frontend dependencies | [React MIT license](https://github.com/facebook/react/blob/main/LICENSE). Bundled dependencies carry their individual terms. The Manager image includes the flag-art MIT notice and Inter font attribution and SIL Open Font License text in the frontend assets. |
 | OpenResty 1.31.9.1, NGINX and LuaJIT | [OpenResty release copyright and bundled license notices](third-party/licenses/openresty-v1.31.9.1.txt) and [release source archive](https://openresty.org/download/openresty-1.31.9.1.tar.gz). The separately built GeoIP2 module retains its [versioned license text](third-party/licenses/ngx_http_geoip2_module-3.4.txt). |

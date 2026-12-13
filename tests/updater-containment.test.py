@@ -18,7 +18,7 @@ class HostFixture(unittest.TestCase):
   self.target=None;self.unqualified_image=False
   for name in ('database','data','certificates'):(self.root/name).mkdir()
   self.services={'db':{'Id':'db','Image':'fixture-db-image','Mounts':[{'Destination':'/var/lib/mysql','Type':'volume','Source':str(self.root/'database'),'Name':'fixture_database'}]},
-   'nyxguard-manager':{'Id':'nyxguard-manager','Mounts':[
+   'nyxguard-manager':{'Id':'nyxguard-manager','Image':runner['CORRECTED_600_IMAGE'],'Mounts':[
     {'Destination':'/data','Type':'volume','Source':str(self.root/'data'),'Name':'fixture_data'},
     {'Destination':'/etc/letsencrypt','Type':'volume','Source':str(self.root/'certificates'),'Name':'fixture_certificates'},
     {'Destination':'/run/nyxguard-licensing/vault.key','Type':'bind','Source':str(self.root/'vault.key')} ]}}
@@ -26,6 +26,7 @@ class HostFixture(unittest.TestCase):
   self.calls.append(args)
   if args==('ps','-aq'):return 'db\nnyxguard-manager\n'
   reference='nyxmael/nyxguardmanager:'+self.target
+  if self.target=='6.0.0':reference+='@'+runner['CORRECTED_600_IMAGE']
   if args==('pull',reference):return ''
   accepted=runner['CORRECTED_600_IMAGE'] if self.target=='6.0.0' and not self.unqualified_image else 'sha256:'+'1'*64
   image_id=accepted if self.target=='6.0.0' and not self.unqualified_image else 'fixture-target-image'
@@ -63,11 +64,32 @@ class HostFixture(unittest.TestCase):
 
 class Containment(HostFixture):
  def test_supported_current_versions_are_noop(self):
-  for version in ('5.0.0','5.0.3','5.0.10','5.0.11','6.0.0'):
+  for version in ('5.0.0','5.0.3','5.0.10','5.0.11'):
    with self.subTest(version=version):
     self.current=version
     self.assertIn('Already current',self.run_command(version));self.assert_installation_retained()
   self.assertEqual(self.calls,[])
+ def test_exact_current_image_is_noop(self):
+  self.current='6.0.0'
+  self.assertIn('Already running the corrected Manager',self.run_command('6.0.0'))
+  self.assert_installation_retained();self.assertEqual(self.calls,[])
+ def test_unknown_same_version_image_cannot_mutate_application(self):
+  self.current='6.0.0'
+  self.services['nyxguard-manager']['Image']='sha256:'+'1'*64
+  with self.assertRaisesRegex(RuntimeError,'outside the verified refresh scope'):
+   self.run_command('6.0.0')
+  self.assert_installation_retained();self.assertEqual(self.calls,[])
+ def test_monitor_expiration_requires_matching_system_archive(self):
+  before={'monitorExpiry':{'at':2000,'rules':{'52':{'expires':3000,'created':1000,'digest':'fixture'}}}}
+  after={'tableEngines':{'nyxguard_ip_rule':'InnoDB','audit_log':'InnoDB'},
+         'monitorExpiryAudit':[{'id':'52','at':3000,'created':1000}]}
+  check=runner['verified_monitor_expirations']
+  self.assertEqual(check(before,after,{'fieldDigests':{}}),{'52':'fixture'})
+  self.assertEqual(check(before,after,{'fieldDigests':{'52':['different']}}),{})
+  for event in ({'id':'52','at':2999,'created':1000},{'id':'52','at':3000,'created':999},
+                {'id':'53','at':3000,'created':1000}):
+   with self.subTest(event=event):
+    self.assertEqual(check(before,dict(after,monitorExpiryAudit=[event]),{'fieldDigests':{}}),{})
  def test_invalid_target_cannot_mutate_application(self):
   with self.assertRaisesRegex(RuntimeError,'version is invalid'):self.run_command('5.0.bad')
   self.assert_installation_retained();self.assertEqual(self.calls,[])
