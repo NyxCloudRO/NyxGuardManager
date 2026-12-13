@@ -2,6 +2,8 @@
 
 The host updater accepts published Manager **5.0.0–5.0.17** installations with the matching starting schema. It upgrades to Manager 6.0.0, patched MariaDB 10.11.20 and schema 51. Existing VPN installations use Agent 5.0.2 with the hardened image. Use the historical runbook appropriate to an older installation before attempting this upgrade.
 
+NyxGuard Manager remains free to use in commercial and production environments. Professional Support is optional. [License](../LICENSE.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md)
+
 ## Before the maintenance window
 
 1. Confirm that Manager, MariaDB and any enabled VPN Agent are healthy. Identify the Compose installation directory and any local overrides. Use a maintenance window with host console access.

@@ -1,5 +1,7 @@
 # Installation and operating system compatibility
 
+NyxGuard Manager is free-to-use, proprietary, closed-source software. Personal, HomeLab, commercial and enterprise installations are permitted. Professional Support is optional. [License](../LICENSE.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md)
+
 NyxGuard Manager **6.0.0** uses patched MariaDB **10.11.20**, schema **51**, and optional compatible VPN Agent **5.0.2**. Existing users should follow the [6.0.0 upgrade procedure](upgrade-6.0.0.md).
 
 ## Supported operating systems

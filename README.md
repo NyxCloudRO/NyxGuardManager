@@ -13,7 +13,7 @@ Manage TLS, reverse proxy routes and application security policies on your own L
   <a href="https://hub.docker.com/r/nyxmael/nyxguardmanager"><img alt="Docker pulls" src="https://img.shields.io/docker/pulls/nyxmael/nyxguardmanager?style=flat-square&amp;logo=docker&amp;label=Docker%20pulls"></a>
   <a href="#system-requirements"><img alt="Linux amd64" src="https://img.shields.io/badge/Linux-amd64-286981?style=flat-square&amp;logo=linux&amp;logoColor=white"></a>
   <a href="docs/installation.md#supported-operating-systems"><img alt="Ubuntu and Debian" src="https://img.shields.io/badge/Hosts-Ubuntu%20%7C%20Debian-286981?style=flat-square"></a>
-  <a href="LICENSE.md"><img alt="License terms" src="https://img.shields.io/badge/License-NyxCloud-286981?style=flat-square"></a>
+  <a href="LICENSE.md"><img alt="License – Proprietary, free to use" src="https://img.shields.io/badge/License-Proprietary%20%C2%B7%20Free%20to%20use-286981?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -197,6 +197,6 @@ Connect the optional Prometheus integration using a scoped scrape token and impo
 
 ## Licensing and support
 
-Core proxy and security operations remain available independently of optional Professional Support. Optional entitlements are verified using the installation's persistent encrypted vault. Review and redact diagnostic exports before sharing them.
+NyxGuard Manager is free-to-use, proprietary, closed-source software for personal, HomeLab, educational, nonprofit, commercial and enterprise use. Production and customer-facing deployments are permitted under the agreement. Unauthorized redistribution of the proprietary software is prohibited. Professional Support is optional, and independently licensed components retain their own terms.
 
-[License terms](LICENSE.md) · [GitHub issues](https://github.com/NyxCloudRO/NyxGuardManager/issues) · [Professional Support](https://nyxcloud.ro/nyxguard/support.html) · [Publication policy](docs/publication-policy.md)
+[Proprietary license agreement](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [GitHub issues](https://github.com/NyxCloudRO/NyxGuardManager/issues) · [Professional Support](https://nyxcloud.ro/nyxguard/support.html) · [Publication policy](docs/publication-policy.md)
