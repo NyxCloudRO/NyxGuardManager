@@ -4,6 +4,10 @@
 
 NyxGuard Manager 6.0.0 brings the reverse proxy, protection controls, account security and operational monitoring into a redesigned administration console. It also introduces a data-preserving move to Schema 51 and separates Manager's limited host observations from Docker orchestration.
 
+### Major release overview
+
+- The standard host upgrade brings 5.0.0–5.0.17 installations to Manager 6.0.0 and Schema 51 with patched MariaDB 10.11.20. The optional VPN Agent keeps its 5.0.2 application version in the hardened image. Grafana Dashboard 2.0.0 is a separate import.
+
 ### Interface and navigation
 
 - Redesigned the application shell with grouped navigation for monitoring, protection, management and system settings. The account dock keeps profile, license, diagnostics and support actions close at hand.
@@ -18,24 +22,41 @@ NyxGuard Manager 6.0.0 brings the reverse proxy, protection controls, account se
 - Dashboard traffic views distinguish upstream HTTP response outcomes from enforcement decisions. Traffic reports and Threat Activity use consistent retained occurrence windows where available. Historical counts depend on observation coverage and retention, while expired records remain outside the selected source data.
 - Grafana Dashboard 2.0.0 uses the existing token-protected Prometheus integration. Import its new dashboard alongside the previous one, keeping external datasources and retention settings under the monitoring operator's control.
 - Event Center continues to record administrative activity. Threat Activity, Traffic Rules and IP Intelligence help operators inspect origin, enforcement and policy context before taking action.
+- Resource cards annotate unavailable and partial observations. Retained traffic panels use their selected time windows, while independent 24-hour summaries keep their own range.
+- Dashboard geography and request samples report the available source coverage. Late telemetry, duplicate country observations and expired observations no longer carry indicators into an unrelated window.
 
-### Proxy Management and protection
+### Proxy Management
 
 - HTTP/HTTPS proxy hosts, certificates and per-host routing remain managed through Proxy Manager. The existing wizard keeps routing, protection, Custom Locations and TLS in the same workflow.
 - Policy changes now use verified configuration activation and recovery checks. A failed apply preserves the previously accepted policy and proxy configuration.
+- Configure multiple Custom Locations with the existing route and TLS settings. Add and Edit keep navigation and Save available for both short and long forms.
+- Existing upstream routing, Access Lists, HTTPS behavior and certificate configuration are preserved on the supported upgrade path.
+
+### Application protection and traffic management
+
 - WAF, SQL Shield, DDoS Protection, Bot Defence, GlobalGate and GeoIP controls continue to work with the existing traffic policy. The release improves enforcement consistency, decision attribution and handling of failed configuration changes.
+- Validation and rollback keep accepted configuration active if a candidate policy fails to apply. Traffic reporting distinguishes request outcome from a protection decision.
 - Forwarded request information depends on the configured trusted proxy boundary. Review that boundary for installations behind an additional reverse proxy.
 
 ### Identity, account security and Access Policies
 
 - Expanded Identity &amp; Access with account MFA enrollment, session controls, delegated permissions, and recovery. TOTP and WebAuthn are available under the supported configuration, with Authentik OIDC still supported for external sign-in.
-- Fresh setup guides the first administrator through host authorization, account creation, MFA, account recovery codes, an installation emergency code and a final review. The installer prints the exact host command to obtain a short-lived setup code. A valid browser session resumes after refresh.
-- First setup is separate from console-authorized emergency recovery. The recovery path stays available after enrollment, and remote visitors still need local installation authorization to claim a fresh instance.
+- Account recovery codes replace one MFA challenge alongside the account password. Activated replacement codes invalidate the previous set. The console-authorized installation emergency code supports recovery of an existing administrator account.
+- Security keys and passkeys require a configured relying-party origin with trusted HTTPS. TOTP is available for regular authenticator apps.
 - Access Policies preserve supported browser and native Basic workflows. Existing credential verifiers are upgraded under compatibility checks. Encrypted configuration exports continue to protect portable credentials. Administrators may need to sign in again after migration.
 
-### Networking, storage and runtime
+### Fresh installation and post-upgrade setup
+
+- A single setup page guides the first administrator through local installation authorization, identity, MFA, account recovery codes, installation emergency recovery and review. The installer prints the HTTPS address and exact command to generate or replace its 30-minute single-use code.
+- A valid browser session resumes saved steps after a refresh or service restart. The browser guides users through expired authorization, already-used codes and connection interruptions. Recovery material is presented when generated, with Copy, Download and acknowledgment.
+- Existing users sign in with their existing accounts and review security from **My Account → Password & Security**. The guide shows already configured options, offers the applicable enrollment steps and keeps unfinished optional steps accessible. Administrators can check and configure installation emergency recovery through the protected host console.
+- Emergency administrator recovery is accessible from the sign-in screen of an initialized installation. It requires a transaction authorized through the local console.
+
+### Networking and VPN
 
 - Optional multi-site WireGuard remains available with the hardened Agent 5.0.2 image. Existing profiles, credentials and network routes carry forward on supported upgrades. TUN is required for VPN and optional for Manager and MariaDB.
+### Security hardening, database and runtime
+
 - The scoped host broker provides approved observations and maintenance functions. The standard deployment removes the Manager container's raw Docker socket mount and retains host-managed Docker orchestration.
 - Schema 51 adds account security and transactional storage changes. Supported upgrades transition MariaDB to the patched 10.11.20 rebuild on the retained database volume.
 - Updated OpenResty, Node, SQLite, cURL, Expat and other runtime dependencies. The release retains the qualified MariaDB server binary, updated Ubuntu database runtime packages and native dependency hardening across the image set.
@@ -47,12 +68,23 @@ NyxGuard Manager 6.0.0 brings the reverse proxy, protection controls, account se
 - Revised startup and recovery checks handle known legacy NGINX wrappers and remove their mount when packaged startup takes over. The updater continues to reject unknown or unsafe overrides before service downtime.
 - The host updater verifies cold backups before replacement and preserves the prior effective mount state when restoring. Tested rollback and re-upgrade preserve the application data volume, TLS, supported credentials, monitoring and VPN configuration.
 
-### Installation and upgrade
+### Installer, updater and compatibility
+
+- Stable release discovery accepts either numeric or `v`-prefixed tags. The corrected official GitHub release is `6.0.0`; the withdrawn historical `v6.0.0` remains a pre-release record.
+- Both reviewed, byte-exact legacy NGINX startup wrappers are accepted at the expected root-owned, read-only path. Automatic rollback preserves the prior effective active or dormant mount state.
+- The installer verifies the MariaDB executable's reported version and successful exit while separately checking database readiness. It reports verification failures with the captured diagnostic.
+- On a host without usable TUN, the default installer can start Manager and MariaDB and explain how to enable VPN later. A supported TUN host can install and verify the hardened Agent.
 
 - Manager 5.0.0 through 5.0.17 can upgrade with the expected starting schema and supported Compose topology. Schedule downtime, take an independent backup and reserve space for images, backup verification and recovery.
 - Fresh installations require local proof of ownership and an enrolled factor. The one-time setup code expires after 30 minutes. Use the same terminal command for a replacement code and save recovery material offline.
 - Early 6.0.0 evaluation installations can refresh through the exact-image guarded procedure. Ordinary same-version checks continue to report the installed version.
 - [Installation and administrator setup](docs/installation.md) · [Upgrade to 6.0.0](docs/upgrade-6.0.0.md) · [Monitoring](docs/monitoring.md) · [Advanced recovery](docs/advanced-recovery.md)
+
+
+### Removed functionality
+
+- Retired the former theme catalog and theme selector. The administration interface uses its established design and preserves language preferences.
+- Replaced unrestricted Docker observation inside Manager with the scoped host service. Custom deployments should follow the supported host integration before upgrading.
 
 # NyxGuard Manager v5.0.17
 
