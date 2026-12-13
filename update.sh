@@ -16,7 +16,8 @@ ROOT=pathlib.Path(os.environ.get('INSTALL_DIR',str(_saved.parent) if _saved.name
 STATE=ROOT/'.upgrade'
 WITHDRAWN_600_IMAGE='sha256:f24ac17510ef07b1f54ff79c5ff904acd7e9700ce69517913f42826c12a8008f'
 PREVIOUS_600_IMAGE='sha256:9fab2228953aec83cefdf19f23207b42cc8d1138affabcba33f58419ebaaa6e0'
-CORRECTED_600_IMAGE='sha256:9e15604b742eb09f8cf1b6164b8f710e6e42da9f805c030664cfb8eccafe3e0e'
+LAST_OFFICIAL_600_IMAGE='sha256:9e15604b742eb09f8cf1b6164b8f710e6e42da9f805c030664cfb8eccafe3e0e'
+CORRECTED_600_IMAGE='sha256:9938a285615659d09b72e0d17f4e02ae92d9d74978d0f701c64a35df8b11ef76'
 
 STARTED=time.monotonic()
 OPERATION='Preflight'
@@ -247,6 +248,8 @@ const ssl=enabled(process.env.DB_MYSQL_SSL)?{
  verifyIdentity:enabled(process.env.DB_MYSQL_SSL_VERIFY_IDENTITY??'true'),
 }:false;
 (async()=>{let c=await mysql.createConnection({host:process.env.DB_MYSQL_HOST,port:process.env.DB_MYSQL_PORT||3306,user:process.env.DB_MYSQL_USER,password:process.env.DB_MYSQL_PASSWORD,database:process.env.DB_MYSQL_NAME,ssl,timezone:"Z",jsonStrings:true});
+await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+await c.query('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY');
 let [tables]=await c.query('SHOW TABLES');let names=tables.map(t=>Object.values(t)[0]);let result={};
 const important=['user','auth','user_permission','setting','proxy_host','certificate','access_list',
  'access_list_auth','access_list_client','nyxguard_settings','nyxguard_country_rule','nyxguard_ip_rule',
@@ -256,10 +259,13 @@ const important=['user','auth','user_permission','setting','proxy_host','certifi
 const history={nyxcloud_license_state:['id','installation_id'],audit_log:['id','created_on','action','object_type','object_id']};
 let input=JSON.parse(require('fs').readFileSync(0,'utf8')||'null');
 let previous=input?.tables || null;
-let accessCredentials,accessCredentialIdentity,legacyAuth;
+let accessCredentials,accessCredentialIdentity,legacyAuth,monitorExpiry;
 const fingerprint=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 for(let t of input?.metadataOnly ? [] : important.filter(t=>names.includes(t))){
- let [cols]=await c.query('SHOW COLUMNS FROM `'+t+'`');let keys=previous?.[t]?.columns || history[t] || cols.map(x=>x.Field).filter(x=>!['modified_on','last_used_at','last_login','last_login_at'].includes(x));
+ let [cols]=await c.query('SHOW COLUMNS FROM `'+t+'`');
+ const trackedIpRules=t==='nyxguard_ip_rule';
+ let keys=previous?.[t]?.columns || history[t] || cols.map(x=>x.Field).filter(x=>
+  trackedIpRules || !['modified_on','last_used_at','last_login','last_login_at'].includes(x));
  if(!keys.every(k=>/^[A-Za-z0-9_]+$/.test(k)))throw Error('Invalid column');
  let clause='';
  if(t==='audit_log'){
@@ -310,7 +316,26 @@ for(let t of input?.metadataOnly ? [] : important.filter(t=>names.includes(t))){
   accessCredentialIdentity={columns:identity,rows:rows.map(r=>crypto.createHash('sha256')
    .update(JSON.stringify(identity.map(k=>r[k]))).digest('hex')).sort()};
  }
- result[t]={columns:keys,rows:rows.map(r=>crypto.createHash('sha256').update(JSON.stringify(keys.map(k=>r[k]))).digest('hex')).sort()};
+ result[t]={columns:keys,rows:rows.map(r=>fingerprint(keys.map(k=>r[k]))).sort()};
+ if(trackedIpRules&&keys.includes('id')){
+  result[t].fieldDigests=Object.fromEntries(rows.map(row=>[String(row.id),keys.map(key=>fingerprint(row[key]))]));
+  if(input?.captureMonitorExpiry&&keys.includes('monitor_owned')){
+   const [[{audit_cursor}]]=await c.query('SELECT COALESCE(MAX(id),0) AS audit_cursor FROM audit_log');
+   const [[{observed_at}]]=await c.query('SELECT CURRENT_TIMESTAMP(3) AS observed_at');
+   const candidates=rows.filter(row=>Number(row.monitor_owned)===1&&row.rule_origin==='automatic_ban'&&
+     row.action==='deny'&&row.expires_on instanceof Date&&Number.isFinite(row.expires_on.getTime()));
+   monitorExpiry={cursor:Number(audit_cursor),at:observed_at.getTime(),rules:Object.fromEntries(candidates.map(row=>
+    [String(row.id),{expires:row.expires_on.getTime(),created:row.created_on.getTime(),digest:fingerprint(keys.map(key=>row[key]))}]))};
+  }
+ }
+}
+let monitorExpiryAudit;
+if(Number.isSafeInteger(input?.monitorExpiryCursor)&&input.monitorExpiryCursor>=0){
+ const [[{observed_at}]]=await c.query('SELECT CURRENT_TIMESTAMP(3) AS observed_at');
+ const [events]=await c.query(`SELECT object_id,created_on,CAST(JSON_UNQUOTE(JSON_EXTRACT(meta,'$.ban_created_on')) AS DATETIME) AS banCreated
+  FROM audit_log WHERE id>? AND action='automatic_ban_expired' AND object_type='ip-rule' AND actor_kind='system' AND user_id=0`,[input.monitorExpiryCursor]);
+ monitorExpiryAudit=events.filter(row=>row.created_on instanceof Date&&row.banCreated instanceof Date&&row.created_on<=observed_at)
+  .map(row=>({id:String(row.object_id),at:row.created_on.getTime(),created:row.banCreated.getTime()}));
 }
 let [migrations]=await c.query('SELECT name FROM migrations ORDER BY id');let [lock]=await c.query('SELECT is_locked FROM migrations_lock');
 if(lock.some(x=>x.is_locked))throw Error('Database migration is locked');
@@ -319,14 +344,17 @@ const [engines]=await c.query('SHOW ENGINES');const innodbAvailable=engines.some
 const [catalogue]=await c.query('SELECT TABLE_NAME AS name, ENGINE AS engine, COALESCE(DATA_LENGTH,0)+COALESCE(INDEX_LENGTH,0) AS bytes FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND ENGINE IS NOT NULL');
 const tableEngines=Object.fromEntries(catalogue.map(row=>[row.name,row.engine]));
 const tableBytes=Object.fromEntries(catalogue.map(row=>[row.name,Number(row.bytes)]));
-console.log(JSON.stringify({tables:result,migrations:migrations.map(x=>x.name),databaseVersion,innodbAvailable,tableEngines,tableBytes,accessCredentials,accessCredentialIdentity,legacyAuth}));await c.end();
+await c.rollback();
+console.log(JSON.stringify({tables:result,migrations:migrations.map(x=>x.name),databaseVersion,innodbAvailable,tableEngines,tableBytes,accessCredentials,accessCredentialIdentity,legacyAuth,monitorExpiry,monitorExpiryAudit}));await c.end();
 })().catch(()=>{console.error('Database/configuration acceptance failed');process.exit(1)});
 '''
 def snapshot(manager,baseline=None,metadata_only=False):
  # Only comparison columns cross into the verifier; large row fingerprints stay
  # in the host recovery record. Stdin avoids execve argument/environment limits.
  metadata={'metadataOnly':metadata_only}
- if baseline: metadata['tables']={name:{'columns':table['columns']} for name,table in baseline['tables'].items()}
+ if baseline:
+  metadata['tables']={name:{'columns':table['columns']} for name,table in baseline['tables'].items()}
+  if baseline.get('monitorExpiry'):metadata['monitorExpiryCursor']=baseline['monitorExpiry']['cursor']
  return json.loads(docker('exec','-i',manager,'node','-e',SNAPSHOT,input=json.dumps(metadata),capture=True))
 
 def cold_snapshot(manager,database,helper,capture_credentials,capture_legacy_auth):
@@ -361,14 +389,56 @@ def cold_snapshot(manager,database,helper,capture_credentials,capture_legacy_aut
    ca.chmod(0o400)
    args+=['-v',str(ca)+':/run/nyxguard-database-ca.pem:ro','-e','NODE_EXTRA_CA_CERTS=/run/nyxguard-database-ca.pem']
   return json.loads(docker(*args,installed['Image'],'-e',SNAPSHOT,
-   input=json.dumps({'captureAccessCredentials':capture_credentials,'captureLegacyAuth':capture_legacy_auth}),capture=True))
+   input=json.dumps({'captureAccessCredentials':capture_credentials,'captureLegacyAuth':capture_legacy_auth,
+                     'captureMonitorExpiry':not capture_legacy_auth}),capture=True))
+
+def verified_monitor_expirations(before,after,active_rules):
+ # An expired monitor-owned denial may be removed by the startup worker. The
+ # worker deletes and archives it in one InnoDB transaction; require the new
+ # system audit record and its original creation time before accepting a loss.
+ previous=before.get('monitorExpiry')
+ engines=after.get('tableEngines',{})
+ if (not previous or 'fieldDigests' not in active_rules or
+     any(engines.get(table)!='InnoDB' for table in ('nyxguard_ip_rule','audit_log'))):return {}
+ by_rule=collections.defaultdict(list)
+ for event in after.get('monitorExpiryAudit',[]):by_rule[event['id']].append(event)
+ verified={}
+ for rule,baseline in previous['rules'].items():
+  if rule in active_rules['fieldDigests']:continue
+  events=by_rule[rule]
+  if len(events)==1 and events[0]['created']==baseline['created'] and events[0]['at']>=max(previous['at']-999,baseline['expires']):
+   verified[rule]=baseline['digest']
+ return verified
 
 def preservation(before,after):
+ differences=[]
  for name,b in before['tables'].items():
-  if name not in after['tables']:raise RuntimeError('Persistent table missing: '+name)
-  if collections.Counter(b['rows'])-collections.Counter(after['tables'][name]['rows']):
-   raise RuntimeError('Persistent application record changed: '+name)
- if not set(before['migrations']).issubset(after['migrations']):raise RuntimeError('Migration history regressed')
+  if name not in after['tables']:
+   differences.append({'table':name,'problem':'table-missing','baselineRows':len(b['rows'])})
+   continue
+  a=after['tables'][name]
+  expected=collections.Counter(b['rows']); actual=collections.Counter(a['rows'])
+  expirations=verified_monitor_expirations(before,after,a) if name=='nyxguard_ip_rule' else {}
+  actual.update(expirations.values())
+  if expirations:diagnostic('verified-monitor-expirations',rows=len(expirations))
+  missing=sum((expected-actual).values())
+  if b['columns']!=a['columns'] or missing:
+   problem={'table':name,'problem':'column-or-row-mismatch','comparedColumnsEqual':b['columns']==a['columns'],
+            'oldRowsMissingOrChanged':missing,'newOrChangedRows':sum((actual-expected).values())}
+   if problem['comparedColumnsEqual'] and 'fieldDigests' in b and 'fieldDigests' in a:
+    old_fields=b['fieldDigests']; new_fields=a['fieldDigests']
+    changed=collections.Counter()
+    for key in old_fields.keys() & new_fields.keys():
+     changed.update(column for column,old,new in zip(b['columns'],old_fields[key],new_fields[key]) if old!=new)
+    problem.update(removedRows=len(old_fields.keys()-new_fields.keys()),changedColumns=dict(sorted(changed.items())))
+   differences.append(problem)
+ migration_missing=len(set(before['migrations'])-set(after['migrations']))
+ if differences or migration_missing:
+  diagnostic('persistent-data-mismatch',tables=differences,missingMigrationCount=migration_missing)
+  if not differences:raise RuntimeError('Migration history regressed')
+  first=differences[0]
+  if first['problem']=='table-missing':raise RuntimeError('Persistent table missing: '+first['table'])
+  raise RuntimeError('Persistent application record changed: '+first['table'])
 
 VERIFY_LEGACY_AUTH=r'''
 import {readFileSync} from 'node:fs';
@@ -608,8 +678,9 @@ def prepare_agent(policy,active):
 
 def prepare_release(current,target,manager,refresh=False):
  stage('Preflight: fetching and validating the target image')
- ref=os.environ.get('NYXGUARD_CANDIDATE_IMAGE') or 'nyxmael/nyxguardmanager:'+target
- if not os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):docker('pull',ref)
+ ref='nyxmael/nyxguardmanager:'+target
+ if target=='6.0.0':ref+='@'+CORRECTED_600_IMAGE
+ docker('pull',ref)
  image=json.loads(docker('image','inspect',ref,capture=True))[0]
  if image['Config'].get('Labels',{}).get('org.opencontainers.image.version')!=target:raise RuntimeError('Target image version label differs')
  if target=='6.0.0' and (image['Id']!=CORRECTED_600_IMAGE or
@@ -763,18 +834,17 @@ def main():
   if '--recover-only' in sys.argv:return
  if '--recover-only' in sys.argv:return
  cfg=config();manager=cid('nyxguard-manager');current=version(manager)
- refresh='--refresh-6.0.0' in sys.argv[1:]
+ explicit_refresh='--refresh-6.0.0' in sys.argv[1:]
+ if explicit_refresh and (sys.argv[1:]!=['--refresh-6.0.0'] or current!='6.0.0'):
+  raise RuntimeError('The 6.0.0 refresh requires a published 6.0.0 installation and the official target image')
+ target='6.0.0' if explicit_refresh else (os.environ.get('FORCE_TAG') or latest()).removeprefix('v')
+ refresh=current==target=='6.0.0'
  if refresh:
-  if sys.argv[1:]!=['--refresh-6.0.0'] or current!='6.0.0' or os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):
-   raise RuntimeError('The 6.0.0 refresh requires a published 6.0.0 installation and the official target image')
   installed_image=inspect(manager)['Image']
   if installed_image==CORRECTED_600_IMAGE:
    log('Already running the corrected Manager 6.0.0 image. No application or storage changes required.');return
-  if installed_image not in (WITHDRAWN_600_IMAGE,PREVIOUS_600_IMAGE):
+  if installed_image not in (WITHDRAWN_600_IMAGE,PREVIOUS_600_IMAGE,LAST_OFFICIAL_600_IMAGE):
    raise RuntimeError('Installed 6.0.0 Manager image is outside the verified refresh scope')
-  target='6.0.0'
- else:
-  target=(os.environ.get('FORCE_TAG') or latest()).removeprefix('v')
  log('Installed Manager: '+current+'; target release: '+target)
  if not refresh and semver(current)==semver(target):log('Already current. No application or storage changes required.');return
  if semver(target)<semver(current):raise RuntimeError('Only forward upgrades are supported')
@@ -794,7 +864,7 @@ def main():
  legacy_auth_transition=semver(current)[0]==5 and target=='6.0.0'
  refs=image.get('RepoDigests') or []
  accepted=next((r for r in refs if r.startswith('nyxmael/nyxguardmanager@sha256:')),None)
- if not accepted and not os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):
+ if not accepted:
   raise RuntimeError('Official image has no verified registry digest')
  accepted=accepted or image['Id']
  cs=[inspect(cid(s)) for s in services]

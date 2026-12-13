@@ -1,5 +1,9 @@
 # NyxGuard Manager 6.0.0 — Major Release
 
+### Upgrade and distribution correction
+
+The 6.0.0 Manager startup preserves retired crawler allowance records while keeping them outside active policy. The host updater reports aggregate persistent-data differences and retains verified rollback. The standard updater detects recognized earlier 6.0.0 builds by exact image identity and runs a guarded refresh. The Manager image includes NMPLA Version 1.1 and runtime attribution notices.
+
 ## Publication correction
 
 Use the current [installer](../../install.sh) or [updater](../../update.sh) from GitHub main. The [distribution manifest](../../release-manifest.json) identifies the Docker Hub build. The immutable GitHub assets retain the original publication.

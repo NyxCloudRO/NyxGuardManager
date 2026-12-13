@@ -32,7 +32,7 @@ docker exec nyxguard-manager node -p "require('/app/package.json').version"
 docker inspect -f '{{.Image}}' nyxguard-manager
 ```
 
-The corrected Manager identity is `sha256:9e15604b742eb09f8cf1b6164b8f710e6e42da9f805c030664cfb8eccafe3e0e`. Adjust the container name for a custom installation. Verify the three component identities against the [Compose references](../docker-compose.yml), confirm readiness, and sign in to confirm Dashboard and Proxy Hosts. Check representative TLS routes and protected paths with existing credentials. If configured, check monitoring scrapes and WireGuard handshake and permitted-destination connectivity.
+The corrected Manager identity is `sha256:9938a285615659d09b72e0d17f4e02ae92d9d74978d0f701c64a35df8b11ef76`. Adjust the container name for a custom installation. Verify the three component identities against the [Compose references](../docker-compose.yml), confirm readiness, and sign in to confirm Dashboard and Proxy Hosts. Check representative TLS routes and protected paths with existing credentials. If configured, check monitoring scrapes and WireGuard handshake and permitted-destination connectivity.
 
 ## Review account security
 
@@ -48,7 +48,7 @@ Retain the updater's root-only diagnostic and backup paths. A failure during or 
 
 ## Refresh an earlier 6.0.0 installation
 
-Use this procedure on either previously published 6.0.0 Manager image. An installation already running the corrected digest returns without service downtime. Download the current updater and review its contents before running it.
+The ordinary host updater also refreshes recognized previous 6.0.0 Manager images. It identifies the installed artifact by image digest and returns without stopping services when the exact corrected image is installed. Download a fresh copy from GitHub main. The explicit refresh option is available for operators who want to restrict the operation to Manager 6.0.0.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh -o /tmp/nyxguard-update.sh

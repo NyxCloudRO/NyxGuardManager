@@ -1,5 +1,12 @@
 # NyxGuard Manager changelog
 
+### Upgrade and distribution corrections
+
+- Preserve historical IP rule identifiers, address ranges, actions, origin, states and expiry. Startup leaves retired crawler allowances in history while excluding them from active policy and automatic-ban allow checks.
+- Report every detected storage comparison discrepancy in the protected upgrade diagnostic, including the affected field names for IP rules. Unexpected rule changes still fail acceptance and invoke verified recovery.
+- Compare exact Manager 6.0.0 image identities during the ordinary host update procedure. Recognized earlier images use guarded refresh. The exact current image returns without a service restart.
+- Include NMPLA Version 1.1 and the independently licensed runtime notices in the Manager image.
+
 ## 6.0.0 · 2026-12-13
 
 NyxGuard Manager 6.0.0 brings the reverse proxy, protection controls, account security and operational monitoring into a redesigned administration console. It also introduces a data-preserving move to Schema 51 and separates Manager's limited host observations from Docker orchestration.

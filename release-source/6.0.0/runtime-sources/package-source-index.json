@@ -1,0 +1,2997 @@
+[
+  {
+    "distribution": "debian",
+    "source": "acl",
+    "version": "2.3.1-3",
+    "installedBinaries": [
+      "agent:libacl1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/0be3fb59bc12e85a660bf0d9a67ffee03284bba8",
+      "https://snapshot.debian.org/file/dee731342daa83c6a83f0cf3312e687152061f80",
+      "https://snapshot.debian.org/file/e3867452985a126b54fba8b509e5f2a3a0a471c9",
+      "https://snapshot.debian.org/file/f53e1e80d3d9e06d9211df3168ef63b7ce079548"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "acl",
+    "version": "2.4.0-0nyxguard1",
+    "installedBinaries": [
+      "manager:libacl1:amd64"
+    ],
+    "buildInputs": "https://github.com/NyxCloudRO/NyxGuardManager/tree/5d9b80d4fd2433d605cfc31843c258c053aec33f/release-source/5.0.14/final/security/acl-callers-20261020"
+  },
+  {
+    "distribution": "debian",
+    "source": "adduser",
+    "version": "3.134",
+    "installedBinaries": [
+      "agent:adduser",
+      "manager:adduser"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/046093a03c1a21e0f0e606c6d41f4b2024f1addb",
+      "https://snapshot.debian.org/file/10fe9aa1bb8ace86e0090cbab79a2424cd448855"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "apache2",
+    "version": "2.4.72-1~deb12u1",
+    "installedBinaries": [
+      "manager:apache2-utils"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/8a2335377d5e6249dbe2c9a62146cf78bab522de",
+      "https://snapshot.debian.org/file/e4b2644ad1896fdfb384121098e8217b94739348",
+      "https://snapshot.debian.org/file/e8f79d71443963f49eb8d17c2d85586190c87ab6",
+      "https://snapshot.debian.org/file/f31426eeadcf8d5fc94486e626a69792b1066858"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "apt",
+    "version": "2.6.2",
+    "installedBinaries": [
+      "agent:apt",
+      "agent:libapt-pkg6.0:amd64",
+      "manager:apt",
+      "manager:apt-transport-https",
+      "manager:libapt-pkg6.0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/96b089aa0ac84c2339293d766f8b918efb8f4747",
+      "https://snapshot.debian.org/file/c4dece42dfb495eadcff757517c2367f33cbc362"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "attr",
+    "version": "1:2.5.1-4",
+    "installedBinaries": [
+      "agent:libattr1:amd64",
+      "manager:libattr1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/608c71771ed3d8fe8c8e705bb5128047cc9a0053",
+      "https://snapshot.debian.org/file/b886937d79d2843147f42a827d77f9c28ce2a0ec",
+      "https://snapshot.debian.org/file/cd0cce2f621b5c5e3443d805b276f9875ed9eba0",
+      "https://snapshot.debian.org/file/daedbaefc144ca771eed83f5839af655e97596ea"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "audit",
+    "version": "1:3.0.9-1",
+    "installedBinaries": [
+      "agent:libaudit-common",
+      "agent:libaudit1:amd64",
+      "manager:libaudit-common",
+      "manager:libaudit1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/84b22c1b79fc4708c6ad9db0097c77979dd8b3d7",
+      "https://snapshot.debian.org/file/b37cd324c007ff4e87b8a3828d34d059b9ef662e",
+      "https://snapshot.debian.org/file/ecc81ea5e3da9564d78e6f92de5668c06ff72a3b"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "base-files",
+    "version": "12.4+deb12u15",
+    "installedBinaries": [
+      "agent:base-files",
+      "manager:base-files"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/487829abce4c6694e40b97bfbabe57d8ebed2aeb",
+      "https://snapshot.debian.org/file/a2dfca2be471e1e28f49da7b6ce756e9e32c888c"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "base-passwd",
+    "version": "3.6.1",
+    "installedBinaries": [
+      "agent:base-passwd",
+      "manager:base-passwd"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1c42cf967d28d02003f097dec4186b738df32d7f",
+      "https://snapshot.debian.org/file/a1a29d01d06476ff5f65be3683b51fc77bbfb6ac"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "bash",
+    "version": "5.2.15-2",
+    "installedBinaries": [
+      "agent:bash",
+      "manager:bash"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1c8463de9b96f5e72d178a50c49f80242e48d8c7",
+      "https://snapshot.debian.org/file/87f4eb879578479049306f3b721ff38aa17cfa1d",
+      "https://snapshot.debian.org/file/d922d9f78e120a6068105ebfe7c15cbadddc31a0"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "binutils",
+    "version": "2.40-2",
+    "installedBinaries": [
+      "manager:binutils",
+      "manager:binutils-common:amd64",
+      "manager:binutils-x86-64-linux-gnu",
+      "manager:libbinutils:amd64",
+      "manager:libctf-nobfd0:amd64",
+      "manager:libctf0:amd64",
+      "manager:libgprofng0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/3335b62e35de4228d535fdf63bcc216dba72b4b1",
+      "https://snapshot.debian.org/file/53bcd157ca2a12a748734e2413b79ebd4874b8a0",
+      "https://snapshot.debian.org/file/838063b43ba6d0f36c120ee1fcf7aba395f8f371"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "bzip2",
+    "version": "1.0.8-5",
+    "installedBinaries": [
+      "agent:libbz2-1.0:amd64",
+      "manager:libbz2-1.0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/7cf547dfce50d0e14ad57d73daa334c3f25bc1c1",
+      "https://snapshot.debian.org/file/a5cb36a3535f07f70a9143542ba918e8c032763e",
+      "https://snapshot.debian.org/file/bf7badf7e248e0ecf465d33c2f5aeec774209227"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "ca-certificates",
+    "version": "20250419~deb12u2",
+    "installedBinaries": [
+      "agent:ca-certificates",
+      "manager:ca-certificates"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/197e29fabc23db787ce0b5790c82e47db11df66a",
+      "https://snapshot.debian.org/file/fde2c52fcb2eca9b91939d726dcce3cc6b6def90"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "cdebconf",
+    "version": "0.270",
+    "installedBinaries": [
+      "agent:libdebconfclient0:amd64",
+      "manager:libdebconfclient0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/23328abb66bafea33de9899483b434aa3158ba2d",
+      "https://snapshot.debian.org/file/c0a1c522ae5a06bccd99ad39560509a9c9d5285f"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "coreutils",
+    "version": "9.1-1",
+    "installedBinaries": [
+      "agent:coreutils"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1729f3518f5bdc0da6fbaca65446b47187d81528",
+      "https://snapshot.debian.org/file/a6659965d25338d3e8b45088fc2e234660073443",
+      "https://snapshot.debian.org/file/aa7bf0be95eef29d98eb5c76d4455698b3b705b3"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "coreutils",
+    "version": "9.1-1+nyxguard1",
+    "installedBinaries": [
+      "manager:coreutils"
+    ],
+    "buildInputs": "https://github.com/NyxCloudRO/NyxGuardManager/tree/5d9b80d4fd2433d605cfc31843c258c053aec33f/release-source/5.0.14/final/security/acl-callers-20261020",
+    "baseSource": "https://snapshot.debian.org/package/coreutils/9.1-1/"
+  },
+  {
+    "distribution": "debian",
+    "source": "cron",
+    "version": "3.0pl1-162",
+    "installedBinaries": [
+      "manager:cron",
+      "manager:cron-daemon-common"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/2426345218e36c5d2db4453f4f79ba26523f0ab6",
+      "https://snapshot.debian.org/file/e306d00022bdf4ab458c7943305ee8626cd2bc0b",
+      "https://snapshot.debian.org/file/f8d00de4c7c0eae97bedb4a3ec10ea21d43ece84"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "curl",
+    "version": "7.88.1-10+deb12u15+nyxguard2",
+    "installedBinaries": [
+      "manager:curl",
+      "manager:libcurl3-gnutls:amd64",
+      "manager:libcurl4:amd64"
+    ],
+    "buildInputs": "https://github.com/NyxCloudRO/NyxGuardManager/tree/5d9b80d4fd2433d605cfc31843c258c053aec33f/release-source/5.0.14/final/security/curl-vendor",
+    "baseSource": "https://snapshot.debian.org/package/curl/7.88.1-10%2Bdeb12u15/",
+    "runningSource": "https://curl.se/download/curl-8.24.0.tar.xz"
+  },
+  {
+    "distribution": "debian",
+    "source": "cyrus-sasl2",
+    "version": "2.1.28+dfsg-10+deb12u1",
+    "installedBinaries": [
+      "manager:libsasl2-2:amd64",
+      "manager:libsasl2-modules-db:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/4602f48152c33d44ae1c10e21dddc9779fa4a56d",
+      "https://snapshot.debian.org/file/8b00d7de5bcbcab525463f12e23c4b813ebed244",
+      "https://snapshot.debian.org/file/a8d9eb37d38c36cc63ad2d5d4063a1e18dde1952"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "dash",
+    "version": "0.5.12-2",
+    "installedBinaries": [
+      "agent:dash",
+      "manager:dash"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/3d892a207a28afa4894296c76c0a3c322b892a6a",
+      "https://snapshot.debian.org/file/e15444a93853f693774df003f87d9040ab600a5e",
+      "https://snapshot.debian.org/file/fa572b2b5f629af9618ea08693bb83b93a4cba7a"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "db5.3",
+    "version": "5.3.28+dfsg2-1",
+    "installedBinaries": [
+      "agent:libdb5.3:amd64",
+      "manager:libdb5.3:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/a53dbe27918aa3af97e6f62f6fe62dd84f38f90a",
+      "https://snapshot.debian.org/file/bf38f354de73b18547b1d8d7a9807d58206282e6",
+      "https://snapshot.debian.org/file/c2e52e52021c4df2ebff57f1fb68e2879d65376a"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "debian-archive-keyring",
+    "version": "2023.3+deb12u2",
+    "installedBinaries": [
+      "agent:debian-archive-keyring",
+      "manager:debian-archive-keyring"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/8f604079efe77b11b084555cc2f133e77fe55bdb",
+      "https://snapshot.debian.org/file/9e5d0c541a6b5ee0dcb8bec960006f2d11ee46d2"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "debianutils",
+    "version": "5.7-0.5~deb12u1",
+    "installedBinaries": [
+      "agent:debianutils",
+      "manager:debianutils"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/769e1bc1e8f84e9bf609206b27e4d5f9e737719b",
+      "https://snapshot.debian.org/file/c9548f5807bcc1c76841edc0202fd5e291455775",
+      "https://snapshot.debian.org/file/de1860b7874d5e2f0635a08b8ab2d31e7ca50be4"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "diffutils",
+    "version": "1:3.8-4",
+    "installedBinaries": [
+      "agent:diffutils",
+      "manager:diffutils"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/3a726894b2cf71a790913f236ec790d830c6aef8",
+      "https://snapshot.debian.org/file/a96a2729f077d696f97fbb9d0e10b434c1c2f4ae",
+      "https://snapshot.debian.org/file/b3f4e6dbdf94d37cbc54c048012c1fd43edc349a",
+      "https://snapshot.debian.org/file/d5116655ba8fb95e7b435514fa63c74e9b92e961"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "dpkg",
+    "version": "1.21.23",
+    "installedBinaries": [
+      "agent:dpkg",
+      "manager:dpkg"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/49c90eac084e5120f2d34fc9bdff20f23d6f182c",
+      "https://snapshot.debian.org/file/cdecb1516be68eac05aa87a4effb5beec9a8c681"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "e2fsprogs",
+    "version": "1.47.0-2",
+    "installedBinaries": [
+      "agent:e2fsprogs",
+      "agent:libcom-err2:amd64",
+      "agent:libext2fs2:amd64",
+      "agent:libss2:amd64",
+      "agent:logsave",
+      "manager:e2fsprogs",
+      "manager:libcom-err2:amd64",
+      "manager:libext2fs2:amd64",
+      "manager:libss2:amd64",
+      "manager:logsave"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1b25310584a519872c855fcbccf532e218c6b7e1",
+      "https://snapshot.debian.org/file/987645f563f279ab32aac19d824c64e9690e3152",
+      "https://snapshot.debian.org/file/b747c64b353cc3c30958730fcd12e975176f77dc",
+      "https://snapshot.debian.org/file/e556795d4fe3ba739219658fd104189ca08a8db2"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "elfutils",
+    "version": "0.188-2.1",
+    "installedBinaries": [
+      "agent:libelf1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/0b93f350408c0e70bdad0fd535ec24e7c4945c13",
+      "https://snapshot.debian.org/file/5e23c010b7f9f45140a43e95d8d1f7fb04aa8302",
+      "https://snapshot.debian.org/file/70db45271891a882622e3bbe6e34f27645b284f1",
+      "https://snapshot.debian.org/file/f3f0b4ec8a4ef2c05b4da079e0416ab095426ec3"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "figlet",
+    "version": "2.2.5-3",
+    "installedBinaries": [
+      "manager:figlet"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/02363f7d9e0f1cb1b5bbca34ca2b6827bf9e2497",
+      "https://snapshot.debian.org/file/ac34cee55230f452e04b0632c8c8a762a1ceec4b",
+      "https://snapshot.debian.org/file/dda696958c161bd71d6590152c94c4f705415727"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "findutils",
+    "version": "4.9.0-4",
+    "installedBinaries": [
+      "agent:findutils",
+      "manager:findutils"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1e30f635c06c0fb83c45542352d72e859f8588e6",
+      "https://snapshot.debian.org/file/2a7830f1c25c3c7179150084748099c3c31f819b",
+      "https://snapshot.debian.org/file/5d397fc3213be764908f005212eb363c4e90a559",
+      "https://snapshot.debian.org/file/8f97872030fdfc715544d2a2e220a33ee49dc793"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "fonts-dejavu",
+    "version": "2.37-6",
+    "installedBinaries": [
+      "manager:fonts-dejavu-core"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1e0badac4d1e6c29b37ba1b2fa1746ed84cfb89f",
+      "https://snapshot.debian.org/file/8508ebb6e08a6465c7b3bb10f965aecec2c1b900",
+      "https://snapshot.debian.org/file/e707f64cf2e4881a12572b8c09eec4aec08946f7"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "freetype",
+    "version": "2.12.1+dfsg-5+deb12u4",
+    "installedBinaries": [
+      "manager:libfreetype6:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/3e1668250841ea6f6d4e6504d169026bdee9403b",
+      "https://snapshot.debian.org/file/71d7294448b289f9da8768d0a87c0508812b5999",
+      "https://snapshot.debian.org/file/a885a348657b58aaa6814a35946aeab0080ccc45",
+      "https://snapshot.debian.org/file/ce009767b7dda246ab7cec111702c5f1d78d2431",
+      "https://snapshot.debian.org/file/d7134b198e904f1fd0d7a4bd337daeb08944ed01",
+      "https://snapshot.debian.org/file/f4e85a958f926701ca5751cda445c29bd28e7fd9",
+      "https://snapshot.debian.org/file/f6569c1e046012c6c2c78e673ebb4f6798eeb2bd"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "gcc-12",
+    "version": "12.2.0-14+deb12u1",
+    "installedBinaries": [
+      "agent:gcc-12-base:amd64",
+      "agent:libgcc-s1:amd64",
+      "agent:libstdc++6:amd64",
+      "manager:cpp-12",
+      "manager:g++-12",
+      "manager:gcc-12",
+      "manager:gcc-12-base:amd64",
+      "manager:libasan8:amd64",
+      "manager:libatomic1:amd64",
+      "manager:libcc1-0:amd64",
+      "manager:libgcc-12-dev:amd64",
+      "manager:libgcc-s1:amd64",
+      "manager:libgomp1:amd64",
+      "manager:libitm1:amd64",
+      "manager:liblsan0:amd64",
+      "manager:libquadmath0:amd64",
+      "manager:libstdc++-12-dev:amd64",
+      "manager:libtsan2:amd64",
+      "manager:libubsan1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/5357d3d159f6a261431477528b91e2ab6e1080b2",
+      "https://snapshot.debian.org/file/c371dc79be26e25d38c65ae287f8a38f5eeb6b92",
+      "https://snapshot.debian.org/file/c67d8293ff2f0298cc233b1055f92b531fd64873"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "gcc-12",
+    "version": "12.2.0-14+deb12u1+nyxguard1",
+    "installedBinaries": [
+      "manager:libstdc++6:amd64"
+    ],
+    "buildInputs": "https://github.com/NyxCloudRO/NyxGuardManager/tree/5d9b80d4fd2433d605cfc31843c258c053aec33f/release-source/5.0.14/final/security/libstdcxx",
+    "baseSource": "https://snapshot.debian.org/package/gcc-12/12.2.0-14%2Bdeb12u1/"
+  },
+  {
+    "distribution": "debian",
+    "source": "gcc-defaults",
+    "version": "1.203",
+    "installedBinaries": [
+      "manager:cpp",
+      "manager:g++",
+      "manager:gcc"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/d59c48eac72b979052d341a172e1b6291a309fde",
+      "https://snapshot.debian.org/file/ef004987f291e9c3ff5068b47df91eeed43da8b2"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "gdbm",
+    "version": "1.23-3",
+    "installedBinaries": [
+      "manager:libgdbm-compat4:amd64",
+      "manager:libgdbm6:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/50ba1b1d45ce33fd44e4fdaaf3b55a9d8f3dc418",
+      "https://snapshot.debian.org/file/81599dbe10c7d0fb309ec1fa784860fd8a489f38",
+      "https://snapshot.debian.org/file/f8a317eaea64193428360faed01bbe7798b431bc",
+      "https://snapshot.debian.org/file/fb689329fef4fa50905303a96ca756e92aac0b19"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "git",
+    "version": "1:2.39.5-0+deb12u3",
+    "installedBinaries": [
+      "manager:git",
+      "manager:git-man"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1610a3976fc1aea4fd55094520bcf89798ad6b39",
+      "https://snapshot.debian.org/file/24b55c5692376eac18ea6d478d2f09ae55279151",
+      "https://snapshot.debian.org/file/e78eca649e2b7841bf22cfc1b3b9b9f1a2a3d825"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "glibc",
+    "version": "2.36-9+deb12u15+nyxguard2",
+    "installedBinaries": [
+      "agent:libc-bin",
+      "agent:libc6:amd64",
+      "manager:libc-bin",
+      "manager:libc-dev-bin",
+      "manager:libc6-dev:amd64",
+      "manager:libc6:amd64"
+    ],
+    "recipe": "https://github.com/NyxCloudRO/NyxGuardManager/blob/main/release-source/6.0.0/runtime-sources/build-glibc.sh"
+  },
+  {
+    "distribution": "debian",
+    "source": "gmp",
+    "version": "2:6.2.1+dfsg1-1.1",
+    "installedBinaries": [
+      "agent:libgmp10:amd64",
+      "manager:libgmp10:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1aa034a4b586256612fcf9c28b4f9f20a3e40d15",
+      "https://snapshot.debian.org/file/474ba18fd92d10773361820c75ae947051a5b12c",
+      "https://snapshot.debian.org/file/8c8bda6fc99fc20144835d6451664d2db7e6b7c2"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "gnupg2",
+    "version": "2.2.40-1.1+deb12u2",
+    "installedBinaries": [
+      "agent:gpgv",
+      "manager:dirmngr",
+      "manager:gnupg",
+      "manager:gnupg-l10n",
+      "manager:gnupg-utils",
+      "manager:gpg",
+      "manager:gpg-agent",
+      "manager:gpg-wks-client",
+      "manager:gpg-wks-server",
+      "manager:gpgconf",
+      "manager:gpgsm",
+      "manager:gpgv"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/2a8b52d08cc78e4ebeb07ec2fc8d95e290a3c4a7",
+      "https://snapshot.debian.org/file/5c3d1476b85b7524d4786bcb0a3d5df4868f182a",
+      "https://snapshot.debian.org/file/99676c3caa7a43dd4f1973aee978edab13ad914e",
+      "https://snapshot.debian.org/file/d64fe865fc529a867d3f94404a8ce3987a7a1ada"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "gnutls28",
+    "version": "3.7.9-2+deb12u7",
+    "installedBinaries": [
+      "agent:libgnutls30:amd64",
+      "manager:libgnutls30:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/39d8882c6435eb9c804a5b924bde5830b4ea3836",
+      "https://snapshot.debian.org/file/8896a303b70481dbfa6e3824a0d62ccd36acad29",
+      "https://snapshot.debian.org/file/916229852eefcd91143e657e0ff35936b86aa769",
+      "https://snapshot.debian.org/file/ca11670f3997c32da1e6b2c3a1069a500c35f8cb"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "grep",
+    "version": "3.8-5",
+    "installedBinaries": [
+      "agent:grep",
+      "manager:grep"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/26f4d99c5149b31d66395160c5bc0c61eeb1f58f",
+      "https://snapshot.debian.org/file/58e5bdb1808a914cecb4d8e256e82472d19059fe",
+      "https://snapshot.debian.org/file/6d0d32cabaf44efac9e1d2c449eb041525c54b2e",
+      "https://snapshot.debian.org/file/76a31fd6283cb3b249c924344a2bb8329dd8efa2"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "gzip",
+    "version": "1.12-1",
+    "installedBinaries": [
+      "agent:gzip"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/318107297587818c8f1e1fbb55962f4b2897bc0b",
+      "https://snapshot.debian.org/file/4db4932740e481782b9487f62059278872faac41",
+      "https://snapshot.debian.org/file/7208c37128ef7dcd949913b49475ac7a09cfb60a",
+      "https://snapshot.debian.org/file/981d0a887e94223ceb31930395b34af5e8e21270"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "gzip",
+    "version": "1.12-1+nyxguard1",
+    "installedBinaries": [
+      "manager:gzip"
+    ],
+    "buildInputs": "https://github.com/NyxCloudRO/NyxGuardManager/tree/5d9b80d4fd2433d605cfc31843c258c053aec33f/release-source/5.0.14/final/security/runtime-20261020",
+    "baseSource": "https://snapshot.debian.org/package/gzip/1.12-1/"
+  },
+  {
+    "distribution": "debian",
+    "source": "hostname",
+    "version": "3.23+nmu1",
+    "installedBinaries": [
+      "agent:hostname",
+      "manager:hostname"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/397fb6336cac8b74821fd619a26c5ca9dd6c3d41",
+      "https://snapshot.debian.org/file/e8d3f0429f1278036fafdb531c6bfdbc904bd619"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "init-system-helpers",
+    "version": "1.65.2+deb12u1",
+    "installedBinaries": [
+      "agent:init-system-helpers",
+      "manager:init-system-helpers"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/03b3f1e3a0868db490193e76059448ef4e95548a",
+      "https://snapshot.debian.org/file/6585fe0b5bcd99329aa56c91614386433d48be2b"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "iproute2",
+    "version": "6.1.0-3",
+    "installedBinaries": [
+      "agent:iproute2"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/64bce38a500bb8aa56cf15229f129573e633ee71",
+      "https://snapshot.debian.org/file/a10a6b479a641f2d4280c762ce531ebe3f2adb1c",
+      "https://snapshot.debian.org/file/db581729e4a20f13992fcff6397a77bc1514ef9a"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "iptables",
+    "version": "1.8.9-2",
+    "installedBinaries": [
+      "agent:libxtables12:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/82446810755ad88ba4a55f47e26f895eb2948f95",
+      "https://snapshot.debian.org/file/f2d50ea646ce800773531ee584ff041492816415",
+      "https://snapshot.debian.org/file/f47bc1026858d7078c8d0544bbb9bea5c08fd9ad"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "iputils",
+    "version": "3:20221126-1+deb12u1",
+    "installedBinaries": [
+      "agent:iputils-ping"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/103b20ca7d2a02839c2d2c792ac2407dffa58086",
+      "https://snapshot.debian.org/file/1d4f51cbd4cf56c307236a0af04b4e31c1acf4e8",
+      "https://snapshot.debian.org/file/3bcdb0bd309db9b0eeb34cfa13bdffed0768b56a"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "isl",
+    "version": "0.25-1.1",
+    "installedBinaries": [
+      "manager:libisl23:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/247eecb538ff310e8fb77badd629ee32a3895a98",
+      "https://snapshot.debian.org/file/5107cb5e3fa38dc5bf59bcf1cc054e1512d85821",
+      "https://snapshot.debian.org/file/5e134f754dd94b148d9dbaa21ea2c33bb073f14f"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "jbigkit",
+    "version": "2.1-6.1",
+    "installedBinaries": [
+      "manager:libjbig0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/4864646df004e8331d19f2fa103ed731fdb6c099",
+      "https://snapshot.debian.org/file/ba344ca00fadcd6dd6761fe5fed6c8b306f2c9fb",
+      "https://snapshot.debian.org/file/d86cafe128a2701289e864878dab6e75a30cc3a1"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "jq",
+    "version": "1.6-2.1+deb12u3",
+    "installedBinaries": [
+      "manager:jq",
+      "manager:libjq1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/269d9095da939201282e9b99aa973681979e004d",
+      "https://snapshot.debian.org/file/2fdbf962ec939eafb2c37427adcd7fab94293cd4",
+      "https://snapshot.debian.org/file/c5de4e924dd1e349e5c888a4fdbdee70d3aa9ad7"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "keyutils",
+    "version": "1.6.3-2",
+    "installedBinaries": [
+      "agent:libkeyutils1:amd64",
+      "manager:libkeyutils1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/7e5112d68eef5677e474d062282a0e1d1f19904c",
+      "https://snapshot.debian.org/file/8d29bf795e35b76563a1cd0da524c31451b03cff",
+      "https://snapshot.debian.org/file/9e4cad249fb74c97b1f33beef69e7720fb125b94"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "krb5",
+    "version": "1.20.1-2+deb12u5",
+    "installedBinaries": [
+      "agent:libgssapi-krb5-2:amd64",
+      "agent:libk5crypto3:amd64",
+      "agent:libkrb5-3:amd64",
+      "agent:libkrb5support0:amd64",
+      "manager:libgssapi-krb5-2:amd64",
+      "manager:libk5crypto3:amd64",
+      "manager:libkrb5-3:amd64",
+      "manager:libkrb5support0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/06278439a6cd5a2aa861d8e877451b794487534b",
+      "https://snapshot.debian.org/file/1cd01998135e3db3c4401b84459fb19ab8baabaf",
+      "https://snapshot.debian.org/file/21b192bf47f949506fba47a842b5947590a90aa0",
+      "https://snapshot.debian.org/file/6655dbff5f35427c8256ca03c11978e0f6d6111d"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "less",
+    "version": "590-2.1~deb12u2",
+    "installedBinaries": [
+      "manager:less"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/683da794f9203c803fa4690c9fc643e05e6b20df",
+      "https://snapshot.debian.org/file/6a6d4f2cbe18bce3db8dc9f4337c2b35f32c76f4",
+      "https://snapshot.debian.org/file/82188f425b5197c24b834ae80b95ec07be442c78",
+      "https://snapshot.debian.org/file/ef145bfa44358173e9c405bdc3df92f3493dc805"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libassuan",
+    "version": "2.5.5-5",
+    "installedBinaries": [
+      "manager:libassuan0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/9ce275a4cc29f0fdbc82b875cbc50b5fc130695a",
+      "https://snapshot.debian.org/file/b413c221b60b36f3ef852007082afe174de5ba85",
+      "https://snapshot.debian.org/file/c08472af6058f74dbdd05eea7cfaafe41afe0e13",
+      "https://snapshot.debian.org/file/ec4f67c0117ccd17007c748a392ded96dc1b1ae9"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libbpf",
+    "version": "1.1.2-0+deb12u1",
+    "installedBinaries": [
+      "agent:libbpf1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/37b2eea3f744068900f6a76ab6e2beafe01a0004",
+      "https://snapshot.debian.org/file/5beaf054c8bb26b449d2412039e0ff2cb89f56af",
+      "https://snapshot.debian.org/file/dd76443855140f5b231f8e346481d0bad4731d33"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libcap-ng",
+    "version": "0.8.3-1",
+    "installedBinaries": [
+      "agent:libcap-ng0:amd64",
+      "manager:libcap-ng0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/05997cfa7f0f543750d1bd9d66e37d5d65b40399",
+      "https://snapshot.debian.org/file/aacce3595b33c142a11ed3b30544b0c12576b53c",
+      "https://snapshot.debian.org/file/c063db138f3b0e623fc4ebb8a0aa126fed801ecf"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libcap2",
+    "version": "1:2.66-4+deb12u3",
+    "installedBinaries": [
+      "agent:libcap2-bin",
+      "agent:libcap2:amd64",
+      "manager:libcap2:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/29b867d5f98245a86029b0c674a6d966daca782e",
+      "https://snapshot.debian.org/file/5bca547deb81bf8f2061a88153d96aec5f9255b6",
+      "https://snapshot.debian.org/file/d440e60686bd542e2a6481986c63ee8de625563e"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libde265",
+    "version": "1.0.11-1+deb12u4",
+    "installedBinaries": [
+      "manager:libde265-0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/107e0bc48b2748adfd535e15186d0f84a6e152fe",
+      "https://snapshot.debian.org/file/31a5ef86f7f93e1f474c82bf2ab237e0c31668d5",
+      "https://snapshot.debian.org/file/9e9fbeb6aa7b102f5fb112a8d9158217f51e8105"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "liberror-perl",
+    "version": "0.17029-2",
+    "installedBinaries": [
+      "manager:liberror-perl"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/0068275740baddf126ebee14275512b3d667e82e",
+      "https://snapshot.debian.org/file/b63af9559b2ee439bc201daa54026b51a22f2f3c",
+      "https://snapshot.debian.org/file/dc339398cae75ce5c8371be05775a32c377d0e3c"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libffi",
+    "version": "3.4.4-1",
+    "installedBinaries": [
+      "agent:libffi8:amd64",
+      "manager:libffi8:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/02dbc0ec9926900ff91538a73a73b4d501eed68c",
+      "https://snapshot.debian.org/file/dfcbb65ff9a96e2c3d6f9ea51b28ca5d74649e89",
+      "https://snapshot.debian.org/file/ecc58fb89aac4329b34dd019fe337d291b47c799"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libgcrypt20",
+    "version": "1.10.1-3+deb12u1",
+    "installedBinaries": [
+      "agent:libgcrypt20:amd64",
+      "manager:libgcrypt20:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/358070fc5b52895f39098efcf51463d97e33da79",
+      "https://snapshot.debian.org/file/8c734e7300a7c297eaf32652cdc3c6c25293b9a9",
+      "https://snapshot.debian.org/file/a42ef8ad0f92181d29cef17d25fea0e74524a9d2",
+      "https://snapshot.debian.org/file/de2cc32e7538efa376de7bf5d3eafa85626fb95f"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libgpg-error",
+    "version": "1.46-1",
+    "installedBinaries": [
+      "agent:libgpg-error0:amd64",
+      "manager:libgpg-error0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/09b520555b4a2cc75b3f2b7329d99b1eb1c5da7d",
+      "https://snapshot.debian.org/file/3ee512b1959db06ae4dc63aef29321d4fcbfd619",
+      "https://snapshot.debian.org/file/7ce8813f7d122f87633c3a8628f23361d140ef6d",
+      "https://snapshot.debian.org/file/a6e5efdd72e848aab4064e5ef4c6835ba344bcf1"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libidn2",
+    "version": "2.3.3-1",
+    "installedBinaries": [
+      "agent:libidn2-0:amd64",
+      "manager:libidn2-0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/2d2d8089f528f56f14528cbab5803507ac3941f3",
+      "https://snapshot.debian.org/file/3c7b47297186ffc80d127a9c46a5638fffc69ab3",
+      "https://snapshot.debian.org/file/ce86553b8feee18b3792bea34040b6b45d0cf610",
+      "https://snapshot.debian.org/file/e4b8ab8b705c8b0dd187af894f81f4667fb5a3ef"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libio-pty-perl",
+    "version": "1:1.17-1",
+    "installedBinaries": [
+      "manager:libio-pty-perl"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/b222402b12e7b0c263d9f525932be88f38d28736",
+      "https://snapshot.debian.org/file/be426a9201b59958f422ef5382ae7bcf74b41296",
+      "https://snapshot.debian.org/file/e010761a0cc41464c2eb9fd6a57bbfde4b3e4af2"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libipc-run-perl",
+    "version": "20220807.0-1",
+    "installedBinaries": [
+      "manager:libipc-run-perl"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/91b259d07f0ee2b67c1e77d4b17cd76c23f5a8d0",
+      "https://snapshot.debian.org/file/9be27fa41a7273566a33aed345dfb47727907061",
+      "https://snapshot.debian.org/file/e483989b882f98f8939998af7a396cfd88435828"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libksba",
+    "version": "1.6.3-2",
+    "installedBinaries": [
+      "manager:libksba8:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/71cbe793d893657aa6a51bc364077f14329e1658",
+      "https://snapshot.debian.org/file/7fe6d00b61e85a699a28d0aa309ba0bddcc46f3e",
+      "https://snapshot.debian.org/file/d7bbed1c587fc8ebe1ea1001e4649ee2bb97374e",
+      "https://snapshot.debian.org/file/f31950b260ff34c20d00e627343287efc26b2ed1"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libmaxminddb",
+    "version": "1.7.1-1",
+    "installedBinaries": [
+      "manager:libmaxminddb-dev:amd64",
+      "manager:libmaxminddb0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1d3e89077d2b2c358d4cc42019572756c6e22442",
+      "https://snapshot.debian.org/file/5ad073ee8ebb2a3acf520e9c090517d9a03005c6",
+      "https://snapshot.debian.org/file/bb82217f2a4989ff59eccf326cf81489d2c1861b"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libmnl",
+    "version": "1.0.4-3",
+    "installedBinaries": [
+      "agent:libmnl0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/2db40dea612e88c62fd321906be40ab5f8f1685a",
+      "https://snapshot.debian.org/file/dd63865c3f9c0b77d5e8c4bc6995d0b3589a29f6",
+      "https://snapshot.debian.org/file/f2217f34cc5f428c17ec2c056e055dcdd011c583"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libnftnl",
+    "version": "1.2.4-2",
+    "installedBinaries": [
+      "agent:libnftnl11:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/0aaa4d2d8ed4df52c8962bb6febd2b3503616916",
+      "https://snapshot.debian.org/file/4bc85a0b32c0310a0d6a0e27a5889e334efefea2",
+      "https://snapshot.debian.org/file/a0643322bbfdc7c0abb882af329532823a284c70"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libnsl",
+    "version": "1.3.0-2",
+    "installedBinaries": [
+      "manager:libnsl-dev:amd64",
+      "manager:libnsl2:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/2b0bd7ac77c25f37a8ce1474e44c371f3504892b",
+      "https://snapshot.debian.org/file/7eee244b8fb3fe3e8bd9f0aad19336d33e7269eb",
+      "https://snapshot.debian.org/file/c078bdf2469d666626a61152f640531829994005"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libonig",
+    "version": "6.9.8-1",
+    "installedBinaries": [
+      "manager:libonig5:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/3d3d74ed5208456dbd42e270e2c4d895e79c2e7f",
+      "https://snapshot.debian.org/file/bc5bb961ca110f452e3b83fa1280404fa0a0aa3e",
+      "https://snapshot.debian.org/file/d42faa6479bc628cbfb156e59ef2687c451194c1"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libpng1.6",
+    "version": "1.6.39-2+deb12u6",
+    "installedBinaries": [
+      "manager:libpng16-16:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/a37fc5c4ade8fc38ef8bcd789dac22e15dfea3b3",
+      "https://snapshot.debian.org/file/c49beffa07f389bc06dad2faedc08e7e50bb1f0d",
+      "https://snapshot.debian.org/file/d384c4526a84d213f697108258c490adc99b4cdb"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libseccomp",
+    "version": "2.5.4-1+deb12u1",
+    "installedBinaries": [
+      "agent:libseccomp2:amd64",
+      "manager:libseccomp2:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/13e8fabc807fa3c905fb95ebfbd63bd2cfc7e1cc",
+      "https://snapshot.debian.org/file/a238b99356180de849e38b21aaad871b7630ae0e",
+      "https://snapshot.debian.org/file/a6257972b8b5ee5a0e32bc0017ff5a39070f8bed",
+      "https://snapshot.debian.org/file/b666765746207d3d8a9439b46dca6077e16a3ffb"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libselinux",
+    "version": "3.4-1",
+    "installedBinaries": [
+      "agent:libselinux1:amd64",
+      "manager:libselinux1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1fff75ad31eca7979740af01279d868ca8cbd249",
+      "https://snapshot.debian.org/file/3271ff5cc2cb8ed0ee0ba7637ca6c5735c97ca39",
+      "https://snapshot.debian.org/file/7ae55f4ca91e3409e9c85b2c3a1e6201d7b1b4b8",
+      "https://snapshot.debian.org/file/d308f3e567bb65cb0cc5c6953b383a7689f23860"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libsemanage",
+    "version": "3.4-1",
+    "installedBinaries": [
+      "agent:libsemanage-common",
+      "agent:libsemanage2:amd64",
+      "manager:libsemanage-common",
+      "manager:libsemanage2:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/269133bea08bfab47e7438047aab2036eeb323ab",
+      "https://snapshot.debian.org/file/a501eece6511d830a540e8349b5b2dc74ee76ad3",
+      "https://snapshot.debian.org/file/cab5c75052134b030a1b593f446af847a8b817f6",
+      "https://snapshot.debian.org/file/d83b9bec2bd9f9b28ce4e76b1a7f5900faea8ca1"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libsepol",
+    "version": "3.4-2.1",
+    "installedBinaries": [
+      "agent:libsepol2:amd64",
+      "manager:libsepol2:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/656626fe5a625d05c67720036325c598520e6436",
+      "https://snapshot.debian.org/file/9754768088f375ff4a832ac88df001c9adb0e33a",
+      "https://snapshot.debian.org/file/d6d1a10c1f840c736552d97515b4062ff3edeefe",
+      "https://snapshot.debian.org/file/f9d881f08538413d366125b49eed223a9e63d2ef"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libtasn1-6",
+    "version": "4.19.0-2+deb12u1",
+    "installedBinaries": [
+      "agent:libtasn1-6:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/03c8e91a26463318aa4c6e82f717afd5b6cb5dc6",
+      "https://snapshot.debian.org/file/202449b91404227c489bd01d11f5666e15df4ca5",
+      "https://snapshot.debian.org/file/9c4b6616de65513a0a4d27e0b7f25184391ca8fd",
+      "https://snapshot.debian.org/file/9e820b3858aa79e1859821c5cb6aabe43cf40a3f"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libtasn1-6",
+    "version": "4.19.0-2+deb12u1+nyxguard1",
+    "installedBinaries": [
+      "manager:libtasn1-6:amd64"
+    ],
+    "buildInputs": "https://github.com/NyxCloudRO/NyxGuardManager/tree/5d9b80d4fd2433d605cfc31843c258c053aec33f/release-source/5.0.14/final/security/runtime-20261020",
+    "baseSource": "https://snapshot.debian.org/package/libtasn1-6/4.19.0-2%2Bdeb12u1/"
+  },
+  {
+    "distribution": "debian",
+    "source": "libtime-duration-perl",
+    "version": "1.21-2",
+    "installedBinaries": [
+      "manager:libtime-duration-perl"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/43cab5ba4791bb1651ef090cfbc53720c2e278d5",
+      "https://snapshot.debian.org/file/92ad0d94770b9cbfd53a80f37395ee6643e1c66e",
+      "https://snapshot.debian.org/file/e9836d53f8a707622c18cbbab16f78b2c6fb476f"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libtimedate-perl",
+    "version": "2.3300-2",
+    "installedBinaries": [
+      "manager:libtimedate-perl"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/33384f2bcea9d9bb77009d1be00e671add9df69a",
+      "https://snapshot.debian.org/file/62f08ac162d74c87eb1ade850bc7e359b913d573",
+      "https://snapshot.debian.org/file/f11c27d3912f173590763c39afbe8d7a1853c1d7"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libtirpc",
+    "version": "1.3.3+ds-1",
+    "installedBinaries": [
+      "agent:libtirpc-common",
+      "agent:libtirpc3:amd64",
+      "manager:libtirpc-common",
+      "manager:libtirpc-dev:amd64",
+      "manager:libtirpc3:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/14f5c42156630ab6f9183401058139075a8127f6",
+      "https://snapshot.debian.org/file/8b6be82becbacc053d98fc97ab742e100ade0cf5",
+      "https://snapshot.debian.org/file/9675631257f735eb58b37b92ec89dadf883da84a"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libunistring",
+    "version": "1.0-2",
+    "installedBinaries": [
+      "agent:libunistring2:amd64",
+      "manager:libunistring2:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/12854a9fbed96accade6380bebf7d765bfe8d344",
+      "https://snapshot.debian.org/file/81ca3a1b654477664abd4373b9c86e0de5a66fe1",
+      "https://snapshot.debian.org/file/aa83f58f72d2411794fbe23b5e864825ac4917f2",
+      "https://snapshot.debian.org/file/ebae3103346745bef3534910a5c5afbf72099b2a"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "libzstd",
+    "version": "1.5.4+dfsg2-5+deb12u1",
+    "installedBinaries": [
+      "agent:libzstd1:amd64",
+      "manager:libzstd1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/0856930888aa898c7067c9f808ee26a6d6e88b8f",
+      "https://snapshot.debian.org/file/37d1ae64b2e2f1882401b3ec596dd21ed20359ae",
+      "https://snapshot.debian.org/file/45e741f6050efc2c29729b728107f39955db1e99",
+      "https://snapshot.debian.org/file/c5077a159c76298359255ab0086b74162d14a64d"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "linux",
+    "version": "6.1.194-1",
+    "installedBinaries": [
+      "manager:linux-libc-dev:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/7e5d4c1be48a176653502b02e656d30cbd88d7f6",
+      "https://snapshot.debian.org/file/b4069ef9295b9c7a14c79e790a3bdf3b811bc332",
+      "https://snapshot.debian.org/file/c0411aed1d576ba2024101ea2147bfc3ba1823c8"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "logrotate",
+    "version": "3.21.0-1",
+    "installedBinaries": [
+      "manager:logrotate"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/27a59f2bc5b1854f05671dafcdf1e2ff63606e72",
+      "https://snapshot.debian.org/file/3e65c01c14d7a58f5a02dfbfe1a149784e0d8b7e",
+      "https://snapshot.debian.org/file/7d6edd5e0d7225834c522412b916df70cc5912d7",
+      "https://snapshot.debian.org/file/a629851af9598e31ecca672e876ec8ec10ef4a99"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "lz4",
+    "version": "1.9.4-1",
+    "installedBinaries": [
+      "agent:liblz4-1:amd64",
+      "manager:liblz4-1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1d262fd78a0dbaa409e764979c6a643d0370f8d1",
+      "https://snapshot.debian.org/file/3fa9ab166d2b26d136ce89611c0f84068c998aa1",
+      "https://snapshot.debian.org/file/7b6070bdca345a2da980501902a81a66a538b99b"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "make-dfsg",
+    "version": "4.3-4.1",
+    "installedBinaries": [
+      "manager:make"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/45f4cef5d0f9dcc17b3a77a67330e6a11fb337d6",
+      "https://snapshot.debian.org/file/63a03ff8e7c3c3a64961e6a409d3b72b2de87437",
+      "https://snapshot.debian.org/file/f7fe088909436bf2dedd148c5c8a53a6ba478bf5"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "manpages",
+    "version": "6.03-2",
+    "installedBinaries": [
+      "manager:manpages",
+      "manager:manpages-dev"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/03c6eb6d606fa97cebca0563632b3ee32947d5fe",
+      "https://snapshot.debian.org/file/0d12d0000c2ed0e7df2c898e7775758be1efb486",
+      "https://snapshot.debian.org/file/199cdca62f6e7fda34ab1629e464aa80e4a498bc"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "mawk",
+    "version": "1.3.4.20200120-3.1",
+    "installedBinaries": [
+      "agent:mawk",
+      "manager:mawk"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/3a8236a1e0351e7c11ef276e7cf0c6f04cee2b58",
+      "https://snapshot.debian.org/file/502ce0f90a0379d248b3c6c8fb67bed88061306e",
+      "https://snapshot.debian.org/file/b238f74ecb6934f4d64a94d8c53f19d62500c78d"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "moreutils",
+    "version": "0.67-1",
+    "installedBinaries": [
+      "manager:moreutils"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/07ed10876d5a11cd7067040f45bcd4f8ab91b2d2",
+      "https://snapshot.debian.org/file/a21214d388ea7077d9f67bb74d10fbb80c732aac",
+      "https://snapshot.debian.org/file/da7f91fb82c837e8cfb4a803e143c675fb6ebdd4"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "mpfr4",
+    "version": "4.2.0-1",
+    "installedBinaries": [
+      "manager:libmpfr6:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/32390d570042fef0476569ee804a7df1f47e99ea",
+      "https://snapshot.debian.org/file/4f734ca3ebceac28e2f944b131a47133b19e2c5e",
+      "https://snapshot.debian.org/file/e76f05ae0335ccd5e7a096662b784ac7987fd4aa"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "nettle",
+    "version": "3.8.1-2",
+    "installedBinaries": [
+      "agent:libhogweed6:amd64",
+      "agent:libnettle8:amd64",
+      "manager:libhogweed6:amd64",
+      "manager:libnettle8:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/0d65d117b540fc44d478388fb9976561f77f6121",
+      "https://snapshot.debian.org/file/1be40366f8db2d5bb65e45883d6d76a96b39eb73",
+      "https://snapshot.debian.org/file/aacb0edd18d4f0999bbe587c3a8de81c468e5411",
+      "https://snapshot.debian.org/file/f1929f9a0f3a31c7b5c072bbd21deb1a488e091d"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "nftables",
+    "version": "1.0.6-2+deb12u2",
+    "installedBinaries": [
+      "agent:libnftables1:amd64",
+      "agent:nftables"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/2d4f8f425c28129f4b4c31c3bfeeaa7f0f9636db",
+      "https://snapshot.debian.org/file/aaba84a09051e7057bf15418f7cedb936ca63c67",
+      "https://snapshot.debian.org/file/bf33d0f9bd9c87311c452c4a9faf70f69bfba1af"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "nghttp2",
+    "version": "1.52.0-1+deb12u3",
+    "installedBinaries": [
+      "manager:libnghttp2-14:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/88b51cc1f474df906ce3c3dc363bdf0cae3d76d0",
+      "https://snapshot.debian.org/file/8aef9f684058d7652e4bec0042d1fd0651d9baf8",
+      "https://snapshot.debian.org/file/9a3ef41846254f6ddbe541b50fe47065beb9cad9"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "nodejs",
+    "version": "22.24.0-1nodesource1",
+    "installedBinaries": [
+      "manager:nodejs"
+    ],
+    "runningSource": "https://nodejs.org/dist/v22.24.0/node-v22.24.0.tar.xz",
+    "bundledNpmSource": "https://github.com/npm/cli/tree/v10.9.9",
+    "distributionPackaging": "https://github.com/nodesource/distributions"
+  },
+  {
+    "distribution": "debian",
+    "source": "npth",
+    "version": "1.6-3",
+    "installedBinaries": [
+      "manager:libnpth0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/91875437aba2ecc77599e4a35e253271f08c286e",
+      "https://snapshot.debian.org/file/ebb0f965895c0a454d5f10fc5e57041154c4ac29",
+      "https://snapshot.debian.org/file/f9d63e9747b027e4e404fe3c20c73c73719e1731"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "numactl",
+    "version": "2.0.16-1",
+    "installedBinaries": [
+      "manager:libnuma1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/61957ea68c8c0928186c13c7c20ed0e3e9387377",
+      "https://snapshot.debian.org/file/66019e9d1fbfa136f96d0ba47eb8d2ae3aa359d0",
+      "https://snapshot.debian.org/file/93ed13eab9d72a53657d8b5f2fe8f78816425cbd"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "openldap",
+    "version": "2.5.13+dfsg-5+nyxguard1",
+    "installedBinaries": [
+      "manager:libldap-2.5-0:amd64"
+    ],
+    "buildInputs": "https://github.com/NyxCloudRO/NyxGuardManager/tree/5d9b80d4fd2433d605cfc31843c258c053aec33f/release-source/5.0.14/final/security/runtime-20261020",
+    "baseSource": "https://snapshot.debian.org/package/openldap/2.5.13%2Bdfsg-5/"
+  },
+  {
+    "distribution": "debian",
+    "source": "openssl",
+    "version": "3.0.22-1~deb12u2",
+    "installedBinaries": [
+      "agent:libssl3:amd64",
+      "agent:openssl",
+      "manager:libssl3:amd64",
+      "manager:openssl"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/35825835dccec008fa886601c3b4d1e52a32544b",
+      "https://snapshot.debian.org/file/51e4e8ce6452a32a2a800cc933befafcec6e7199",
+      "https://snapshot.debian.org/file/8c2ffdb13c2e8e9e1ac6f740d66def6cba2549e7",
+      "https://snapshot.debian.org/file/eb6d0239f546f68a2f309e70f791c93205412ef0"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "p11-kit",
+    "version": "0.24.1-2",
+    "installedBinaries": [
+      "agent:libp11-kit0:amd64",
+      "manager:libp11-kit0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/17b3318ae431350eb1430526086a6f2ef5ab1abd",
+      "https://snapshot.debian.org/file/4d5c35c8c2d6ee12ed69ab58221d6d515c570089",
+      "https://snapshot.debian.org/file/55376b034f5b5c97699b8bb867446b5a92ea1136",
+      "https://snapshot.debian.org/file/62240aea977e7da2661a37ebace8f96c0627ff4c"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "pam",
+    "version": "1.5.2-6+deb12u3",
+    "installedBinaries": [
+      "agent:libpam-modules-bin",
+      "agent:libpam-modules:amd64",
+      "agent:libpam-runtime",
+      "agent:libpam0g:amd64",
+      "manager:libpam-modules-bin",
+      "manager:libpam-modules:amd64",
+      "manager:libpam-runtime",
+      "manager:libpam0g:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/579a30396eea4f0a3025a618f520a59ce70135a8",
+      "https://snapshot.debian.org/file/8d20308cbf17823e9b88b01c2c70df3e1ad9d654",
+      "https://snapshot.debian.org/file/f6b93457644518164d3cfb6e2a391384340d2de2"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "patch",
+    "version": "2.7.6-7+deb12u1",
+    "installedBinaries": [
+      "manager:patch"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/3ab14398055ae90381253647645f92d79666ced5",
+      "https://snapshot.debian.org/file/4d1eaa6100aaccb890bb85ba8ab4454462794790",
+      "https://snapshot.debian.org/file/6f64fa75993bdb285ac4ed6eca6c9212725bff91"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "perl",
+    "version": "5.36.0-7+deb12u4",
+    "installedBinaries": [
+      "agent:perl-base",
+      "manager:libperl5.36:amd64",
+      "manager:perl",
+      "manager:perl-base",
+      "manager:perl-modules-5.36"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/482ccf337df6318fad5c2621afbe6794d58a0ec5",
+      "https://snapshot.debian.org/file/6fac7e37c9a661d5b3c2ca8f9bfbe64bd7d70398",
+      "https://snapshot.debian.org/file/938c56a77ae094eb7f5019318a5e4efb2d9c74fa",
+      "https://snapshot.debian.org/file/deee455a754c1dff25218c26f68898317f4842e3"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "pinentry",
+    "version": "1.2.1-1",
+    "installedBinaries": [
+      "manager:pinentry-curses"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/1d518da4137055f09a9670ffa21c39ab15ccad99",
+      "https://snapshot.debian.org/file/29daaf45f15cb5b8ec9b4a06284343f7a87082fb",
+      "https://snapshot.debian.org/file/c2ca8c914437d0ebd52e0d7a3cd8f7852edd5006",
+      "https://snapshot.debian.org/file/f6953f13a61da7d9e563969472e9f2e019e4ba9f"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "popt",
+    "version": "1.19+dfsg-1",
+    "installedBinaries": [
+      "manager:libpopt0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/8747fe6d9725cefd80f931712b0adbd59fa86aa4",
+      "https://snapshot.debian.org/file/e90c9837494f9523f6078e90fe9ee081c002cd6e",
+      "https://snapshot.debian.org/file/ed03b67395e7a57b394a1b147064828718002cde"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "python3-defaults",
+    "version": "3.11.2-1",
+    "installedBinaries": [
+      "manager:libpython3-stdlib:amd64",
+      "manager:python3",
+      "manager:python3-minimal"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/10d1c5868cfac048b6a207b7348ad1ecdb5a23b2",
+      "https://snapshot.debian.org/file/c33a85f9c502d3ef1a06dc34d94fe17238dce9a7"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "python3-stdlib-extensions",
+    "version": "3.11.2-3",
+    "installedBinaries": [
+      "manager:python3-distutils",
+      "manager:python3-lib2to3"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/6b7a13cf9b29f54e85a8da76d0a0ee4769b10de2",
+      "https://snapshot.debian.org/file/b5dfffca81188fdbeba4f291b659d01fa07f7c7b",
+      "https://snapshot.debian.org/file/e35c01a363646d03028da7e76290fec20d26e397"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "python3.11",
+    "version": "3.11.2-6+deb12u9+nyxguard1",
+    "installedBinaries": [
+      "manager:libpython3.11-minimal:amd64",
+      "manager:libpython3.11-stdlib:amd64",
+      "manager:python3.11",
+      "manager:python3.11-minimal"
+    ],
+    "buildInputs": "https://github.com/NyxCloudRO/NyxGuardManager/tree/5d9b80d4fd2433d605cfc31843c258c053aec33f/release-source/5.0.14/final/security/runtime-20261020",
+    "baseSource": "https://snapshot.debian.org/package/python3.11/3.11.2-6%2Bdeb12u9/"
+  },
+  {
+    "distribution": "debian",
+    "source": "readline",
+    "version": "8.2-1.3",
+    "installedBinaries": [
+      "manager:libreadline8:amd64",
+      "manager:readline-common"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/8fef2c52ad945f1561798fc60249db324066f503",
+      "https://snapshot.debian.org/file/97ad98be243a857b639c0f3da2fe7d81c6d1d36e",
+      "https://snapshot.debian.org/file/e1c7e6d091e872bbf80e7ddb64bb99a3d037359e"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "rpcsvc-proto",
+    "version": "1.4.3-1",
+    "installedBinaries": [
+      "manager:rpcsvc-proto"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/3f1e8f97337839199af2b9500a54c88f3e82a657",
+      "https://snapshot.debian.org/file/7c797234570a47c3c6c87c213f3ed2a4558d3a7d",
+      "https://snapshot.debian.org/file/e08f0ca92c0d6ff6248462ff4bbc6290970b257f"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "rtmpdump",
+    "version": "2.4+20151223.gitfa8646d.1-2",
+    "installedBinaries": [
+      "manager:librtmp1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/18a5f721af485184ba7344af8ac78d46e778d065",
+      "https://snapshot.debian.org/file/de95f3e73c8a2b0b6dc3985bf1b6de326a7b535f",
+      "https://snapshot.debian.org/file/f057d66580d48b4ce069e0470c49e4b976803060"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "sed",
+    "version": "4.9-1+deb12u1",
+    "installedBinaries": [
+      "agent:sed",
+      "manager:sed"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/83f4188dcb275a26d52d80b651b752a90c3f9de9",
+      "https://snapshot.debian.org/file/8ded1b543f1f558cbd5d7b713602f6a8ee84bde4",
+      "https://snapshot.debian.org/file/ca046c69b296ae8949945aacdef3d43ee11073ac"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "sensible-utils",
+    "version": "0.0.17+nmu1",
+    "installedBinaries": [
+      "manager:sensible-utils"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/2ba9325d7373c02d3e65a89b36190355dfbb4b28",
+      "https://snapshot.debian.org/file/f163cbc1973fdd021c5a94a463ec14103019cc07"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "shadow",
+    "version": "1:4.13+dfsg1-1+deb12u2",
+    "installedBinaries": [
+      "agent:login",
+      "agent:passwd",
+      "manager:login",
+      "manager:passwd"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/521490d181c42fd2d9c19e7358a8b035e1e0db18",
+      "https://snapshot.debian.org/file/ad575aaeeed903e37857242b21e8270f22e3f2b5",
+      "https://snapshot.debian.org/file/d247b6ed3624ee276d1558235e51cacae0a3968c"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "socat",
+    "version": "1.7.4.4-2",
+    "installedBinaries": [
+      "manager:socat"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/0e80498e39e5bdcfd8f7485d713442bd6c546554",
+      "https://snapshot.debian.org/file/39ff9114e93476f8ce28398c38a43368b6a0ac09",
+      "https://snapshot.debian.org/file/cddc67fec3606ed13d2574996cba16acd9f95634"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "svt-av1",
+    "version": "1.4.1+dfsg-1",
+    "installedBinaries": [
+      "manager:libsvtav1enc1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/5d92fb977a1d855212551ae4aa974d535fdbc1b8",
+      "https://snapshot.debian.org/file/9961f624f338e3bdd7214dc8a29e2fea6487825c",
+      "https://snapshot.debian.org/file/ea82f5234b6e2910a76550992c6101c12beecabe"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "systemd",
+    "version": "252.39-1~deb12u2",
+    "installedBinaries": [
+      "agent:libsystemd0:amd64",
+      "agent:libudev1:amd64",
+      "manager:libsystemd0:amd64",
+      "manager:libudev1:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/0abad77a3d520d8f037125cf69834adefc14d4ad",
+      "https://snapshot.debian.org/file/138f1b3e25afe727f3c018e4d3d71e4eb60e834e",
+      "https://snapshot.debian.org/file/b947e684578a6e8a8f2775f06e80acda625c7a95"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "sysvinit",
+    "version": "3.06-4",
+    "installedBinaries": [
+      "agent:sysvinit-utils",
+      "manager:sysvinit-utils"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/00631229c6f1e13d72cab7d5e4943f8e9cb05a5a",
+      "https://snapshot.debian.org/file/a6268eb72c2ac7f801884a69e67ef3f072f7cd76",
+      "https://snapshot.debian.org/file/d9431d3921bac49b0d340c6d0bad4a12ec094fb1"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "tar",
+    "version": "1.34+dfsg-1.2+deb12u1",
+    "installedBinaries": [
+      "agent:tar"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/14af8130f92f0812982131201d88032157b52b3b",
+      "https://snapshot.debian.org/file/4f37d162cb262830092ae25aab61abb08785181c",
+      "https://snapshot.debian.org/file/b041848f934f959206db89805cfd81d0965a3e18"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "tar",
+    "version": "1.34+dfsg-1.2+deb12u1+nyxguard1",
+    "installedBinaries": [
+      "manager:tar"
+    ],
+    "buildInputs": "https://github.com/NyxCloudRO/NyxGuardManager/tree/5d9b80d4fd2433d605cfc31843c258c053aec33f/release-source/5.0.14/final/security/acl-callers-20261020",
+    "baseSource": "https://snapshot.debian.org/package/tar/1.34%2Bdfsg-1.2%2Bdeb12u1/"
+  },
+  {
+    "distribution": "debian",
+    "source": "usrmerge",
+    "version": "37~deb12u1",
+    "installedBinaries": [
+      "agent:usr-is-merged",
+      "manager:usr-is-merged"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/0f2cf6710e7e80ecde66c352a7c830ee817615ce",
+      "https://snapshot.debian.org/file/7aa4a7c6f9b6f5d7c22a7603ae6fc72a7b9eb7e9"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "util-linux",
+    "version": "2.38.1-5+deb12u4",
+    "installedBinaries": [
+      "agent:bsdutils",
+      "agent:libblkid1:amd64",
+      "agent:libmount1:amd64",
+      "agent:libsmartcols1:amd64",
+      "agent:libuuid1:amd64",
+      "agent:mount",
+      "agent:util-linux",
+      "agent:util-linux-extra",
+      "manager:bsdutils",
+      "manager:libblkid1:amd64",
+      "manager:libmount1:amd64",
+      "manager:libsmartcols1:amd64",
+      "manager:libuuid1:amd64",
+      "manager:mount",
+      "manager:util-linux",
+      "manager:util-linux-extra"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/7b74b04134e43a400d93df25b7e9a865e9de3534",
+      "https://snapshot.debian.org/file/e8515368774b9135ef0220aea6b6d55a0599307b",
+      "https://snapshot.debian.org/file/f62a7b6fe64ce7f4569b57d7d2d0875b39f79836"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "wireguard",
+    "version": "1.0.20210914-1",
+    "installedBinaries": [
+      "agent:wireguard-tools"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/5c3aa24cfb210c30afcc41e84c8b4b5c70a569f4",
+      "https://snapshot.debian.org/file/6f8066936847e52e00253fe4af6cf4a9da9e1d26",
+      "https://snapshot.debian.org/file/e0a98e4d948bbf8b570fbd04a5632b5a167bc715"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "x265",
+    "version": "3.5-2",
+    "installedBinaries": [
+      "manager:libx265-199:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/18e7eb9ab00a4d4c965fd99f32e8173d675358b5",
+      "https://snapshot.debian.org/file/9c8950de3c4407ab00733dd13636e0a934275d8d",
+      "https://snapshot.debian.org/file/dc8e70f441991289a9a34fd37e1649d59435bfae"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "xxhash",
+    "version": "0.8.1-1",
+    "installedBinaries": [
+      "agent:libxxhash0:amd64",
+      "manager:libxxhash0:amd64"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/06a26c163a64200b32630a4474a7ea8a00fe9fbc",
+      "https://snapshot.debian.org/file/a92c9a9cfbef23e52f2d1b581cb9926c680d261d",
+      "https://snapshot.debian.org/file/c07fee2c29ee74cdce53a0a3228c646af7a9281e"
+    ]
+  },
+  {
+    "distribution": "debian",
+    "source": "xz-utils",
+    "version": "5.4.1-1+deb12u2",
+    "installedBinaries": [
+      "agent:liblzma5:amd64",
+      "manager:liblzma5:amd64",
+      "manager:xz-utils"
+    ],
+    "files": [
+      "https://snapshot.debian.org/file/233eb3cf93758f5aa82547ef30057c1451a40991",
+      "https://snapshot.debian.org/file/63eed26d58753196bc7a70d19121bdaf901c9ad4",
+      "https://snapshot.debian.org/file/8facb914772e5963d86f9cdd781c928009879b3b"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "acl",
+    "version": "2.3.1-1",
+    "installedBinaries": [
+      "database:libacl1:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/acl/2.3.1-1/acl_2.3.1-1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/acl/2.3.1-1/acl_2.3.1.orig.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/acl/2.3.1-1/acl_2.3.1.orig.tar.xz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/acl/2.3.1-1/acl_2.3.1-1.debian.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "adduser",
+    "version": "3.118ubuntu5",
+    "installedBinaries": [
+      "database:adduser"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/adduser/3.118ubuntu5/adduser_3.118ubuntu5.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/adduser/3.118ubuntu5/adduser_3.118ubuntu5.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "apt",
+    "version": "2.4.15ubuntu0.1",
+    "installedBinaries": [
+      "database:apt",
+      "database:libapt-pkg6.0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/apt/2.4.15ubuntu0.1/apt_2.4.15ubuntu0.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/apt/2.4.15ubuntu0.1/apt_2.4.15ubuntu0.1.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "attr",
+    "version": "1:2.5.1-1ubuntu0.1",
+    "installedBinaries": [
+      "database:libattr1:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/attr/1:2.5.1-1ubuntu0.1/attr_2.5.1-1ubuntu0.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/attr/1:2.5.1-1ubuntu0.1/attr_2.5.1-1ubuntu0.1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/attr/1:2.5.1-1ubuntu0.1/attr_2.5.1.orig.tar.xz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/attr/1:2.5.1-1ubuntu0.1/attr_2.5.1.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "audit",
+    "version": "1:3.0.7-1ubuntu0.1",
+    "installedBinaries": [
+      "database:libaudit-common",
+      "database:libaudit1:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/audit/1:3.0.7-1ubuntu0.1/audit_3.0.7-1ubuntu0.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/audit/1:3.0.7-1ubuntu0.1/audit_3.0.7-1ubuntu0.1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/audit/1:3.0.7-1ubuntu0.1/audit_3.0.7.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "base-files",
+    "version": "12ubuntu4.7",
+    "installedBinaries": [
+      "database:base-files"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/base-files/12ubuntu4.7/base-files_12ubuntu4.7.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/base-files/12ubuntu4.7/base-files_12ubuntu4.7.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "base-passwd",
+    "version": "3.5.52build1",
+    "installedBinaries": [
+      "database:base-passwd"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/base-passwd/3.5.52build1/base-passwd_3.5.52build1.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/base-passwd/3.5.52build1/base-passwd_3.5.52build1.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "bash",
+    "version": "5.1-6ubuntu1.1",
+    "installedBinaries": [
+      "database:bash"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/bash/5.1-6ubuntu1.1/bash_5.1-6ubuntu1.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/bash/5.1-6ubuntu1.1/bash_5.1-6ubuntu1.1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/bash/5.1-6ubuntu1.1/bash_5.1.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "bzip2",
+    "version": "1.0.8-5ubuntu0.1",
+    "installedBinaries": [
+      "database:libbz2-1.0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/bzip2/1.0.8-5ubuntu0.1/bzip2_1.0.8-5ubuntu0.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/bzip2/1.0.8-5ubuntu0.1/bzip2_1.0.8-5ubuntu0.1.debian.tar.bz2",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/bzip2/1.0.8-5ubuntu0.1/bzip2_1.0.8.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "ca-certificates",
+    "version": "20260816ubuntu0.22.04.2",
+    "installedBinaries": [
+      "database:ca-certificates"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/ca-certificates/20260816ubuntu0.22.04.2/ca-certificates_20260816ubuntu0.22.04.2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/ca-certificates/20260816ubuntu0.22.04.2/ca-certificates_20260816ubuntu0.22.04.2.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "coreutils",
+    "version": "8.32-4.1ubuntu1.4",
+    "installedBinaries": [
+      "database:coreutils"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/coreutils/8.32-4.1ubuntu1.4/coreutils_8.32-4.1ubuntu1.4.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/coreutils/8.32-4.1ubuntu1.4/coreutils_8.32-4.1ubuntu1.4.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/coreutils/8.32-4.1ubuntu1.4/coreutils_8.32.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "dash",
+    "version": "0.5.11+git20210903+057cd650a4ed-3build1",
+    "installedBinaries": [
+      "database:dash"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/dash/0.5.11+git20210903+057cd650a4ed-3build1/dash_0.5.11+git20210903+057cd650a4ed.orig.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/dash/0.5.11+git20210903+057cd650a4ed-3build1/dash_0.5.11+git20210903+057cd650a4ed-3build1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/dash/0.5.11+git20210903+057cd650a4ed-3build1/dash_0.5.11+git20210903+057cd650a4ed-3build1.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "diffutils",
+    "version": "1:3.8-0ubuntu2.1",
+    "installedBinaries": [
+      "database:diffutils"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/diffutils/1:3.8-0ubuntu2.1/diffutils_3.8-0ubuntu2.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/diffutils/1:3.8-0ubuntu2.1/diffutils_3.8-0ubuntu2.1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/diffutils/1:3.8-0ubuntu2.1/diffutils_3.8.orig.tar.xz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/diffutils/1:3.8-0ubuntu2.1/diffutils_3.8.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "dpkg",
+    "version": "1.21.1ubuntu2.6",
+    "installedBinaries": [
+      "database:dpkg"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/dpkg/1.21.1ubuntu2.6/dpkg_1.21.1ubuntu2.6.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/dpkg/1.21.1ubuntu2.6/dpkg_1.21.1ubuntu2.6.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "e2fsprogs",
+    "version": "1.46.5-2ubuntu1.2",
+    "installedBinaries": [
+      "database:e2fsprogs",
+      "database:libext2fs2:amd64",
+      "database:logsave"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/e2fsprogs/1.46.5-2ubuntu1.2/e2fsprogs_1.46.5-2ubuntu1.2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/e2fsprogs/1.46.5-2ubuntu1.2/e2fsprogs_1.46.5-2ubuntu1.2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/e2fsprogs/1.46.5-2ubuntu1.2/e2fsprogs_1.46.5.orig.tar.gz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/e2fsprogs/1.46.5-2ubuntu1.2/e2fsprogs_1.46.5.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "elfutils",
+    "version": "0.186-1ubuntu0.2",
+    "installedBinaries": [
+      "database:libelf1:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/elfutils/0.186-1ubuntu0.2/elfutils_0.186-1ubuntu0.2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/elfutils/0.186-1ubuntu0.2/elfutils_0.186-1ubuntu0.2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/elfutils/0.186-1ubuntu0.2/elfutils_0.186.orig.tar.bz2"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "findutils",
+    "version": "4.8.0-1ubuntu3",
+    "installedBinaries": [
+      "database:findutils"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/findutils/4.8.0-1ubuntu3/findutils_4.8.0.orig.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/findutils/4.8.0-1ubuntu3/findutils_4.8.0.orig.tar.xz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/findutils/4.8.0-1ubuntu3/findutils_4.8.0-1ubuntu3.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/findutils/4.8.0-1ubuntu3/findutils_4.8.0-1ubuntu3.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "galera-4",
+    "version": "26.4.29-ubu2204",
+    "installedBinaries": [
+      "database:galera-4"
+    ],
+    "files": [
+      "https://archive.mariadb.org/mariadb-10.11.20/galera-26.4.29/src/galera-26.4.29.tar.gz",
+      "https://archive.mariadb.org/mariadb-10.11.20/galera-26.4.29/src/sha256sums.txt"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "gawk",
+    "version": "1:5.1.0-1ubuntu0.2",
+    "installedBinaries": [
+      "database:gawk"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gawk/1:5.1.0-1ubuntu0.2/gawk_5.1.0-1ubuntu0.2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gawk/1:5.1.0-1ubuntu0.2/gawk_5.1.0-1ubuntu0.2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gawk/1:5.1.0-1ubuntu0.2/gawk_5.1.0.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "gcc-12",
+    "version": "12.3.0-1ubuntu1~22.04.3",
+    "installedBinaries": [
+      "database:gcc-12-base:amd64",
+      "database:libgcc-s1:amd64",
+      "database:libstdc++6:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-12/12.3.0-1ubuntu1~22.04.3/gcc-12_12.3.0-1ubuntu1~22.04.3.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-12/12.3.0-1ubuntu1~22.04.3/gcc-12_12.3.0-1ubuntu1~22.04.3.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-12/12.3.0-1ubuntu1~22.04.3/gcc-12_12.3.0.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "gdbm",
+    "version": "1.23-1",
+    "installedBinaries": [
+      "database:libgdbm-compat4:amd64",
+      "database:libgdbm6:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gdbm/1.23-1/gdbm_1.23-1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gdbm/1.23-1/gdbm_1.23.orig.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gdbm/1.23-1/gdbm_1.23.orig.tar.gz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gdbm/1.23-1/gdbm_1.23-1.debian.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "glibc",
+    "version": "2.35-0ubuntu3.19",
+    "installedBinaries": [
+      "database:libc-bin",
+      "database:libc6:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.35-0ubuntu3.19/glibc_2.35-0ubuntu3.19.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.35-0ubuntu3.19/glibc_2.35-0ubuntu3.19.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.35-0ubuntu3.19/glibc_2.35.orig.tar.xz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.35-0ubuntu3.19/glibc_2.35.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "gmp",
+    "version": "2:6.2.1+dfsg-3ubuntu1",
+    "installedBinaries": [
+      "database:libgmp10:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gmp/2:6.2.1+dfsg-3ubuntu1/gmp_6.2.1+dfsg.orig.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gmp/2:6.2.1+dfsg-3ubuntu1/gmp_6.2.1+dfsg-3ubuntu1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gmp/2:6.2.1+dfsg-3ubuntu1/gmp_6.2.1+dfsg-3ubuntu1.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "gnupg2",
+    "version": "2.2.27-3ubuntu2.5",
+    "installedBinaries": [
+      "database:gpg",
+      "database:gpgconf",
+      "database:gpgv"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnupg2/2.2.27-3ubuntu2.5/gnupg2_2.2.27-3ubuntu2.5.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnupg2/2.2.27-3ubuntu2.5/gnupg2_2.2.27-3ubuntu2.5.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnupg2/2.2.27-3ubuntu2.5/gnupg2_2.2.27.orig.tar.bz2"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "gnutls28",
+    "version": "3.7.3-4ubuntu1.9",
+    "installedBinaries": [
+      "database:libgnutls30:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnutls28/3.7.3-4ubuntu1.9/gnutls28_3.7.3-4ubuntu1.9.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnutls28/3.7.3-4ubuntu1.9/gnutls28_3.7.3-4ubuntu1.9.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnutls28/3.7.3-4ubuntu1.9/gnutls28_3.7.3.orig.tar.xz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnutls28/3.7.3-4ubuntu1.9/gnutls28_3.7.3.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "google-perftools",
+    "version": "2.9.1-0ubuntu3",
+    "installedBinaries": [
+      "database:libtcmalloc-minimal4:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/google-perftools/2.9.1-0ubuntu3/google-perftools_2.9.1.orig.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/google-perftools/2.9.1-0ubuntu3/google-perftools_2.9.1-0ubuntu3.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/google-perftools/2.9.1-0ubuntu3/google-perftools_2.9.1-0ubuntu3.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "grep",
+    "version": "3.7-1build1",
+    "installedBinaries": [
+      "database:grep"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/grep/3.7-1build1/grep_3.7.orig.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/grep/3.7-1build1/grep_3.7.orig.tar.xz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/grep/3.7-1build1/grep_3.7-1build1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/grep/3.7-1build1/grep_3.7-1build1.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "gzip",
+    "version": "1.10-4ubuntu4.2",
+    "installedBinaries": [
+      "database:gzip"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gzip/1.10-4ubuntu4.2/gzip_1.10-4ubuntu4.2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gzip/1.10-4ubuntu4.2/gzip_1.10-4ubuntu4.2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gzip/1.10-4ubuntu4.2/gzip_1.10.orig.tar.gz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gzip/1.10-4ubuntu4.2/gzip_1.10.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "hostname",
+    "version": "3.23ubuntu2",
+    "installedBinaries": [
+      "database:hostname"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/hostname/3.23ubuntu2/hostname_3.23ubuntu2.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/hostname/3.23ubuntu2/hostname_3.23ubuntu2.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "init-system-helpers",
+    "version": "1.62",
+    "installedBinaries": [
+      "database:init-system-helpers"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/init-system-helpers/1.62/init-system-helpers_1.62.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/init-system-helpers/1.62/init-system-helpers_1.62.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "iproute2",
+    "version": "5.15.0-1ubuntu2.2",
+    "installedBinaries": [
+      "database:iproute2"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/iproute2/5.15.0-1ubuntu2.2/iproute2_5.15.0-1ubuntu2.2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/iproute2/5.15.0-1ubuntu2.2/iproute2_5.15.0-1ubuntu2.2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/iproute2/5.15.0-1ubuntu2.2/iproute2_5.15.0.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "iptables",
+    "version": "1.8.7-1ubuntu5.2",
+    "installedBinaries": [
+      "database:libxtables12:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/iptables/1.8.7-1ubuntu5.2/iptables_1.8.7-1ubuntu5.2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/iptables/1.8.7-1ubuntu5.2/iptables_1.8.7-1ubuntu5.2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/iptables/1.8.7-1ubuntu5.2/iptables_1.8.7.orig.tar.bz2"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "keyutils",
+    "version": "1.6.1-2ubuntu3",
+    "installedBinaries": [
+      "database:libkeyutils1:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/keyutils/1.6.1-2ubuntu3/keyutils_1.6.1.orig.tar.bz2",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/keyutils/1.6.1-2ubuntu3/keyutils_1.6.1-2ubuntu3.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/keyutils/1.6.1-2ubuntu3/keyutils_1.6.1-2ubuntu3.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "krb5",
+    "version": "1.19.2-2ubuntu0.10",
+    "installedBinaries": [
+      "database:libgssapi-krb5-2:amd64",
+      "database:libk5crypto3:amd64",
+      "database:libkrb5-3:amd64",
+      "database:libkrb5support0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.19.2-2ubuntu0.10/krb5_1.19.2-2ubuntu0.10.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.19.2-2ubuntu0.10/krb5_1.19.2-2ubuntu0.10.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.19.2-2ubuntu0.10/krb5_1.19.2.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libaio",
+    "version": "0.3.112-13build1",
+    "installedBinaries": [
+      "database:libaio1:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libaio/0.3.112-13build1/libaio_0.3.112.orig.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libaio/0.3.112-13build1/libaio_0.3.112-13build1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libaio/0.3.112-13build1/libaio_0.3.112-13build1.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libassuan",
+    "version": "2.5.5-1build1",
+    "installedBinaries": [
+      "database:libassuan0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libassuan/2.5.5-1build1/libassuan_2.5.5.orig.tar.bz2",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libassuan/2.5.5-1build1/libassuan_2.5.5.orig.tar.bz2.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libassuan/2.5.5-1build1/libassuan_2.5.5-1build1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libassuan/2.5.5-1build1/libassuan_2.5.5-1build1.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libbpf",
+    "version": "0.5.0-1ubuntu22.04.1",
+    "installedBinaries": [
+      "database:libbpf0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libbpf/0.5.0-1ubuntu22.04.1/libbpf_0.5.0-1ubuntu22.04.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libbpf/0.5.0-1ubuntu22.04.1/libbpf_0.5.0-1ubuntu22.04.1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libbpf/0.5.0-1ubuntu22.04.1/libbpf_0.5.0.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libcap-ng",
+    "version": "0.7.9-2.2build3",
+    "installedBinaries": [
+      "database:libcap-ng0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libcap-ng/0.7.9-2.2build3/libcap-ng_0.7.9.orig.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libcap-ng/0.7.9-2.2build3/libcap-ng_0.7.9-2.2build3.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libcap-ng/0.7.9-2.2build3/libcap-ng_0.7.9-2.2build3.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libcap2",
+    "version": "1:2.44-1ubuntu0.22.04.3",
+    "installedBinaries": [
+      "database:libcap2-bin",
+      "database:libcap2:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libcap2/1:2.44-1ubuntu0.22.04.3/libcap2_2.44-1ubuntu0.22.04.3.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libcap2/1:2.44-1ubuntu0.22.04.3/libcap2_2.44-1ubuntu0.22.04.3.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libcap2/1:2.44-1ubuntu0.22.04.3/libcap2_2.44.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libconfig-inifiles-perl",
+    "version": "3.000003-1ubuntu0.1",
+    "installedBinaries": [
+      "database:libconfig-inifiles-perl"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libconfig-inifiles-perl/3.000003-1ubuntu0.1/libconfig-inifiles-perl_3.000003-1ubuntu0.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libconfig-inifiles-perl/3.000003-1ubuntu0.1/libconfig-inifiles-perl_3.000003-1ubuntu0.1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libconfig-inifiles-perl/3.000003-1ubuntu0.1/libconfig-inifiles-perl_3.000003.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libdbi-perl",
+    "version": "1.643-3ubuntu0.4",
+    "installedBinaries": [
+      "database:libdbi-perl:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libdbi-perl/1.643-3ubuntu0.4/libdbi-perl_1.643-3ubuntu0.4.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libdbi-perl/1.643-3ubuntu0.4/libdbi-perl_1.643-3ubuntu0.4.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libdbi-perl/1.643-3ubuntu0.4/libdbi-perl_1.643.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libffi",
+    "version": "3.4.2-4",
+    "installedBinaries": [
+      "database:libffi8:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libffi/3.4.2-4/libffi_3.4.2-4.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libffi/3.4.2-4/libffi_3.4.2.orig.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libffi/3.4.2-4/libffi_3.4.2-4.debian.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libgcrypt20",
+    "version": "1.9.4-3ubuntu3.3",
+    "installedBinaries": [
+      "database:libgcrypt20:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libgcrypt20/1.9.4-3ubuntu3.3/libgcrypt20_1.9.4-3ubuntu3.3.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libgcrypt20/1.9.4-3ubuntu3.3/libgcrypt20_1.9.4-3ubuntu3.3.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libgcrypt20/1.9.4-3ubuntu3.3/libgcrypt20_1.9.4.orig.tar.bz2.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libgcrypt20/1.9.4-3ubuntu3.3/libgcrypt20_1.9.4.orig.tar.bz2"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libgpg-error",
+    "version": "1.43-3",
+    "installedBinaries": [
+      "database:libgpg-error0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libgpg-error/1.43-3/libgpg-error_1.43-3.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libgpg-error/1.43-3/libgpg-error_1.43.orig.tar.bz2",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libgpg-error/1.43-3/libgpg-error_1.43.orig.tar.bz2.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libgpg-error/1.43-3/libgpg-error_1.43-3.debian.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libidn2",
+    "version": "2.3.2-2build1",
+    "installedBinaries": [
+      "database:libidn2-0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libidn2/2.3.2-2build1/libidn2_2.3.2.orig.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libidn2/2.3.2-2build1/libidn2_2.3.2.orig.tar.gz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libidn2/2.3.2-2build1/libidn2_2.3.2-2build1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libidn2/2.3.2-2build1/libidn2_2.3.2-2build1.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libmnl",
+    "version": "1.0.4-3build2",
+    "installedBinaries": [
+      "database:libmnl0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libmnl/1.0.4-3build2/libmnl_1.0.4.orig.tar.bz2",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libmnl/1.0.4-3build2/libmnl_1.0.4-3build2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libmnl/1.0.4-3build2/libmnl_1.0.4-3build2.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libnsl",
+    "version": "1.3.0-2build2",
+    "installedBinaries": [
+      "database:libnsl2:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libnsl/1.3.0-2build2/libnsl_1.3.0.orig.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libnsl/1.3.0-2build2/libnsl_1.3.0-2build2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libnsl/1.3.0-2build2/libnsl_1.3.0-2build2.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libseccomp",
+    "version": "2.5.3-2ubuntu3~22.04.1",
+    "installedBinaries": [
+      "database:libseccomp2:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libseccomp/2.5.3-2ubuntu3~22.04.1/libseccomp_2.5.3-2ubuntu3~22.04.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libseccomp/2.5.3-2ubuntu3~22.04.1/libseccomp_2.5.3-2ubuntu3~22.04.1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libseccomp/2.5.3-2ubuntu3~22.04.1/libseccomp_2.5.3.orig.tar.gz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libseccomp/2.5.3-2ubuntu3~22.04.1/libseccomp_2.5.3.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libselinux",
+    "version": "3.3-1build2",
+    "installedBinaries": [
+      "database:libselinux1:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libselinux/3.3-1build2/libselinux_3.3.orig.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libselinux/3.3-1build2/libselinux_3.3-1build2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libselinux/3.3-1build2/libselinux_3.3-1build2.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libsemanage",
+    "version": "3.3-1build2",
+    "installedBinaries": [
+      "database:libsemanage-common",
+      "database:libsemanage2:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsemanage/3.3-1build2/libsemanage_3.3.orig.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsemanage/3.3-1build2/libsemanage_3.3-1build2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsemanage/3.3-1build2/libsemanage_3.3-1build2.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libsepol",
+    "version": "3.3-1build1",
+    "installedBinaries": [
+      "database:libsepol2:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsepol/3.3-1build1/libsepol_3.3-1build1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsepol/3.3-1build1/libsepol_3.3-1build1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsepol/3.3-1build1/libsepol_3.3.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libsigsegv",
+    "version": "2.13-1ubuntu3",
+    "installedBinaries": [
+      "database:libsigsegv2:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsigsegv/2.13-1ubuntu3/libsigsegv_2.13-1ubuntu3.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsigsegv/2.13-1ubuntu3/libsigsegv_2.13-1ubuntu3.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsigsegv/2.13-1ubuntu3/libsigsegv_2.13.orig.tar.gz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsigsegv/2.13-1ubuntu3/libsigsegv_2.13.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libtasn1-6",
+    "version": "4.18.0-4ubuntu0.2",
+    "installedBinaries": [
+      "database:libtasn1-6:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libtasn1-6/4.18.0-4ubuntu0.2/libtasn1-6_4.18.0-4ubuntu0.2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libtasn1-6/4.18.0-4ubuntu0.2/libtasn1-6_4.18.0-4ubuntu0.2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libtasn1-6/4.18.0-4ubuntu0.2/libtasn1-6_4.18.0.orig.tar.gz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libtasn1-6/4.18.0-4ubuntu0.2/libtasn1-6_4.18.0.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libtirpc",
+    "version": "1.3.2-2ubuntu0.1",
+    "installedBinaries": [
+      "database:libtirpc-common",
+      "database:libtirpc3:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libtirpc/1.3.2-2ubuntu0.1/libtirpc_1.3.2-2ubuntu0.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libtirpc/1.3.2-2ubuntu0.1/libtirpc_1.3.2-2ubuntu0.1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libtirpc/1.3.2-2ubuntu0.1/libtirpc_1.3.2.orig.tar.bz2"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libunistring",
+    "version": "1.0-1",
+    "installedBinaries": [
+      "database:libunistring2:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libunistring/1.0-1/libunistring_1.0-1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libunistring/1.0-1/libunistring_1.0.orig.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libunistring/1.0-1/libunistring_1.0-1.debian.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "liburing",
+    "version": "2.1-2build1",
+    "installedBinaries": [
+      "database:liburing2:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/liburing/2.1-2build1/liburing_2.1-2build1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/liburing/2.1-2build1/liburing_2.1-2build1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/liburing/2.1-2build1/liburing_2.1.orig.tar.gz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/liburing/2.1-2build1/liburing_2.1.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "libzstd",
+    "version": "1.4.8+dfsg-3build1",
+    "installedBinaries": [
+      "database:libzstd1:amd64",
+      "database:zstd"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libzstd/1.4.8+dfsg-3build1/libzstd_1.4.8+dfsg-3build1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libzstd/1.4.8+dfsg-3build1/libzstd_1.4.8+dfsg-3build1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libzstd/1.4.8+dfsg-3build1/libzstd_1.4.8+dfsg.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "lsb",
+    "version": "11.1.0ubuntu4",
+    "installedBinaries": [
+      "database:lsb-base"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/lsb/11.1.0ubuntu4/lsb_11.1.0ubuntu4.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/lsb/11.1.0ubuntu4/lsb_11.1.0ubuntu4.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "lsof",
+    "version": "4.93.2+dfsg-1.1build2",
+    "installedBinaries": [
+      "database:lsof"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/lsof/4.93.2+dfsg-1.1build2/lsof_4.93.2+dfsg-1.1build2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/lsof/4.93.2+dfsg-1.1build2/lsof_4.93.2+dfsg-1.1build2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/lsof/4.93.2+dfsg-1.1build2/lsof_4.93.2+dfsg.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "lz4",
+    "version": "1.9.3-2build2",
+    "installedBinaries": [
+      "database:liblz4-1:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/lz4/1.9.3-2build2/lz4_1.9.3-2build2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/lz4/1.9.3-2build2/lz4_1.9.3-2build2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/lz4/1.9.3-2build2/lz4_1.9.3.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "mariadb",
+    "version": "1:10.11.20+maria~ubu2204",
+    "installedBinaries": [
+      "database:libmariadb3:amd64",
+      "database:mariadb-backup",
+      "database:mariadb-client",
+      "database:mariadb-client-core",
+      "database:mariadb-common",
+      "database:mariadb-server",
+      "database:mariadb-server-core",
+      "database:mysql-common"
+    ],
+    "files": [
+      "https://archive.mariadb.org/mariadb-10.11.20/repo/ubuntu/pool/main/m/mariadb/mariadb_10.11.20%2Bmaria~ubu2204.dsc",
+      "https://archive.mariadb.org/mariadb-10.11.20/repo/ubuntu/pool/main/m/mariadb/mariadb_10.11.20%2Bmaria~ubu2204.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "mawk",
+    "version": "1.3.4.20200120-3",
+    "installedBinaries": [
+      "database:mawk"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/mawk/1.3.4.20200120-3/mawk_1.3.4.20200120-3.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/mawk/1.3.4.20200120-3/mawk_1.3.4.20200120.orig.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/mawk/1.3.4.20200120-3/mawk_1.3.4.20200120-3.debian.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "mpfr4",
+    "version": "4.1.0-3build3",
+    "installedBinaries": [
+      "database:libmpfr6:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/mpfr4/4.1.0-3build3/mpfr4_4.1.0-3build3.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/mpfr4/4.1.0-3build3/mpfr4_4.1.0-3build3.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/mpfr4/4.1.0-3build3/mpfr4_4.1.0.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "nettle",
+    "version": "3.7.3-1build2",
+    "installedBinaries": [
+      "database:libhogweed6:amd64",
+      "database:libnettle8:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/nettle/3.7.3-1build2/nettle_3.7.3-1build2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/nettle/3.7.3-1build2/nettle_3.7.3-1build2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/nettle/3.7.3-1build2/nettle_3.7.3.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "openssl",
+    "version": "3.0.2-0ubuntu1.30",
+    "installedBinaries": [
+      "database:libssl3:amd64",
+      "database:openssl"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/openssl/3.0.2-0ubuntu1.30/openssl_3.0.2-0ubuntu1.30.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/openssl/3.0.2-0ubuntu1.30/openssl_3.0.2-0ubuntu1.30.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/openssl/3.0.2-0ubuntu1.30/openssl_3.0.2.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "p11-kit",
+    "version": "0.24.0-6ubuntu0.1",
+    "installedBinaries": [
+      "database:libp11-kit0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/p11-kit/0.24.0-6ubuntu0.1/p11-kit_0.24.0-6ubuntu0.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/p11-kit/0.24.0-6ubuntu0.1/p11-kit_0.24.0-6ubuntu0.1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/p11-kit/0.24.0-6ubuntu0.1/p11-kit_0.24.0.orig.tar.xz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/p11-kit/0.24.0-6ubuntu0.1/p11-kit_0.24.0.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "pam",
+    "version": "1.4.0-11ubuntu2.8",
+    "installedBinaries": [
+      "database:libpam-modules-bin",
+      "database:libpam-modules:amd64",
+      "database:libpam-runtime",
+      "database:libpam0g:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/pam/1.4.0-11ubuntu2.8/pam_1.4.0-11ubuntu2.8.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/pam/1.4.0-11ubuntu2.8/pam_1.4.0-11ubuntu2.8.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/pam/1.4.0-11ubuntu2.8/pam_1.4.0.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "perl",
+    "version": "5.34.0-3ubuntu1.10",
+    "installedBinaries": [
+      "database:libperl5.34:amd64",
+      "database:perl",
+      "database:perl-base",
+      "database:perl-modules-5.34"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.34.0-3ubuntu1.10/perl_5.34.0-3ubuntu1.10.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.34.0-3ubuntu1.10/perl_5.34.0-3ubuntu1.10.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.34.0-3ubuntu1.10/perl_5.34.0.orig.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.34.0-3ubuntu1.10/perl_5.34.0.orig-regen-configure.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "popt",
+    "version": "1.18-3build1",
+    "installedBinaries": [
+      "database:libpopt0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/popt/1.18-3build1/popt_1.18-3build1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/popt/1.18-3build1/popt_1.18-3build1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/popt/1.18-3build1/popt_1.18.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "procps",
+    "version": "2:3.3.17-6ubuntu2.1",
+    "installedBinaries": [
+      "database:libprocps8:amd64",
+      "database:procps"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/procps/2:3.3.17-6ubuntu2.1/procps_3.3.17-6ubuntu2.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/procps/2:3.3.17-6ubuntu2.1/procps_3.3.17-6ubuntu2.1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/procps/2:3.3.17-6ubuntu2.1/procps_3.3.17.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "psmisc",
+    "version": "23.4-2build3",
+    "installedBinaries": [
+      "database:psmisc"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/psmisc/23.4-2build3/psmisc_23.4-2build3.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/psmisc/23.4-2build3/psmisc_23.4-2build3.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/psmisc/23.4-2build3/psmisc_23.4.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "pwgen",
+    "version": "2.08-2build1",
+    "installedBinaries": [
+      "database:pwgen"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/pwgen/2.08-2build1/pwgen_2.08.orig.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/pwgen/2.08-2build1/pwgen_2.08.orig.tar.gz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/pwgen/2.08-2build1/pwgen_2.08-2build1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/pwgen/2.08-2build1/pwgen_2.08-2build1.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "readline",
+    "version": "8.1.2-1",
+    "installedBinaries": [
+      "database:libreadline8:amd64",
+      "database:readline-common"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/readline/8.1.2-1/readline_8.1.2-1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/readline/8.1.2-1/readline_8.1.2.orig.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/readline/8.1.2-1/readline_8.1.2-1.debian.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "rsync",
+    "version": "3.2.7-0ubuntu0.22.04.7",
+    "installedBinaries": [
+      "database:rsync"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/rsync/3.2.7-0ubuntu0.22.04.7/rsync_3.2.7-0ubuntu0.22.04.7.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/rsync/3.2.7-0ubuntu0.22.04.7/rsync_3.2.7-0ubuntu0.22.04.7.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/rsync/3.2.7-0ubuntu0.22.04.7/rsync_3.2.7.orig.tar.gz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/rsync/3.2.7-0ubuntu0.22.04.7/rsync_3.2.7.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "sed",
+    "version": "4.8-1ubuntu2.1",
+    "installedBinaries": [
+      "database:sed"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sed/4.8-1ubuntu2.1/sed_4.8-1ubuntu2.1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sed/4.8-1ubuntu2.1/sed_4.8-1ubuntu2.1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sed/4.8-1ubuntu2.1/sed_4.8.orig.tar.xz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sed/4.8-1ubuntu2.1/sed_4.8.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "sensible-utils",
+    "version": "0.0.17",
+    "installedBinaries": [
+      "database:sensible-utils"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sensible-utils/0.0.17/sensible-utils_0.0.17.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sensible-utils/0.0.17/sensible-utils_0.0.17.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "shadow",
+    "version": "1:4.8.1-2ubuntu2.2",
+    "installedBinaries": [
+      "database:login",
+      "database:passwd"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.8.1-2ubuntu2.2/shadow_4.8.1-2ubuntu2.2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.8.1-2ubuntu2.2/shadow_4.8.1-2ubuntu2.2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.8.1-2ubuntu2.2/shadow_4.8.1.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "socat",
+    "version": "1.7.4.1-3ubuntu4",
+    "installedBinaries": [
+      "database:socat"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/socat/1.7.4.1-3ubuntu4/socat_1.7.4.1-3ubuntu4.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/socat/1.7.4.1-3ubuntu4/socat_1.7.4.1-3ubuntu4.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/socat/1.7.4.1-3ubuntu4/socat_1.7.4.1.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "sqlite3",
+    "version": "3.37.2-2ubuntu0.8",
+    "installedBinaries": [
+      "database:libsqlite3-0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.37.2-2ubuntu0.8/sqlite3_3.37.2-2ubuntu0.8.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.37.2-2ubuntu0.8/sqlite3_3.37.2-2ubuntu0.8.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.37.2-2ubuntu0.8/sqlite3_3.37.2.orig.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.37.2-2ubuntu0.8/sqlite3_3.37.2.orig-www.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "systemd",
+    "version": "249.11-0ubuntu3.23",
+    "installedBinaries": [
+      "database:libsystemd0:amd64",
+      "database:libudev1:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/249.11-0ubuntu3.23/systemd_249.11-0ubuntu3.23.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/249.11-0ubuntu3.23/systemd_249.11-0ubuntu3.23.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/249.11-0ubuntu3.23/systemd_249.11.orig.tar.gz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "sysvinit",
+    "version": "3.01-1ubuntu1",
+    "installedBinaries": [
+      "database:sysvinit-utils"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sysvinit/3.01-1ubuntu1/sysvinit_3.01.orig.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sysvinit/3.01-1ubuntu1/sysvinit_3.01-1ubuntu1.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sysvinit/3.01-1ubuntu1/sysvinit_3.01-1ubuntu1.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "tar",
+    "version": "1.34+dfsg-1ubuntu0.1.22.04.6",
+    "installedBinaries": [
+      "database:tar"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/tar/1.34+dfsg-1ubuntu0.1.22.04.6/tar_1.34+dfsg-1ubuntu0.1.22.04.6.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/tar/1.34+dfsg-1ubuntu0.1.22.04.6/tar_1.34+dfsg-1ubuntu0.1.22.04.6.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/tar/1.34+dfsg-1ubuntu0.1.22.04.6/tar_1.34+dfsg.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "ubuntu-keyring",
+    "version": "2021.03.26",
+    "installedBinaries": [
+      "database:ubuntu-keyring"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/ubuntu-keyring/2021.03.26/ubuntu-keyring_2021.03.26.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/ubuntu-keyring/2021.03.26/ubuntu-keyring_2021.03.26.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "usrmerge",
+    "version": "25ubuntu2",
+    "installedBinaries": [
+      "database:usrmerge"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/usrmerge/25ubuntu2/usrmerge_25ubuntu2.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/usrmerge/25ubuntu2/usrmerge_25ubuntu2.dsc"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "util-linux",
+    "version": "2.37.2-4ubuntu3.6",
+    "installedBinaries": [
+      "database:bsdutils",
+      "database:libblkid1:amd64",
+      "database:libmount1:amd64",
+      "database:libsmartcols1:amd64",
+      "database:libuuid1:amd64",
+      "database:mount",
+      "database:util-linux"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/util-linux/2.37.2-4ubuntu3.6/util-linux_2.37.2-4ubuntu3.6.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/util-linux/2.37.2-4ubuntu3.6/util-linux_2.37.2-4ubuntu3.6.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/util-linux/2.37.2-4ubuntu3.6/util-linux_2.37.2.orig.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "xxhash",
+    "version": "0.8.1-1",
+    "installedBinaries": [
+      "database:libxxhash0:amd64"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/xxhash/0.8.1-1/xxhash_0.8.1-1.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/xxhash/0.8.1-1/xxhash_0.8.1.orig.tar.gz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/xxhash/0.8.1-1/xxhash_0.8.1-1.debian.tar.xz"
+    ]
+  },
+  {
+    "distribution": "ubuntu",
+    "source": "xz-utils",
+    "version": "5.2.5-2ubuntu1.2",
+    "installedBinaries": [
+      "database:liblzma5:amd64",
+      "database:xz-utils"
+    ],
+    "files": [
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/xz-utils/5.2.5-2ubuntu1.2/xz-utils_5.2.5-2ubuntu1.2.dsc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/xz-utils/5.2.5-2ubuntu1.2/xz-utils_5.2.5-2ubuntu1.2.debian.tar.xz",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/xz-utils/5.2.5-2ubuntu1.2/xz-utils_5.2.5.orig.tar.xz.asc",
+      "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/xz-utils/5.2.5-2ubuntu1.2/xz-utils_5.2.5.orig.tar.xz"
+    ]
+  }
+]

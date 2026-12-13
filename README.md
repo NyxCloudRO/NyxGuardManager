@@ -175,7 +175,7 @@ With sudo:
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | sudo bash
 ```
 
-Use a freshly downloaded updater from main and confirm Manager 6.0.0 at the prompt. The updater validates the starting schema and configuration, verifies a cold backup, selects the release components and checks recovery before completing the upgrade. Prepare to sign in again after credential migration. Validate proxy routes, TLS, monitoring and any configured VPN afterward.
+Use a freshly downloaded updater from main and confirm Manager 6.0.0 at the prompt. The updater validates the starting schema and configuration, verifies a cold backup, selects the release components and checks recovery before completing the upgrade. On an earlier official 6.0.0 build, the same command validates the installed image and performs the guarded refresh. The exact current image returns without a service restart. Prepare to sign in again after credential migration. Validate proxy routes, TLS, monitoring and any configured VPN afterward.
 
 Already on an earlier 6.0.0 image? Use the [guarded refresh](docs/upgrade-6.0.0.md#refresh-an-earlier-600-installation).
 
