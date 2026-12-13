@@ -8,13 +8,21 @@
 
 Manage TLS, reverse proxy routes and application security policies on your own Linux host. NyxGuard Manager gives self-hosters and infrastructure operators a single place to configure traffic controls, investigate events, manage access and reach private services over optional WireGuard tunnels.
 
-[![Stable release](https://img.shields.io/github/v/release/NyxCloudRO/NyxGuardManager?style=flat-square&label=Stable%20release)](https://github.com/NyxCloudRO/NyxGuardManager/releases/latest)
-[![Docker pulls](https://img.shields.io/docker/pulls/nyxmael/nyxguardmanager?style=flat-square&logo=docker&label=Docker%20pulls)](https://hub.docker.com/r/nyxmael/nyxguardmanager)
-[![Linux amd64](https://img.shields.io/badge/Linux-amd64-286981?style=flat-square&logo=linux&logoColor=white)](#system-requirements)
-[![Ubuntu and Debian](https://img.shields.io/badge/Hosts-Ubuntu%20%7C%20Debian-286981?style=flat-square)](docs/installation.md#supported-operating-systems)
-[![License terms](https://img.shields.io/badge/License-NyxCloud-286981?style=flat-square)](LICENSE.md)
+<p align="center">
+  <a href="https://github.com/NyxCloudRO/NyxGuardManager/releases/latest"><img alt="Stable release" src="https://img.shields.io/badge/Stable%20release-6.0.0-286981?style=flat-square"></a>
+  <a href="https://hub.docker.com/r/nyxmael/nyxguardmanager"><img alt="Docker pulls" src="https://img.shields.io/docker/pulls/nyxmael/nyxguardmanager?style=flat-square&amp;logo=docker&amp;label=Docker%20pulls"></a>
+  <a href="#system-requirements"><img alt="Linux amd64" src="https://img.shields.io/badge/Linux-amd64-286981?style=flat-square&amp;logo=linux&amp;logoColor=white"></a>
+  <a href="docs/installation.md#supported-operating-systems"><img alt="Ubuntu and Debian" src="https://img.shields.io/badge/Hosts-Ubuntu%20%7C%20Debian-286981?style=flat-square"></a>
+  <a href="LICENSE.md"><img alt="License terms" src="https://img.shields.io/badge/License-NyxCloud-286981?style=flat-square"></a>
+</p>
 
-[Install](#installation) · [Upgrade](#update-in-place) · [Changelog](CHANGELOG.md) · [Monitoring](docs/monitoring.md) · [Product site](https://nyxcloud.ro/nyxguard/)
+<p align="center">
+  <a href="#installation">Install</a> ·
+  <a href="#update-in-place">Upgrade</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="docs/monitoring.md">Monitoring</a> ·
+  <a href="https://nyxcloud.ro/nyxguard/">Product site</a>
+</p>
 
 ## Major Release 6.0.0
 
@@ -147,7 +155,7 @@ The installer selects the latest stable GitHub release. Allow HTTPS egress to Gi
 
 ### First administrator setup
 
-Open the HTTPS address printed by the installer. Generate a setup authorization code using the host command shown in the installer output. Enter it in the browser, create your administrator, enroll an authentication method and save your account recovery codes and installation emergency code. The code is valid for 30 minutes and works once.
+Open the HTTPS address printed by the installer. Generate a setup authorization code using the host command shown in the installer output. Enter it in the browser, create your administrator, choose an authentication method or defer it if policy permits, and save the installation emergency code. Save account recovery codes if you enrolled an authentication method. The code is valid for 30 minutes and works once.
 
 [Install and initialize the administrator](docs/installation.md#initialize-the-administrator) · [VPN guide](docs/vpn-client.md)
 
@@ -167,7 +175,9 @@ With sudo:
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | sudo bash
 ```
 
-Confirm Manager 6.0.0 at the prompt. The updater validates the starting schema and configuration, verifies a cold backup, selects the release components and checks recovery before completing the upgrade. Prepare to sign in again after credential migration. Validate proxy routes, TLS, monitoring and any configured VPN afterward.
+Use a freshly downloaded updater from main and confirm Manager 6.0.0 at the prompt. The updater validates the starting schema and configuration, verifies a cold backup, selects the release components and checks recovery before completing the upgrade. Prepare to sign in again after credential migration. Validate proxy routes, TLS, monitoring and any configured VPN afterward.
+
+Already on an earlier 6.0.0 image? Use the [guarded refresh](docs/upgrade-6.0.0.md#refresh-an-earlier-600-installation).
 
 ### Post-upgrade security setup
 

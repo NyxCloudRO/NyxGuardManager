@@ -1,8 +1,15 @@
 # NyxGuard Manager changelog
 
-## 6.0.0
+## 6.0.0 · 2026-12-13
 
 NyxGuard Manager 6.0.0 brings the reverse proxy, protection controls, account security and operational monitoring into a redesigned administration console. It also introduces a data-preserving move to Schema 51 and separates Manager's limited host observations from Docker orchestration.
+
+### December 13 publication correction
+
+- Corrected upgrade acceptance for a historical password record with an unfinished TOTP enrollment. Acceptance validates the expected change and preserves the existing password, recovery key and other account configuration.
+- Added readable setup authorization output for operators and retained JSON output for automation. Setup and recovery now have copyable host commands.
+- First administrator setup supports explicit MFA deferral if host policy permits it. The separate installation emergency code stays required, and account recovery codes become available after enrollment.
+- The current updater on main supports guarded refresh from both earlier 6.0.0 images. GitHub release artifacts retain their historical publication identities.
 
 ### Major release overview
 
@@ -12,7 +19,7 @@ NyxGuard Manager 6.0.0 brings the reverse proxy, protection controls, account se
 
 - Redesigned the application shell with grouped navigation for monitoring, protection, management and system settings. The account dock keeps profile, license, diagnostics and support actions close at hand.
 - Reworked the Dashboard, resource cards, activity views and configuration dialogs around a common visual layout. Compact controls and responsive panels improve access to actions on shorter screens.
-- Kept the six application languages and account language preferences. The former theme catalog and theme selector were retired in favor of a consistent presentation.
+- Kept the six application languages and account language preferences.
 - Fixed Custom Locations in Add and Edit Proxy Host. Short forms fit their contents without unnecessary scrolling, while longer forms still scroll and keep the save controls in reach.
 
 ### Dashboard, monitoring and traffic visibility
@@ -23,13 +30,11 @@ NyxGuard Manager 6.0.0 brings the reverse proxy, protection controls, account se
 - Grafana Dashboard 2.0.0 uses the existing token-protected Prometheus integration. Import its new dashboard alongside the previous one, keeping external datasources and retention settings under the monitoring operator's control.
 - Event Center continues to record administrative activity. Threat Activity, Traffic Rules and IP Intelligence help operators inspect origin, enforcement and policy context before taking action.
 - Resource cards annotate unavailable and partial observations. Retained traffic panels use their selected time windows, while independent 24-hour summaries keep their own range.
-- Dashboard geography and request samples report the available source coverage. Late telemetry, duplicate country observations and expired observations no longer carry indicators into an unrelated window.
 
 ### Proxy Management
 
 - HTTP/HTTPS proxy hosts, certificates and per-host routing remain managed through Proxy Manager. The existing wizard keeps routing, protection, Custom Locations and TLS in the same workflow.
 - Policy changes now use verified configuration activation and recovery checks. A failed apply preserves the previously accepted policy and proxy configuration.
-- Configure multiple Custom Locations with the existing route and TLS settings. Add and Edit keep navigation and Save available for both short and long forms.
 - Existing upstream routing, Access Lists, HTTPS behavior and certificate configuration are preserved on the supported upgrade path.
 
 ### Application protection and traffic management
@@ -71,13 +76,10 @@ NyxGuard Manager 6.0.0 brings the reverse proxy, protection controls, account se
 ### Installer, updater and compatibility
 
 - Stable release discovery accepts either numeric or `v`-prefixed tags. The corrected official GitHub release is `6.0.0`; the withdrawn historical `v6.0.0` remains a pre-release record.
-- Both reviewed, byte-exact legacy NGINX startup wrappers are accepted at the expected root-owned, read-only path. Automatic rollback preserves the prior effective active or dormant mount state.
 - The installer verifies the MariaDB executable's reported version and successful exit while separately checking database readiness. It reports verification failures with the captured diagnostic.
 - On a host without usable TUN, the default installer can start Manager and MariaDB and explain how to enable VPN later. A supported TUN host can install and verify the hardened Agent.
 
 - Manager 5.0.0 through 5.0.17 can upgrade with the expected starting schema and supported Compose topology. Schedule downtime, take an independent backup and reserve space for images, backup verification and recovery.
-- Fresh installations require local proof of ownership and an enrolled factor. The one-time setup code expires after 30 minutes. Use the same terminal command for a replacement code and save recovery material offline.
-- Early 6.0.0 evaluation installations can refresh through the exact-image guarded procedure. Ordinary same-version checks continue to report the installed version.
 - [Installation and administrator setup](docs/installation.md) · [Upgrade to 6.0.0](docs/upgrade-6.0.0.md) · [Monitoring](docs/monitoring.md) · [Advanced recovery](docs/advanced-recovery.md)
 
 
