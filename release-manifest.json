@@ -1,0 +1,36 @@
+{
+  "format": "nyxguard-current-distribution-v1",
+  "manager": {
+    "version": "6.0.0",
+    "tags": [
+      "6.0.0",
+      "latest"
+    ],
+    "image": "nyxmael/nyxguardmanager@sha256:f2f87af84e662d81388b30b47e1e0ccae40b759b6ca2d900238a3f90fa1ec08b",
+    "platform": "linux/amd64",
+    "sourceRevision": "fc7d33b16747153bec36fa91230f14c8a9080647",
+    "sourceFingerprint": "fc7d33b16747153bec36fa91230f14c8a908064716fe43f01ce3a640434b5cc2"
+  },
+  "agent": {
+    "version": "5.0.2",
+    "image": "nyxmael/nyxguardmanager-vpn-agent:5.0.2-hardened.1@sha256:2f6bd38cba14cd518e440be75dc48bb133bc40af9cddaa75d4f9fb056b4dd2ca"
+  },
+  "database": {
+    "version": "10.11.20",
+    "schema": 51,
+    "image": "nyxmael/nyxguardmanager-mariadb:10.11.20@sha256:d864443ca120a650b605187d0f806b735070720e96451ad320e87778220b985c"
+  },
+  "grafana": {
+    "version": "2.0.0"
+  },
+  "github": {
+    "officialTag": "6.0.0",
+    "historicalWithdrawnTag": "v6.0.0",
+    "distributionBranch": "main"
+  },
+  "sha256": {
+    "install.sh": "0f18f818267ab84ed0ecf034045800409fa5b7bc7c7e09714ec32de5cf8e91c9",
+    "update.sh": "c9f6ee6f66101e869f3df2bbe2ece70673f387f05f0f66db433239d4513ceb7a",
+    "docker-compose.yml": "21ff9ff328c07c36214026859559a3f67e4f062c5cc70e17335eaf692a5226ec"
+  }
+}

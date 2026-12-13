@@ -15,7 +15,8 @@ _saved=pathlib.Path(__file__).resolve().parent
 ROOT=pathlib.Path(os.environ.get('INSTALL_DIR',str(_saved.parent) if _saved.name=='.upgrade' else '/opt/nyxguardmanager'))
 STATE=ROOT/'.upgrade'
 WITHDRAWN_600_IMAGE='sha256:f24ac17510ef07b1f54ff79c5ff904acd7e9700ce69517913f42826c12a8008f'
-CORRECTED_600_IMAGE='sha256:9fab2228953aec83cefdf19f23207b42cc8d1138affabcba33f58419ebaaa6e0'
+PREVIOUS_600_IMAGE='sha256:9fab2228953aec83cefdf19f23207b42cc8d1138affabcba33f58419ebaaa6e0'
+CORRECTED_600_IMAGE='sha256:f2f87af84e662d81388b30b47e1e0ccae40b759b6ca2d900238a3f90fa1ec08b'
 
 STARTED=time.monotonic()
 OPERATION='Preflight'
@@ -247,11 +248,16 @@ const ssl=enabled(process.env.DB_MYSQL_SSL)?{
 }:false;
 (async()=>{let c=await mysql.createConnection({host:process.env.DB_MYSQL_HOST,port:process.env.DB_MYSQL_PORT||3306,user:process.env.DB_MYSQL_USER,password:process.env.DB_MYSQL_PASSWORD,database:process.env.DB_MYSQL_NAME,ssl,timezone:"Z",jsonStrings:true});
 let [tables]=await c.query('SHOW TABLES');let names=tables.map(t=>Object.values(t)[0]);let result={};
-const important=['user','auth','user_permission','setting','proxy_host','certificate','access_list','access_list_auth','access_list_client','nyxguard_settings','nyxguard_country_rule','nyxguard_ip_rule','nyxguard_waf_rule','dead_host','redirection_host','stream','nyxcloud_license_state','audit_log'];
+const important=['user','auth','user_permission','setting','proxy_host','certificate','access_list',
+ 'access_list_auth','access_list_client','nyxguard_settings','nyxguard_country_rule','nyxguard_ip_rule',
+ 'nyxguard_waf_rule','dead_host','redirection_host','stream','nyxcloud_license_state','audit_log',
+ 'integration','notification_channel','nyxguard_app','web_threat_bindings','web_threat_policy_sets',
+ 'web_threat_policy_versions','nyx_auth_account','nyx_auth_credential','nyx_auth_installation'];
 const history={nyxcloud_license_state:['id','installation_id'],audit_log:['id','created_on','action','object_type','object_id']};
 let input=JSON.parse(require('fs').readFileSync(0,'utf8')||'null');
 let previous=input?.tables || null;
-let accessCredentials,accessCredentialIdentity;
+let accessCredentials,accessCredentialIdentity,legacyAuth;
+const fingerprint=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 for(let t of input?.metadataOnly ? [] : important.filter(t=>names.includes(t))){
  let [cols]=await c.query('SHOW COLUMNS FROM `'+t+'`');let keys=previous?.[t]?.columns || history[t] || cols.map(x=>x.Field).filter(x=>!['modified_on','last_used_at','last_login','last_login_at'].includes(x));
  if(!keys.every(k=>/^[A-Za-z0-9_]+$/.test(k)))throw Error('Invalid column');
@@ -263,6 +269,40 @@ for(let t of input?.metadataOnly ? [] : important.filter(t=>names.includes(t))){
   if(days>0)clause=' WHERE created_on >= DATE_SUB(NOW(), INTERVAL '+Math.max(0,days-1)+' DAY)';
  }
  let [rows]=await c.query('SELECT '+keys.map(k=>'`'+k+'`').join(',')+' FROM `'+t+'`'+clause);
+ if(t==='nyx_auth_account'&&rows.length){
+  // Encrypted account state is resealed on startup with a new random nonce.
+  // Compare its durable contents using the same vault-backed runtime codec.
+  const {loadVaultKey,unseal}=await import('/app/internal/nyxcloud-licensing/store.mjs');
+  const vault=await loadVaultKey(process.env.NYXCLOUD_LICENSE_VAULT_KEY_PATH||'/run/nyxguard-licensing/vault.key');
+  const key=Buffer.from(crypto.hkdfSync('sha256',vault,Buffer.alloc(0),Buffer.from('nyxguard-auth-v1'),32));
+  for(const row of rows){
+   const state=unseal(row.state,key);
+   delete state.pendingTotp;delete state.pendingRecovery;
+   row.state=crypto.createHmac('sha256',key).update(JSON.stringify(state)).digest('hex');
+  }
+ }
+ if(t==='auth'&&input?.captureLegacyAuth){
+  if(!['id','user_id','type','is_deleted','secret','meta'].every(key=>keys.includes(key)))throw Error('Missing historical authentication columns');
+  const imports=[];
+  const expected=rows.map(row=>{
+   if(row.type!=='password'||Number(row.is_deleted)!==0)return fingerprint(keys.map(key=>row[key]));
+   const meta=typeof row.meta==='string'?JSON.parse(row.meta):row.meta;
+   const metadata=meta||{};
+   const enrolled=Boolean(metadata.totp_enabled&&metadata.totp_secret);
+   if(!enrolled&&!metadata.totp_pending_secret)return fingerprint(keys.map(key=>row[key]));
+   if(enrolled&&(typeof metadata.totp_secret!=='string'||
+      (metadata.backup_codes!=null&&(!Array.isArray(metadata.backup_codes)||
+       !metadata.backup_codes.every(code=>typeof code==='string')))))throw Error('Invalid historical authenticator data');
+   imports.push({userId:Number(row.user_id),enrolled,
+    fingerprint:enrolled?fingerprint([metadata.totp_secret,metadata.totp_enabled_at||null,metadata.backup_codes||[]]):null});
+   const retained={...metadata};
+   delete retained.totp_pending_secret;
+   if(enrolled){delete retained.totp_secret;delete retained.backup_codes;}
+   return fingerprint(keys.map(key=>key==='meta'?JSON.stringify(retained):row[key]));
+  }).sort();
+  if(new Set(imports.map(item=>item.userId)).size!==imports.length)throw Error('Ambiguous historical authentication records');
+  legacyAuth={expected:{columns:keys,rows:expected},imports,capturedAt:Date.now()};
+ }
  if(t==='access_list_auth'&&input?.captureAccessCredentials){
   if(!['id','password','meta'].every(key=>keys.includes(key)))throw Error('Missing credential transition fields');
   accessCredentials=rows.map(({id,password,meta})=>({id,password,meta}));
@@ -279,7 +319,7 @@ const [engines]=await c.query('SHOW ENGINES');const innodbAvailable=engines.some
 const [catalogue]=await c.query('SELECT TABLE_NAME AS name, ENGINE AS engine, COALESCE(DATA_LENGTH,0)+COALESCE(INDEX_LENGTH,0) AS bytes FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND ENGINE IS NOT NULL');
 const tableEngines=Object.fromEntries(catalogue.map(row=>[row.name,row.engine]));
 const tableBytes=Object.fromEntries(catalogue.map(row=>[row.name,Number(row.bytes)]));
-console.log(JSON.stringify({tables:result,migrations:migrations.map(x=>x.name),databaseVersion,innodbAvailable,tableEngines,tableBytes,accessCredentials,accessCredentialIdentity}));await c.end();
+console.log(JSON.stringify({tables:result,migrations:migrations.map(x=>x.name),databaseVersion,innodbAvailable,tableEngines,tableBytes,accessCredentials,accessCredentialIdentity,legacyAuth}));await c.end();
 })().catch(()=>{console.error('Database/configuration acceptance failed');process.exit(1)});
 '''
 def snapshot(manager,baseline=None,metadata_only=False):
@@ -289,7 +329,7 @@ def snapshot(manager,baseline=None,metadata_only=False):
  if baseline: metadata['tables']={name:{'columns':table['columns']} for name,table in baseline['tables'].items()}
  return json.loads(docker('exec','-i',manager,'node','-e',SNAPSHOT,input=json.dumps(metadata),capture=True))
 
-def cold_snapshot(manager,database,helper,capture_credentials):
+def cold_snapshot(manager,database,helper,capture_credentials,capture_legacy_auth):
  # Run the verifier after pausing application writes, using the same SQL TLS policy.
  net=next(iter(database['NetworkSettings']['Networks']))
  args=['run','--rm','--name',helper,'--network',net,'--entrypoint','node','-i']
@@ -301,6 +341,16 @@ def cold_snapshot(manager,database,helper,capture_credentials):
  optional=('DB_MYSQL_PORT','DB_MYSQL_SSL','DB_MYSQL_SSL_REJECT_UNAUTHORIZED','DB_MYSQL_SSL_VERIFY_IDENTITY')
  for key in (*required,*optional):
   if key in env:args+=['-e',key+'='+env[key]]
+ # Earlier 6.0.0 releases already have encrypted account state. Mount the
+ # installation's existing read-only key only into this verifier, not the host.
+ if not capture_legacy_auth:
+  path=env.get('NYXCLOUD_LICENSE_VAULT_KEY_PATH','/run/nyxguard-licensing/vault.key')
+  mounts=[mount for mount in installed['Mounts'] if mount['Destination']==path and
+          mount['Type']=='bind' and mount['RW'] is False]
+  if len(mounts)==1:
+   source=pathlib.Path(mounts[0]['Source'])
+   if source.is_file() and not source.is_symlink():
+    args+=['-v',str(source)+':/run/nyxguard-licensing/vault.key:ro']
  with tempfile.TemporaryDirectory(prefix='database-trust-',dir=STATE) as directory:
   trust=env.get('NODE_EXTRA_CA_CERTS')
   if trust and env.get('DB_MYSQL_SSL','').strip().lower() in ('1','true','yes','on'):
@@ -311,7 +361,7 @@ def cold_snapshot(manager,database,helper,capture_credentials):
    ca.chmod(0o400)
    args+=['-v',str(ca)+':/run/nyxguard-database-ca.pem:ro','-e','NODE_EXTRA_CA_CERTS=/run/nyxguard-database-ca.pem']
   return json.loads(docker(*args,installed['Image'],'-e',SNAPSHOT,
-   input=json.dumps({'captureAccessCredentials':capture_credentials}),capture=True))
+   input=json.dumps({'captureAccessCredentials':capture_credentials,'captureLegacyAuth':capture_legacy_auth}),capture=True))
 
 def preservation(before,after):
  for name,b in before['tables'].items():
@@ -319,6 +369,47 @@ def preservation(before,after):
   if collections.Counter(b['rows'])-collections.Counter(after['tables'][name]['rows']):
    raise RuntimeError('Persistent application record changed: '+name)
  if not set(before['migrations']).issubset(after['migrations']):raise RuntimeError('Migration history regressed')
+
+VERIFY_LEGACY_AUTH=r'''
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {security} from '/app/internal/auth-runtime.mjs';
+let verifier;
+try {
+ const {imports,capturedAt}=JSON.parse(readFileSync(0,'utf8'));
+ verifier=await security();
+ const now=Date.now();
+ for(const item of imports){
+  const row=await verifier.db('nyx_auth_account').where({user_id:item.userId}).first();
+  const state=row&&verifier.decrypt(row.state);
+  if(!state||state.imported!==true||state.epoch!==0||state.policy!=='any'||
+     state.pendingTotp||state.pendingRecovery||state.recovery||
+     Boolean(state.totp)!==item.enrolled)throw Error('Historical account state differs');
+  if(item.enrolled){
+   const expiry=state.legacyCodesExpires-90*86400000;
+   const imported=createHash('sha256').update(JSON.stringify([state.totp.secret,
+    state.totp.created,state.legacyCodes])).digest('hex');
+   if(imported!==item.fingerprint||state.totp.lastStep!==-1||
+      !Number.isSafeInteger(expiry)||expiry<capturedAt||expiry>now)throw Error('Historical authenticator differs');
+  } else if(state.legacyCodes||state.legacyCodesExpires){
+   throw Error('Unverified enrollment created authentication material');
+  }
+ }
+} catch {
+ process.exitCode=1;
+} finally {
+ if(verifier)await verifier.db.destroy();
+}
+'''
+
+def verify_legacy_auth(manager,transition,actual):
+ if transition['expected']!=actual:raise RuntimeError('Persistent application record changed: auth')
+ if transition['imports']:
+  try:
+   docker('exec','-i','-u','npm','-w','/app',manager,'node','--input-type=module','-e',
+          VERIFY_LEGACY_AUTH,input=json.dumps({key:transition[key] for key in ('imports','capturedAt')}),capture=True)
+  except RuntimeError as error:
+   raise RuntimeError('Historical authentication verification failed; review the root-only upgrade diagnostic') from error
 
 VERIFY_ACCESS_CREDENTIALS=r'''
 import {readFileSync} from 'node:fs';
@@ -521,7 +612,9 @@ def prepare_release(current,target,manager,refresh=False):
  if not os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):docker('pull',ref)
  image=json.loads(docker('image','inspect',ref,capture=True))[0]
  if image['Config'].get('Labels',{}).get('org.opencontainers.image.version')!=target:raise RuntimeError('Target image version label differs')
- if refresh and image['Id']!=CORRECTED_600_IMAGE:raise RuntimeError('The verified corrected 6.0.0 image is unavailable')
+ if target=='6.0.0' and (image['Id']!=CORRECTED_600_IMAGE or
+    'nyxmael/nyxguardmanager@'+CORRECTED_600_IMAGE not in (image.get('RepoDigests') or [])):
+  raise RuntimeError('The verified corrected 6.0.0 image is unavailable; fetch the current updater from GitHub main')
  docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','if(require("/app/package.json").version!=='+json.dumps(target)+'||process.env.NPM_BUILD_VERSION!=='+json.dumps(target)+')process.exit(1)',capture=True)
  policy=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','console.log(JSON.stringify(require("/app/internal/release-policy.json")))',capture=True))
  baseline=snapshot(manager,metadata_only=True)
@@ -672,8 +765,13 @@ def main():
  cfg=config();manager=cid('nyxguard-manager');current=version(manager)
  refresh='--refresh-6.0.0' in sys.argv[1:]
  if refresh:
-  if sys.argv[1:]!=['--refresh-6.0.0'] or current!='6.0.0' or inspect(manager)['Image']!=WITHDRAWN_600_IMAGE:
-   raise RuntimeError('The 6.0.0 refresh requires the exact withdrawn 6.0.0 Manager image')
+  if sys.argv[1:]!=['--refresh-6.0.0'] or current!='6.0.0' or os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):
+   raise RuntimeError('The 6.0.0 refresh requires a published 6.0.0 installation and the official target image')
+  installed_image=inspect(manager)['Image']
+  if installed_image==CORRECTED_600_IMAGE:
+   log('Already running the corrected Manager 6.0.0 image. No application or storage changes required.');return
+  if installed_image not in (WITHDRAWN_600_IMAGE,PREVIOUS_600_IMAGE):
+   raise RuntimeError('Installed 6.0.0 Manager image is outside the verified refresh scope')
   target='6.0.0'
  else:
   target=(os.environ.get('FORCE_TAG') or latest()).removeprefix('v')
@@ -692,6 +790,8 @@ def main():
  access_transition=image['Config'].get('Labels',{}).get('org.nyxguard.access-credential-format')=='1'
  access_credentials=None
  access_identity=None
+ legacy_auth=None
+ legacy_auth_transition=semver(current)[0]==5 and target=='6.0.0'
  refs=image.get('RepoDigests') or []
  accepted=next((r for r in refs if r.startswith('nyxmael/nyxguardmanager@sha256:')),None)
  if not accepted and not os.environ.get('NYXGUARD_CANDIDATE_IMAGE'):
@@ -781,9 +881,12 @@ def main():
   helper='nyxguard-baseline-'+backup.name+'-'+str(os.getpid())
   m['baseline_helper']=helper;save(m)
   try:
-   baseline=cold_snapshot(manager,db,helper,access_transition)
+   baseline=cold_snapshot(manager,db,helper,access_transition,legacy_auth_transition)
    access_credentials=baseline.pop('accessCredentials',None)
    access_identity=baseline.pop('accessCredentialIdentity',None)
+   legacy_auth=baseline.pop('legacyAuth',None)
+   if legacy_auth_transition and legacy_auth is None:
+    raise RuntimeError('Historical authentication baseline unavailable')
    if access_transition and (access_credentials is None or access_identity is None):
     raise RuntimeError('Access Policy credential baseline unavailable')
    m['baseline']=baseline
@@ -895,9 +998,16 @@ def main():
    baseline={**baseline,'tables':{**baseline['tables'],'access_list_auth':access_identity}}
    log('Access Policy credential transition verified.')
   after=snapshot(cid('nyxguard-manager'),baseline)
+  if legacy_auth_transition:
+   verify_legacy_auth(cid('nyxguard-manager'),legacy_auth,after['tables'].get('auth'))
+   baseline={**baseline,'tables':{**baseline['tables'],'auth':legacy_auth['expected']}}
+   legacy_auth=None
+   log('Historical authentication transition verified.')
   if database_target and not after['databaseVersion'].startswith(database_target[2]+'-MariaDB'):
    raise RuntimeError('Running MariaDB version differs from the verified release policy')
   if len(after['migrations'])!=policy['schema']:raise RuntimeError('Required database migrations are incomplete')
+  if refresh and after['migrations']!=baseline['migrations']:
+   raise RuntimeError('Same-version refresh changed the installed migration history')
   if any(after['tableEngines'].get(table)!='InnoDB'
          for table in policy.get('database',{}).get('transactionalTables',[])):
    raise RuntimeError('Required transactional tables were not converted to InnoDB')

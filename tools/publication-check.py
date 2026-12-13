@@ -23,6 +23,31 @@ for name in ['upgrade/README.md','release-source/README.md']:
 for name in ['install.sh','update.sh']:
  require(subprocess.run(['bash','-n',str(ROOT/name)]).returncode==0,f'{name} syntax failed')
 updater=(ROOT/'update.sh').read_text()
+manifest=json.loads((ROOT/'release-manifest.json').read_text())
+digest=manifest['manager']['image'].partition('@')[2]
+require(manifest['format']=='nyxguard-current-distribution-v1'
+        and manifest['manager']['version']==version and manifest['github']['officialTag']==version
+        and manifest['github']['distributionBranch']=='main','Current distribution metadata differs from .version')
+require(re.fullmatch(r'sha256:[a-f0-9]{64}',digest) and f'{manager}@{digest}' in images
+        and f"CORRECTED_600_IMAGE='{digest}'" in updater
+        and f'expected_manager={digest}' in (ROOT/'install.sh').read_text(),
+        'Installer, updater, Compose and distribution metadata must pin the same Manager digest')
+require(manifest['agent']['image']==agent_image and manifest['database']['image']==database
+        and manifest['database']['schema']==policy['schema'],'Distribution dependencies differ from release policy')
+checksums=dict((name,value) for value,name in (line.split() for line in (ROOT/'SHA256SUMS').read_text().splitlines()))
+distribution_files={'install.sh','update.sh','docker-compose.yml','release-manifest.json'}
+require(set(checksums)==distribution_files and set(manifest['sha256'])==distribution_files-{'release-manifest.json'},
+        'Current distribution checksum inventory differs')
+for name in distribution_files:
+ actual=hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
+ require(checksums.get(name)==actual and (name=='release-manifest.json' or manifest['sha256'].get(name)==actual),
+         f'{name}: current distribution checksum differs')
+for name in ('README.md','docs/installation.md','docs/vpn-client.md','docs/proxmox-lxc-vpn.md'):
+ doc=(ROOT/name).read_text()
+ require(not re.search(r'nyxmael/nyxguardmanager:(?:v?[45]\.\d+\.\d+)|\bAPP_TAG=v?[45]\.\d+\.\d+',doc),
+         f'{name}: historical Manager pin in current instructions')
+require(readme.count('<p align="center">')>=3 and readme.count('<table>')==3,
+        'README requires the centered banner, badges and links and the three presentation tables')
 # The current updater is self-contained. Historical bootstrap files remain only
 # for historical runbooks; their checksums are not current updater dependencies.
 start=updater.index('#!/usr/bin/env python3',updater.index('NYXGUARD_HOST_UPGRADE_PY'))
