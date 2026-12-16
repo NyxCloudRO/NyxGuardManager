@@ -20,6 +20,7 @@
 ### Performance
 
 - The first Dashboard request can consume observations while the retained access-log index builds. This removes a redundant read of freshly built cache blocks.
+- Retained log indexing now reuses serialized events and reduces temporary allocations. In two controlled Linux amd64 tests with 18 applications, 224,060 retained log records and a 1 GiB service memory budget, the 30-day cold Dashboard response improved from 7.36–7.74 seconds on 6.0.0 to 5.80–6.30 seconds on 6.0.1. Warm medians were 0.28–0.30 seconds and 0.24–0.25 seconds respectively. All compared 30-day request totals agreed.
 - Retained totals, byte accounting and closed UTC boundaries remain compatible with existing observations. Cold performance still depends on the retained logs, available resources and simultaneous requests.
 
 ### Security and crawler verification
