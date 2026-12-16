@@ -18,6 +18,7 @@ WITHDRAWN_600_IMAGE='sha256:f24ac17510ef07b1f54ff79c5ff904acd7e9700ce69517913f42
 PREVIOUS_600_IMAGE='sha256:9fab2228953aec83cefdf19f23207b42cc8d1138affabcba33f58419ebaaa6e0'
 LAST_OFFICIAL_600_IMAGE='sha256:9e15604b742eb09f8cf1b6164b8f710e6e42da9f805c030664cfb8eccafe3e0e'
 CORRECTED_600_IMAGE='sha256:9938a285615659d09b72e0d17f4e02ae92d9d74978d0f701c64a35df8b11ef76'
+ACCEPTED_601_IMAGE='sha256:6768e53dcc64216d477ec601c62cafce2d932f9124aa4429cae617090f849a3b'
 
 STARTED=time.monotonic()
 OPERATION='Preflight'
@@ -680,21 +681,24 @@ def prepare_release(current,target,manager,refresh=False):
  stage('Preflight: fetching and validating the target image')
  ref='nyxmael/nyxguardmanager:'+target
  if target=='6.0.0':ref+='@'+CORRECTED_600_IMAGE
+ if target=='6.0.1':ref+='@'+ACCEPTED_601_IMAGE
  docker('pull',ref)
  image=json.loads(docker('image','inspect',ref,capture=True))[0]
  if image['Config'].get('Labels',{}).get('org.opencontainers.image.version')!=target:raise RuntimeError('Target image version label differs')
  if target=='6.0.0' and (image['Id']!=CORRECTED_600_IMAGE or
     'nyxmael/nyxguardmanager@'+CORRECTED_600_IMAGE not in (image.get('RepoDigests') or [])):
   raise RuntimeError('The verified corrected 6.0.0 image is unavailable; fetch the current updater from GitHub main')
+ if target=='6.0.1' and 'nyxmael/nyxguardmanager@'+ACCEPTED_601_IMAGE not in (image.get('RepoDigests') or []):
+  raise RuntimeError('The verified Manager 6.0.1 image is unavailable')
  docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','if(require("/app/package.json").version!=='+json.dumps(target)+'||process.env.NPM_BUILD_VERSION!=='+json.dumps(target)+')process.exit(1)',capture=True)
  policy=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','console.log(JSON.stringify(require("/app/internal/release-policy.json")))',capture=True))
  baseline=snapshot(manager,metadata_only=True)
  require_source(policy,current,target,baseline,refresh)
- if refresh or semver(current)[0]!=semver(target)[0]:
+ if refresh or current=='6.0.0' or semver(current)[0]!=semver(target)[0]:
   ledger=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e',
    'console.log(JSON.stringify(require("node:fs").readdirSync("/app/migrations").filter(n=>n.endsWith(".js")).sort()))',capture=True))
   installed=baseline['migrations']
-  compatible=sorted(installed)==ledger if refresh else installed==ledger[:len(installed)]
+  compatible=sorted(installed)==ledger[:len(installed)] if refresh or current=='6.0.0' else installed==ledger[:len(installed)]
   if len(ledger)!=policy.get('schema') or not compatible:
    raise RuntimeError('Installed migration history differs from the target release ledger')
  return image,policy,baseline
@@ -861,12 +865,12 @@ def main():
  access_credentials=None
  access_identity=None
  legacy_auth=None
- legacy_auth_transition=semver(current)[0]==5 and target=='6.0.0'
+ legacy_auth_transition=semver(current)[0]==5 and semver(target)[0]==6
  refs=image.get('RepoDigests') or []
  accepted=next((r for r in refs if r.startswith('nyxmael/nyxguardmanager@sha256:')),None)
  if not accepted:
   raise RuntimeError('Official image has no verified registry digest')
- accepted=accepted or image['Id']
+ if target=='6.0.1':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_601_IMAGE
  cs=[inspect(cid(s)) for s in services]
  installed_manager=next(c for c in cs if c['Id']==manager)
  nginx_startup_mount=reviewed_nginx_startup_mount(cfg['services']['nyxguard-manager'],image,installed_manager,policy)

@@ -1,0 +1,4814 @@
+{
+  "id": null,
+  "uid": "nyxguard-monitoring-v2",
+  "title": "NyxGuard Manager — Security & Infrastructure",
+  "description": "Dashboard 2.0.1. Select the Manager scrape target and optional host exporter. The graph range controls sampling. The retained window selects the rolling Manager observations. A dash indicates missing observations.",
+  "schemaVersion": 39,
+  "version": 0,
+  "timezone": "browser",
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "tags": [
+    "nyxguard",
+    "security",
+    "prometheus",
+    "infrastructure",
+    "docker"
+  ],
+  "annotations": {
+    "list": []
+  },
+  "links": [],
+  "templating": {
+    "list": [
+      {
+        "name": "prometheus",
+        "label": "Prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "refresh": 1,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "manager_job",
+        "label": "Manager job",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "definition": "label_values(nyxguard_metrics_contract_version, job)",
+        "query": {
+          "qryType": 5,
+          "query": "label_values(nyxguard_metrics_contract_version, job)",
+          "refId": "Classic"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "includeAll": false,
+        "allValue": null,
+        "multi": false,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "manager_instance",
+        "label": "Manager instance",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "definition": "label_values(nyxguard_metrics_contract_version{job=~\"${manager_job:regex}\"}, instance)",
+        "query": {
+          "qryType": 5,
+          "query": "label_values(nyxguard_metrics_contract_version{job=~\"${manager_job:regex}\"}, instance)",
+          "refId": "Classic"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "includeAll": false,
+        "allValue": null,
+        "multi": false,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "window",
+        "label": "Retained window",
+        "type": "custom",
+        "query": "24h,2d,7d,14d,30d,60d,90d",
+        "current": {
+          "text": "24h",
+          "value": "24h"
+        },
+        "options": []
+      },
+      {
+        "name": "application",
+        "label": "Application ID",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "definition": "label_values(nyxguard_dashboard_application_configured{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",feature=\"proxy\"}, host_id)",
+        "query": {
+          "qryType": 5,
+          "query": "label_values(nyxguard_dashboard_application_configured{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",feature=\"proxy\"}, host_id)",
+          "refId": "Classic"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": false,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "detector",
+        "label": "Detector",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "definition": "label_values(nyxguard_attacks_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"}, type)",
+        "query": {
+          "qryType": 5,
+          "query": "label_values(nyxguard_attacks_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"}, type)",
+          "refId": "Classic"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": false,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "host_job",
+        "label": "Optional host job",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "definition": "label_values(node_uname_info, job)",
+        "query": {
+          "qryType": 5,
+          "query": "label_values(node_uname_info, job)",
+          "refId": "Classic"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "includeAll": false,
+        "allValue": null,
+        "multi": false,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "host_instance",
+        "label": "Optional host instance",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "definition": "label_values(node_uname_info{job=~\"${host_job:regex}\"}, instance)",
+        "query": {
+          "qryType": 5,
+          "query": "label_values(node_uname_info{job=~\"${host_job:regex}\"}, instance)",
+          "refId": "Classic"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "includeAll": false,
+        "allValue": null,
+        "multi": false,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "block_device",
+        "label": "Block device",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "definition": "label_values(node_disk_read_bytes_total{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\"}, device)",
+        "query": {
+          "qryType": 5,
+          "query": "label_values(node_disk_read_bytes_total{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\"}, device)",
+          "refId": "Classic"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": false,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Overview",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "id": 1,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Manager",
+      "description": "Prometheus scrape health for the selected Manager.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "up{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 2
+      },
+      "id": 2,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Down",
+                  "color": "#ff858d",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Up",
+                  "color": "#7fe1ac",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 16
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Export age",
+      "description": "Time since Manager produced the latest scrape response.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "time() - nyxguard_metrics_generated_timestamp_seconds{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 2
+      },
+      "id": 3,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#7fe1ac",
+                "value": null
+              },
+              {
+                "color": "#f4bd63",
+                "value": 60
+              },
+              {
+                "color": "#ff858d",
+                "value": 120
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Proxies",
+      "description": "Configured proxy hosts, including disabled hosts.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_proxy_hosts_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 2
+      },
+      "id": 4,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#82b5ff"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "WAF",
+      "description": "Hosts with WAF enabled in their stored configuration.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_protected_hosts_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 2
+      },
+      "id": 5,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7fe1ac"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Detections",
+      "description": "Retained detector records in the closed window. One incident can yield multiple records.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_attacks_window_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 6,
+        "h": 2
+      },
+      "id": 6,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#ff858d"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Auto bans",
+      "description": "Current enabled, unexpired automatic denies.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_active_ip_denies{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",origin=\"automatic\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 3,
+        "w": 6,
+        "h": 2
+      },
+      "id": 7,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#ff858d"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Manual",
+      "description": "Current enabled, unexpired administrator denies.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_active_ip_denies{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",origin=\"manual\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 6,
+        "h": 2
+      },
+      "id": 8,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#f4bd63"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "TLS due",
+      "description": "Managed certificates expiring within 30 days.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_ssl_certs_expiring_soon{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 3,
+        "w": 6,
+        "h": 2
+      },
+      "id": 9,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#7fe1ac",
+                "value": null
+              },
+              {
+                "color": "#f4bd63",
+                "value": 1
+              },
+              {
+                "color": "#ff858d",
+                "value": 2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Security operations",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      },
+      "id": 10,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Security activity · $window",
+      "description": "History of rolling observations. Detector and enforcement signals can overlap.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_attacks_window_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"}",
+          "legendFormat": "Detector records",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "nyxguard_waf_rule_blocks_observed{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"}",
+          "legendFormat": "Custom WAF blocks",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "nyxguard_country_denies_observed{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"}",
+          "legendFormat": "Country denies",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 16,
+        "h": 7
+      },
+      "id": 11,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 11,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Detector records"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff858d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Custom WAF blocks"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#82b5ff"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Country denies"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f4bd63"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "piechart",
+      "title": "Detection mix · $window",
+      "description": "Share of retained detector records across the selected detector categories.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_attacks_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",type=~\"${detector:regex}\"}",
+          "legendFormat": "{{type}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 6,
+        "w": 8,
+        "h": 7
+      },
+      "id": 12,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ddos"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff858d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bot"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f4bd63"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sqli"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#82b5ff"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "authfail"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#58d8d1"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [],
+        "tooltip": {
+          "mode": "single",
+          "sort": "desc"
+        },
+        "legend": {
+          "showLegend": true,
+          "placement": "right",
+          "displayMode": "table",
+          "values": [
+            "value"
+          ]
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Top source addresses",
+      "description": "Retained detection records grouped by IP and detector.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "topk(6, nyxguard_attacks_by_ip{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",type=~\"${detector:regex}\"})",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "id": 13,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "sortBy": [
+          {
+            "displayName": "Records",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "ip",
+                "type",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "ip": 0,
+              "type": 1,
+              "Value": 2
+            },
+            "renameByName": {
+              "ip": "Source",
+              "type": "Detector",
+              "Value": "Records"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Most targeted hosts",
+      "description": "Hostnames with the most retained detector records in the selected window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "topk(6, nyxguard_attacks_by_host{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"})",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "id": 14,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "sortBy": [
+          {
+            "displayName": "Records",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "host",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "host": 0,
+              "Value": 1
+            },
+            "renameByName": {
+              "host": "Host",
+              "Value": "Records"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Ban activity · $window",
+      "description": "Historical samples of rolling ban counts. Expirations come from audit records and depend on retention.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_auto_bans_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"}",
+          "legendFormat": "Recorded creations",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "nyxguard_dashboard_ban_expirations_observed{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"}",
+          "legendFormat": "Recorded expirations",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 6
+      },
+      "id": 15,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 11,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Recorded creations"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f4bd63"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Recorded expirations"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#82b5ff"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Rules and enforcement",
+      "description": "Rules are current configuration. Portal rejections and detection sources use the selected retained window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "label_replace((nyxguard_dashboard_active_ip_rules{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",action=\"allow\"}),\"signal\",\"IP allows\",\"job\",\".+\") or label_replace((nyxguard_dashboard_active_ip_rules{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",action=\"deny\"}),\"signal\",\"IP denies\",\"job\",\".+\") or label_replace((nyxguard_dashboard_active_country_rules{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",action=\"allow\"}),\"signal\",\"Country allows\",\"job\",\".+\") or label_replace((nyxguard_dashboard_active_country_rules{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",action=\"deny\"}),\"signal\",\"Country denies\",\"job\",\".+\") or label_replace((nyxguard_blocked_countries_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"Countries denied\",\"job\",\".+\") or label_replace((nyxguard_waf_rules_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"Custom WAF definitions\",\"job\",\".+\") or label_replace((nyxguard_waf_rules_enabled{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"Custom WAF rules enabled\",\"job\",\".+\") or label_replace((nyxguard_access_portal_security_rejections_observed{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"}),\"signal\",\"Access Portal rejections\",\"job\",\".+\") or label_replace((nyxguard_unique_attacking_ips{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"}),\"signal\",\"Distinct detection sources\",\"job\",\".+\")",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 6
+      },
+      "id": 16,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "signal",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "signal": 0,
+              "Value": 1
+            },
+            "renameByName": {
+              "signal": "Measure",
+              "Value": "Count"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Application traffic",
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 1
+      },
+      "id": 17,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Requests · $window",
+      "description": "Requests in the observed closed rollup window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (job,instance) (nyxguard_app_requests_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 8,
+        "h": 3
+      },
+      "id": 18,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Received · $window",
+      "description": "Observed request bytes in the selected rollup window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (job,instance) (nyxguard_app_bytes_in_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 28,
+        "w": 8,
+        "h": 3
+      },
+      "id": 19,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Sent · $window",
+      "description": "Observed response bytes in the selected rollup window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (job,instance) (nyxguard_app_bytes_out_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 28,
+        "w": 8,
+        "h": 3
+      },
+      "id": 20,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#82b5ff"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "HTTP responses · $window",
+      "description": "Rolling HTTP response classes. Other includes informational and unclassified responses.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (job,instance) (nyxguard_app_status_2xx_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "2xx",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "sum by (job,instance) (nyxguard_app_status_3xx_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "3xx",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "sum by (job,instance) (nyxguard_app_status_4xx_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "4xx",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "sum by (job,instance) (nyxguard_app_status_5xx_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "5xx",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "sum by (job,instance) (nyxguard_app_status_other_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "other",
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 12,
+        "h": 7
+      },
+      "id": 21,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 11,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#58d8d1"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#82b5ff"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f4bd63"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff858d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#a5afbe"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Traffic volume · $window",
+      "description": "Historical snapshots of rolling traffic volume in bytes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (job,instance) (nyxguard_app_bytes_in_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "Received",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "sum by (job,instance) (nyxguard_app_bytes_out_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "Sent",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 31,
+        "w": 12,
+        "h": 7
+      },
+      "id": 22,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 11,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Received"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#58d8d1"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sent"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#82b5ff"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Most active applications",
+      "description": "Requests during the selected closed window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "topk(6, nyxguard_app_requests_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 12,
+        "h": 8
+      },
+      "id": 23,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "app",
+                "host_id",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "app": 0,
+              "host_id": 1,
+              "Value": 2
+            },
+            "renameByName": {
+              "app": "Application",
+              "host_id": "ID",
+              "Value": "Requests"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Most HTTP errors",
+      "description": "Combined 4xx and 5xx responses in the selected window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "topk(6, nyxguard_app_status_4xx_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"} + nyxguard_app_status_5xx_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\",host_id=~\"${application:regex}\"})",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 38,
+        "w": 12,
+        "h": 8
+      },
+      "id": 24,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "sortBy": [
+          {
+            "displayName": "HTTP errors",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "app",
+                "host_id",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "app": 0,
+              "host_id": 1,
+              "Value": 2
+            },
+            "renameByName": {
+              "app": "Application",
+              "host_id": "ID",
+              "Value": "HTTP errors"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Application protection",
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 24,
+        "h": 1
+      },
+      "id": 25,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "table",
+      "title": "Application protection matrix",
+      "description": "Stored application settings. TLS means a certificate is assigned. A blank cell indicates an unavailable setting.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "label_join((nyxguard_dashboard_application_configured{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",host_id=~\"${application:regex}\"} * on(job,instance,host_id) group_left(app) (nyxguard_dashboard_application_info{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",host_id=~\"${application:regex}\"} or on(job,instance,host_id) (0 * nyxguard_app_waf_enabled{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",host_id=~\"${application:regex}\"} + 1))) or on(job,instance,host_id,feature) label_replace(nyxguard_dashboard_application_configured{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",host_id=~\"${application:regex}\"},\"app\",\"Host\",\"host_id\",\".+\"),\"application\",\" · \",\"app\",\"host_id\")",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 16,
+        "h": 7
+      },
+      "id": 26,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "application\\feature"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Application"
+              },
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "proxy"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Proxy"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Disabled",
+                        "color": "#a5afbe",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Enabled",
+                        "color": "#7fe1ac",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "waf"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "WAF"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Disabled",
+                        "color": "#a5afbe",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Enabled",
+                        "color": "#7fe1ac",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tls_certificate"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "TLS"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Unassigned",
+                        "color": "#a5afbe",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Assigned",
+                        "color": "#7fe1ac",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "authenticated_bypass"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Auth bypass"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Disabled",
+                        "color": "#a5afbe",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Enabled",
+                        "color": "#7fe1ac",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false
+      },
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "feature",
+            "rowField": "application",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Global protection settings",
+      "description": "Current Manager settings across applications.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "label_replace((nyxguard_setting_bot_defense_enabled{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"Bot Defence\",\"job\",\".+\") or label_replace((nyxguard_setting_ddos_enabled{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"DDoS Protection\",\"job\",\".+\") or label_replace((nyxguard_setting_sqli_enabled{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"SQL Shield\",\"job\",\".+\") or label_replace((nyxguard_setting_auth_bypass_enabled{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"Authenticated Bypass\",\"job\",\".+\")",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 47,
+        "w": 8,
+        "h": 7
+      },
+      "id": 27,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Disabled",
+                  "color": "#a5afbe",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Enabled",
+                  "color": "#7fe1ac",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "signal",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "signal": 0,
+              "Value": 1
+            },
+            "renameByName": {
+              "signal": "Protection",
+              "Value": "Setting"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Crawler verification",
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 24,
+        "h": 1
+      },
+      "id": 28,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Official ranges",
+      "description": "Availability of current official Google crawler ranges.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_crawler_verification_state{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 55,
+        "w": 8,
+        "h": 3
+      },
+      "id": 29,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unavailable",
+                  "color": "#f4bd63",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Available",
+                  "color": "#7fe1ac",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Expired",
+                  "color": "#ff858d",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 16
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Last successful sync",
+      "description": "Last completed synchronization of official ranges.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_crawler_last_success_timestamp_seconds{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"} * 1000",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 55,
+        "w": 8,
+        "h": 3
+      },
+      "id": 30,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 16
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Range expiry",
+      "description": "Expiry of the currently loaded official ranges.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_crawler_ranges_expiry_timestamp_seconds{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"} * 1000",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 55,
+        "w": 8,
+        "h": 3
+      },
+      "id": 31,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 16
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Infrastructure",
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 24,
+        "h": 1
+      },
+      "id": 32,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Host CPU",
+      "description": "Host resource percentage from the optional node_exporter target.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\",mode=\"idle\"}[$__rate_interval])))",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 59,
+        "w": 8,
+        "h": 3
+      },
+      "id": 33,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#82b5ff",
+                "value": null
+              },
+              {
+                "color": "#f4bd63",
+                "value": 75
+              },
+              {
+                "color": "#ff858d",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Host memory",
+      "description": "Host resource percentage from the optional node_exporter target.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\"} / node_memory_MemTotal_bytes{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\"})",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 59,
+        "w": 8,
+        "h": 3
+      },
+      "id": 34,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#82b5ff",
+                "value": null
+              },
+              {
+                "color": "#f4bd63",
+                "value": 75
+              },
+              {
+                "color": "#ff858d",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Host root filesystem",
+      "description": "Host resource percentage from the optional node_exporter target.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - node_filesystem_avail_bytes{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\",mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\",mountpoint=\"/\",fstype!~\"tmpfs|overlay\"})",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 59,
+        "w": 8,
+        "h": 3
+      },
+      "id": 35,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#82b5ff",
+                "value": null
+              },
+              {
+                "color": "#f4bd63",
+                "value": 75
+              },
+              {
+                "color": "#ff858d",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Host utilization",
+      "description": "Optional host-level CPU, memory and filesystem history.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\",mode=\"idle\"}[$__rate_interval])))",
+          "legendFormat": "CPU",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\"} / node_memory_MemTotal_bytes{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\"})",
+          "legendFormat": "Memory",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "100 * (1 - node_filesystem_avail_bytes{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\",mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\",mountpoint=\"/\",fstype!~\"tmpfs|overlay\"})",
+          "legendFormat": "Root filesystem",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 12,
+        "h": 7
+      },
+      "id": 36,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 11,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#82b5ff"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memory"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#58d8d1"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Root filesystem"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f4bd63"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Host network throughput",
+      "description": "Largest observed interface rates. Interfaces are kept separate because virtual interfaces can overlap.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "topk(3, rate(node_network_receive_bytes_total{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\",device!~\"lo|veth.*|docker.*|br-.*\"}[$__rate_interval]))",
+          "legendFormat": "{{device}} received",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "topk(3, rate(node_network_transmit_bytes_total{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\",device!~\"lo|veth.*|docker.*|br-.*\"}[$__rate_interval]))",
+          "legendFormat": "{{device}} sent",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 62,
+        "w": 12,
+        "h": 7
+      },
+      "id": 37,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 11,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Host disk I/O",
+      "description": "Largest observed read and write rates. Select a disk to drill into a single device.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "topk(3, rate(node_disk_read_bytes_total{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\",device=~\"${block_device:regex}\",device!~\"loop.*|ram.*\"}[$__rate_interval]))",
+          "legendFormat": "{{device}} read",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "expr": "topk(3, rate(node_disk_written_bytes_total{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\",device=~\"${block_device:regex}\",device!~\"loop.*|ram.*\"}[$__rate_interval]))",
+          "legendFormat": "{{device}} written",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 69,
+        "w": 12,
+        "h": 6
+      },
+      "id": 38,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 11,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Container health",
+      "description": "Health checks reported by Docker. A healthy VPN Agent does not establish tunnel connectivity.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_container_health{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 69,
+        "w": 12,
+        "h": 6
+      },
+      "id": 39,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Degraded",
+                  "color": "#ff858d",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Healthy",
+                  "color": "#7fe1ac",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Starting",
+                  "color": "#f4bd63",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "component",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "component": 0,
+              "Value": 1
+            },
+            "renameByName": {
+              "component": "Container",
+              "Value": "Health"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Container CPU",
+      "description": "100% equals one logical core.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_container_cpu_percent{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "{{component}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 75,
+        "w": 12,
+        "h": 6
+      },
+      "id": 40,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 11,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Container working set",
+      "description": "Active memory excluding inactive file cache.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_container_memory_working_set_bytes{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "{{component}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 75,
+        "w": 12,
+        "h": 6
+      },
+      "id": 41,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 11,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Container network",
+      "description": "Byte rates per observed namespace owner. Shared Agent networking appears once.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "rate(nyxguard_dashboard_container_network_bytes_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}[$__rate_interval])",
+          "legendFormat": "{{component}} · {{direction}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 81,
+        "w": 12,
+        "h": 6
+      },
+      "id": 42,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 11,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Container disk I/O",
+      "description": "Kernel-observed block input and output rates by container.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "rate(nyxguard_dashboard_container_block_io_bytes_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}[$__rate_interval])",
+          "legendFormat": "{{component}} · {{direction}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 81,
+        "w": 12,
+        "h": 6
+      },
+      "id": 43,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 11,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Container uptime",
+      "description": "Time since the start of each running container.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_container_uptime_seconds{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 87,
+        "w": 12,
+        "h": 5
+      },
+      "id": 44,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "component",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "component": 0,
+              "Value": 1
+            },
+            "renameByName": {
+              "component": "Container",
+              "Value": "Uptime"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Container restarts",
+      "description": "Restart count for the current container instance.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_container_restart_count{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 87,
+        "w": 12,
+        "h": 5
+      },
+      "id": 45,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "component",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "component": 0,
+              "Value": 1
+            },
+            "renameByName": {
+              "component": "Container",
+              "Value": "Restarts"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Professional Support",
+      "gridPos": {
+        "x": 0,
+        "y": 92,
+        "w": 24,
+        "h": 1
+      },
+      "id": 46,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Entitlement",
+      "description": "Status of the locally verified support entitlement.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_support_entitlement_state{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 93,
+        "w": 8,
+        "h": 3
+      },
+      "id": 47,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unconfigured",
+                  "color": "#a5afbe",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Active",
+                  "color": "#7fe1ac",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Refresh due",
+                  "color": "#f4bd63",
+                  "index": 2
+                },
+                "3": {
+                  "text": "Offline grace",
+                  "color": "#f4bd63",
+                  "index": 3
+                },
+                "4": {
+                  "text": "Authority unavailable",
+                  "color": "#ff858d",
+                  "index": 4
+                },
+                "5": {
+                  "text": "Expired",
+                  "color": "#ff858d",
+                  "index": 5
+                },
+                "6": {
+                  "text": "Revoked",
+                  "color": "#ff858d",
+                  "index": 6
+                },
+                "7": {
+                  "text": "Invalid",
+                  "color": "#ff858d",
+                  "index": 7
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 16
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Entitlement expiry",
+      "description": "Expiry from the verified entitlement.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_support_entitlement_expiry_timestamp_seconds{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"} * 1000",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 93,
+        "w": 8,
+        "h": 3
+      },
+      "id": 48,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 16
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Authority status",
+      "description": "Latest observation of the licensing authority.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_dashboard_support_authority_state{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 93,
+        "w": 8,
+        "h": 3
+      },
+      "id": 49,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unconfigured",
+                  "color": "#a5afbe",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Reachable",
+                  "color": "#7fe1ac",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Unavailable",
+                  "color": "#ff858d",
+                  "index": 2
+                },
+                "3": {
+                  "text": "Unverified",
+                  "color": "#f4bd63",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 16
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Data integrity",
+      "gridPos": {
+        "x": 0,
+        "y": 96,
+        "w": 24,
+        "h": 1
+      },
+      "id": 50,
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Rollup continuity",
+      "description": "Unverified means the retained buckets cannot prove continuous observation. Gaps are not interpreted as zero requests.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_traffic_history_complete{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\",window=\"${window}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 97,
+        "w": 8,
+        "h": 3
+      },
+      "id": 51,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#58d8d1"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unverified",
+                  "color": "#f4bd63",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Verified",
+                  "color": "#7fe1ac",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 16
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Recorded cursor gaps",
+      "description": "Cumulative cursor incidents recorded by the collector, including historical repeats on affected versions. This does not count lost HTTP requests.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_collector_gaps{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 97,
+        "w": 8,
+        "h": 3
+      },
+      "id": 52,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#f4bd63"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Exporter group failures",
+      "description": "Failed groups in the most recent exporter generation.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "nyxguard_metrics_source_failures{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 97,
+        "w": 8,
+        "h": 3
+      },
+      "id": 53,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#7fe1ac",
+                "value": null
+              },
+              {
+                "color": "#f4bd63",
+                "value": 1
+              },
+              {
+                "color": "#ff858d",
+                "value": 2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Diagnostics",
+      "gridPos": {
+        "x": 0,
+        "y": 100,
+        "w": 24,
+        "h": 1
+      },
+      "id": 54,
+      "collapsed": true,
+      "panels": [
+        {
+          "type": "table",
+          "title": "Collector and inventory",
+          "description": "Technical readings for the selected Manager. Missing readings remain unavailable.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "label_replace((nyxguard_dashboard_database_schema_entries{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"Applied migrations\",\"job\",\".+\") or label_replace((nyxguard_collector_rejected_records{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"Rejected complete log lines\",\"job\",\".+\") or label_replace((nyxguard_collector_missing_sources{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"Missing log paths\",\"job\",\".+\") or label_replace((nyxguard_dashboard_application_inventory_truncated{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"Application inventory capped\",\"job\",\".+\") or label_replace((nyxguard_dashboard_proxy_recovery_pending{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"Proxy recovery pending\",\"job\",\".+\") or label_replace((nyxguard_ssl_certs_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"Managed TLS certificates\",\"job\",\".+\") or label_replace((nyxguard_users_total{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}),\"signal\",\"User accounts\",\"job\",\".+\")",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "editorMode": "code",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 101,
+            "w": 12,
+            "h": 7
+          },
+          "id": 55,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#58d8d1"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "enablePagination": false
+          },
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "signal",
+                    "Value"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "signal": 0,
+                  "Value": 1
+                },
+                "renameByName": {
+                  "signal": "Measure",
+                  "Value": "Reading"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Source availability",
+          "description": "Latest completion status per Manager observation group.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "nyxguard_dashboard_source_available{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "editorMode": "code",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 101,
+            "w": 12,
+            "h": 7
+          },
+          "id": 56,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#58d8d1"
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Unavailable",
+                      "color": "#f4bd63",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Available",
+                      "color": "#7fe1ac",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "enablePagination": false
+          },
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "family",
+                    "Value"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "family": 0,
+                  "Value": 1
+                },
+                "renameByName": {
+                  "family": "Source",
+                  "Value": "Status"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "Recorded gap history",
+          "description": "Historical collector gauge. Existing observations are retained, including any repeated counts recorded before 6.0.1.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "nyxguard_collector_gaps{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+              "legendFormat": "Recorded cursor gaps",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "editorMode": "code",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 108,
+            "w": 12,
+            "h": 6
+          },
+          "id": 57,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 11,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Recorded cursor gaps"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#f4bd63"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Host and Manager uptime",
+          "description": "Optional host uptime and time since Manager process startup.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "node_time_seconds{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\"} - node_boot_time_seconds{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\"}",
+              "legendFormat": "Host",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "editorMode": "code",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            },
+            {
+              "expr": "nyxguard_dashboard_manager_process_uptime_seconds{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+              "legendFormat": "Manager",
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "editorMode": "code",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 108,
+            "w": 12,
+            "h": 6
+          },
+          "id": 58,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 11,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Host"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#82b5ff"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Manager"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#58d8d1"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "type": "table",
+          "title": "Container memory limits",
+          "description": "Configured hard limits. Missing limits remain unavailable.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "nyxguard_dashboard_container_memory_limit_bytes{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "editorMode": "code",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 114,
+            "w": 12,
+            "h": 5
+          },
+          "id": 59,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#58d8d1"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "enablePagination": false
+          },
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "component",
+                    "Value"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "component": 0,
+                  "Value": 1
+                },
+                "renameByName": {
+                  "component": "Container",
+                  "Value": "Limit"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "stat",
+          "title": "Host load",
+          "description": "Optional one-minute host load average.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "node_load1{job=~\"${host_job:regex}\",instance=~\"${host_instance:regex}\"}",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "editorMode": "code",
+              "instant": true,
+              "range": false,
+              "format": "time_series"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 114,
+            "w": 6,
+            "h": 5
+          },
+          "id": 60,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#82b5ff"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "auto",
+            "wideLayout": false,
+            "text": {
+              "titleSize": 12,
+              "valueSize": 20
+            },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "type": "stat",
+          "title": "Docker discovery",
+          "description": "Availability of installation-scoped container observations.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "nyxguard_dashboard_container_discovery_available{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "editorMode": "code",
+              "instant": true,
+              "range": false,
+              "format": "time_series"
+            }
+          ],
+          "gridPos": {
+            "x": 18,
+            "y": 114,
+            "w": 6,
+            "h": 5
+          },
+          "id": 61,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#58d8d1"
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Unavailable",
+                      "color": "#f4bd63",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Available",
+                      "color": "#7fe1ac",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "auto",
+            "wideLayout": false,
+            "text": {
+              "titleSize": 12,
+              "valueSize": 16
+            },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "type": "stat",
+          "title": "Support plan",
+          "description": "Verified product class when present.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "nyxguard_dashboard_support_entitlement_product{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "editorMode": "code",
+              "instant": true,
+              "range": false,
+              "format": "time_series"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 119,
+            "w": 8,
+            "h": 3
+          },
+          "id": 62,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#58d8d1"
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "1": {
+                      "text": "NyxGuard",
+                      "color": "#82b5ff",
+                      "index": 0
+                    },
+                    "2": {
+                      "text": "Premium",
+                      "color": "#82b5ff",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "auto",
+            "wideLayout": false,
+            "text": {
+              "titleSize": 12,
+              "valueSize": 16
+            },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "type": "stat",
+          "title": "Support enabled",
+          "description": "Whether the existing policy makes the entitlement usable.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "nyxguard_dashboard_support_entitlement_enabled{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"}",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "editorMode": "code",
+              "instant": true,
+              "range": false,
+              "format": "time_series"
+            }
+          ],
+          "gridPos": {
+            "x": 8,
+            "y": 119,
+            "w": 8,
+            "h": 3
+          },
+          "id": 63,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#58d8d1"
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Disabled",
+                      "color": "#a5afbe",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Enabled",
+                      "color": "#7fe1ac",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "auto",
+            "wideLayout": false,
+            "text": {
+              "titleSize": 12,
+              "valueSize": 16
+            },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "type": "stat",
+          "title": "Support last verified",
+          "description": "Last locally recorded successful verification.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "nyxguard_dashboard_support_entitlement_last_verified_timestamp_seconds{job=~\"${manager_job:regex}\",instance=~\"${manager_instance:regex}\"} * 1000",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "editorMode": "code",
+              "instant": true,
+              "range": false,
+              "format": "time_series"
+            }
+          ],
+          "gridPos": {
+            "x": 16,
+            "y": 119,
+            "w": 8,
+            "h": 3
+          },
+          "id": 64,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "dateTimeAsIso",
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#58d8d1"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "auto",
+            "wideLayout": false,
+            "text": {
+              "titleSize": 12,
+              "valueSize": 16
+            },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

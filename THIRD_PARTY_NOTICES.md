@@ -2,7 +2,9 @@
 
 NyxGuard Manager uses independently licensed material. Its [proprietary agreement](LICENSE.md) applies to the original material identified in that agreement. Each third-party component retains its own copyright and license terms, including any rights to obtain source, modify or redistribute that component.
 
-This notice identifies major components and exact license or source references available for the Manager 6.0.0 distribution. It accompanies the [release manifest](release-manifest.json), which identifies the distributed images. Package-level notices also apply.
+This notice identifies major components and exact license or source references available for the Manager 6.0.1 distribution. It accompanies the [release manifest](release-manifest.json), which identifies the distributed images. Package-level notices also apply.
+
+The [6.0.1 runtime source references](release-source/6.0.1/runtime-sources/README.md) identify versioned inputs and build instructions.
 
 ## Manager application and runtime
 

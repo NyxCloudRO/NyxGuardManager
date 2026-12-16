@@ -9,7 +9,7 @@
 Manage TLS, reverse proxy routes and application security policies on your own Linux host. NyxGuard Manager gives self-hosters and infrastructure operators a single place to configure traffic controls, investigate events, manage access and reach private services over optional WireGuard tunnels.
 
 <p align="center">
-  <a href="https://github.com/NyxCloudRO/NyxGuardManager/releases/latest"><img alt="Stable release" src="https://img.shields.io/badge/Stable%20release-6.0.0-286981?style=flat-square"></a>
+  <a href="https://github.com/NyxCloudRO/NyxGuardManager/releases/latest"><img alt="Stable release" src="https://img.shields.io/badge/Stable%20release-6.0.1-286981?style=flat-square"></a>
   <a href="https://hub.docker.com/r/nyxmael/nyxguardmanager"><img alt="Docker pulls" src="https://img.shields.io/docker/pulls/nyxmael/nyxguardmanager?style=flat-square&amp;logo=docker&amp;label=Docker%20pulls"></a>
   <a href="#system-requirements"><img alt="Linux amd64" src="https://img.shields.io/badge/Linux-amd64-286981?style=flat-square&amp;logo=linux&amp;logoColor=white"></a>
   <a href="docs/installation.md#supported-operating-systems"><img alt="Ubuntu and Debian" src="https://img.shields.io/badge/Hosts-Ubuntu%20%7C%20Debian-286981?style=flat-square"></a>
@@ -24,7 +24,7 @@ Manage TLS, reverse proxy routes and application security policies on your own L
   <a href="https://nyxcloud.ro/nyxguard/">Product site</a>
 </p>
 
-## Major Release 6.0.0
+## NyxGuard Manager 6.0.1
 
 <table>
   <thead>
@@ -36,7 +36,7 @@ Manage TLS, reverse proxy routes and application security policies on your own L
   <tbody>
     <tr>
       <td width="240" align="left">NyxGuard Manager</td>
-      <td width="720" align="left"><strong>6.0.0</strong></td>
+      <td width="720" align="left"><strong>6.0.1</strong></td>
     </tr>
     <tr>
       <td width="240" align="left">VPN Agent</td>
@@ -48,12 +48,12 @@ Manage TLS, reverse proxy routes and application security policies on your own L
     </tr>
     <tr>
       <td width="240" align="left">Grafana integration</td>
-      <td width="720" align="left"><strong>Dashboard 2.0.0</strong></td>
+      <td width="720" align="left"><strong>Dashboard 2.0.1</strong></td>
     </tr>
   </tbody>
 </table>
 
-6.0.0 redesigns the application shell and Dashboard, expands account security and delegated permissions, improves policy activation and recovery, and moves Docker observation to a scoped host service. The supported updater migrates existing Manager 5.0.0–5.0.17 installations in place. [Official release](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/6.0.0) · [Full changelog](CHANGELOG.md)
+6.0.1 improves the Dashboard’s first load with retained traffic. It adds a more compact desktop layout, adaptive table sizes, a redesigned Grafana dashboard and more precise crawler verification. [Official release](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/6.0.1) · [Full changelog](CHANGELOG.md)
 
 ## Capabilities
 
@@ -161,7 +161,7 @@ Open the HTTPS address printed by the installer. Generate a setup authorization 
 
 ## Update in place
 
-For supported installations from **5.0.0 through 5.0.17**, review the [6.0.0 upgrade procedure](docs/upgrade-6.0.0.md). Schedule downtime, take an independent backup and confirm capacity for new images, the cold backup and verification copies.
+For **6.0.0** and supported **5.0.0 through 5.0.17** installations, review the [6.0.1 upgrade procedure](docs/upgrade-6.0.1.md). Schedule downtime, take an independent backup and confirm capacity for new images, the cold backup and verification copies.
 
 Root shell:
 
@@ -175,15 +175,15 @@ With sudo:
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | sudo bash
 ```
 
-Use a freshly downloaded updater from main and confirm Manager 6.0.0 at the prompt. The updater validates the starting schema and configuration, verifies a cold backup, selects the release components and checks recovery before completing the upgrade. On an earlier official 6.0.0 build, the same command validates the installed image and performs the guarded refresh. The exact current image returns without a service restart. Prepare to sign in again after credential migration. Validate proxy routes, TLS, monitoring and any configured VPN afterward.
+Download a fresh updater from main and confirm Manager 6.0.1 at the prompt. The updater validates the starting schema and configuration, verifies a cold backup, selects pinned release components, and preserves the existing volumes. Prepare to sign in again after credential migration. Validate proxy routes, TLS, monitoring and any configured VPN afterward.
 
-Already on an earlier 6.0.0 image? Use the [guarded refresh](docs/upgrade-6.0.0.md#refresh-an-earlier-600-installation).
+For installations staying on 6.0.0, use the [explicit guarded 6.0.0 refresh](docs/upgrade-6.0.0.md#refresh-an-earlier-600-installation).
 
 ### Post-upgrade security setup
 
 Sign in with your existing account and open **My Account → Password & Security → Post-upgrade security setup**. The guide shows currently enrolled methods and recovery code status. It offers TOTP and WebAuthn where supported. Administrators can use the protected host console to configure installation emergency recovery. You can return to optional steps later.
 
-[Account security after upgrading](docs/upgrade-6.0.0.md#review-account-security) · [Recovery procedures](docs/advanced-recovery.md)
+[Account security after upgrading](docs/upgrade-6.0.1.md#review-account-security) · [Recovery procedures](docs/advanced-recovery.md)
 
 ## Docker deployment
 
@@ -191,7 +191,7 @@ Use the [installer](docs/installation.md) for standard host provisioning, automa
 
 ## Monitoring and VPN
 
-Connect the optional Prometheus integration using a scoped scrape token and import Grafana Dashboard 2.0.0. To reach private services over WireGuard, enable the optional VPN Agent on a host with usable TUN.
+Connect the optional Prometheus integration using a scoped scrape token and import Grafana Dashboard 2.0.1. To reach private services over WireGuard, enable the optional VPN Agent on a host with usable TUN.
 
 [Monitoring guide](docs/monitoring.md) · [VPN host requirements and setup](docs/vpn-client.md)
 
