@@ -29,13 +29,19 @@ require(manifest['format']=='nyxguard-current-distribution-v1'
         and manifest['manager']['version']==version and manifest['github']['officialTag']==version
         and manifest['github']['distributionBranch']=='main','Current distribution metadata differs from .version')
 require(re.fullmatch(r'sha256:[a-f0-9]{64}',digest) and f'{manager}@{digest}' in images
-        and f"CORRECTED_600_IMAGE='{digest}'" in updater
-        and f'expected_manager={digest}' in (ROOT/'install.sh').read_text(),
+        and f"ACCEPTED_601_IMAGE='{digest}'" in updater
+        and f'image_ref+="@{digest}"' in (ROOT/'install.sh').read_text(),
         'Installer, updater, Compose and distribution metadata must pin the same Manager digest')
 require(manifest['agent']['image']==agent_image and manifest['database']['image']==database
         and manifest['database']['schema']==policy['schema'],'Distribution dependencies differ from release policy')
 checksums=dict((name,value) for value,name in (line.split() for line in (ROOT/'SHA256SUMS').read_text().splitlines()))
-distribution_files={'install.sh','update.sh','docker-compose.yml','release-manifest.json'}
+dashboard='monitoring/grafana/'+manifest['grafana']['asset']
+dashboard_alias='monitoring/grafana/nyxguard-main.json'
+distribution_files={'install.sh','update.sh','docker-compose.yml','release-manifest.json',dashboard,dashboard_alias}
+portable=json.loads((ROOT/dashboard).read_text())
+require(portable['description'].startswith(f"Dashboard {manifest['grafana']['version']}.") and
+        (ROOT/dashboard).read_bytes()==(ROOT/dashboard_alias).read_bytes(),
+        'Grafana download, manifest version and dashboard alias differ')
 require(set(checksums)==distribution_files and set(manifest['sha256'])==distribution_files-{'release-manifest.json'},
         'Current distribution checksum inventory differs')
 for name in distribution_files:

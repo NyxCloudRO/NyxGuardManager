@@ -1,0 +1,42 @@
+[
+  {
+    "sha256": "b3e3fcbb629e4d357a9cc0af5b146b85959bcf1cefe87e529d2c0a9234be737f",
+    "url": "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.gz",
+    "filename": "expat.tar.gz"
+  },
+  {
+    "sha256": "40b43f4f7eab6f627d0d968fa11a46c845c8a170bdb1227c8694f1c980530df1",
+    "url": "https://github.com/libexpat/libexpat/commit/d6febd894fd9e1df62af203d16bd478f7e7e50b4.diff",
+    "filename": "expat-141595.diff"
+  },
+  {
+    "sha256": "d6d8de93a4a3796eb45f7485e3782060fbd50678ca845d084c36d206c6792319",
+    "url": "https://github.com/libexpat/libexpat/commit/ae1ada35c87169f48202ac37b007c27c92cc5a61.diff",
+    "filename": "expat-137992.diff"
+  },
+  {
+    "sha256": "fb5eda8ffb053fded2bb1fb5e78d22aad9207665e46cf4a1161d01da42119751",
+    "url": "https://github.com/libexpat/libexpat/commit/c878885fe8fbee8b63ab2d7068be70c83cd7f1b4.diff",
+    "filename": "expat-141596.diff"
+  },
+  {
+    "sha256": "71d49935bdc186dafc1f4b0a8ba44dba1bf4abc8ca52d4621f2039ec8fdcc95f",
+    "url": "https://openresty.org/download/openresty-1.31.9.1.tar.gz",
+    "filename": "openresty.tar.gz"
+  },
+  {
+    "sha256": "ad72fc23348d715a330994984531fab9b3606e160483236737f9a4a6957d9452",
+    "url": "https://codeload.github.com/leev/ngx_http_geoip2_module/tar.gz/refs/tags/3.4",
+    "filename": "geoip2.tar.gz"
+  },
+  {
+    "sha256": "fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174",
+    "url": "https://curl.se/download/curl-8.24.0.tar.xz",
+    "filename": "curl.tar.xz"
+  },
+  {
+    "sha256": "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8",
+    "url": "https://sqlite.org/2026/sqlite-autoconf-3550000.tar.gz",
+    "filename": "sqlite-autoconf-3550000.tar.gz"
+  }
+]
