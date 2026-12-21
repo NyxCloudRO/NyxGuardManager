@@ -29,7 +29,7 @@ require(manifest['format']=='nyxguard-current-distribution-v1'
         and manifest['manager']['version']==version and manifest['github']['officialTag']==version
         and manifest['github']['distributionBranch']=='main','Current distribution metadata differs from .version')
 require(re.fullmatch(r'sha256:[a-f0-9]{64}',digest) and f'{manager}@{digest}' in images
-        and f"ACCEPTED_601_IMAGE='{digest}'" in updater
+        and f"ACCEPTED_602_IMAGE='{digest}'" in updater
         and f'image_ref+="@{digest}"' in (ROOT/'install.sh').read_text(),
         'Installer, updater, Compose and distribution metadata must pin the same Manager digest')
 require(manifest['agent']['image']==agent_image and manifest['database']['image']==database

@@ -1,0 +1,80 @@
+{
+  "format": "nyxguard-release-policy-v1",
+  "version": "6.0.2",
+  "schema": 51,
+  "agent": "5.0.2",
+  "agentImage": "nyxmael/nyxguardmanager-vpn-agent:5.0.2-hardened.1@sha256:2f6bd38cba14cd518e440be75dc48bb133bc40af9cddaa75d4f9fb056b4dd2ca",
+  "sources": {
+    "5.0.0": 42,
+    "5.0.1": 42,
+    "5.0.2": 43,
+    "5.0.3": 45,
+    "5.0.4": 45,
+    "5.0.5": 45,
+    "5.0.6": 45,
+    "5.0.7": 45,
+    "5.0.8": 45,
+    "5.0.9": 45,
+    "5.0.10": 45,
+    "5.0.11": 46,
+    "5.0.12": 46,
+    "5.0.13": 46,
+    "5.0.14": 49,
+    "5.0.15": 49,
+    "5.0.16": 49,
+    "5.0.17": 49,
+    "6.0.0": 51,
+    "6.0.1": 51
+  },
+  "readiness": {
+    "startupIdleMs": 60000,
+    "migrationIdleMs": 45000,
+    "workUnitBudgetMs": 100,
+    "fixedBudgetMs": 120000,
+    "maximumBudgetMs": 1800000
+  },
+  "volatileTelemetry": [
+    "nyxguard_traffic_stat"
+  ],
+  "database": {
+    "image": "nyxmael/nyxguardmanager-mariadb:10.11.20@sha256:d864443ca120a650b605187d0f806b735070720e96451ad320e87778220b985c",
+    "trafficEngine": "InnoDB",
+    "transactionalTables": [
+      "nyxguard_ip_rule",
+      "audit_log",
+      "auth",
+      "nyx_auth_account",
+      "nyx_auth_credential",
+      "nyx_auth_transaction",
+      "nyx_auth_installation",
+      "user",
+      "user_permission",
+      "sso_state",
+      "setting"
+    ]
+  },
+  "majorUpgradeSources": [
+    "5.0.0",
+    "5.0.1",
+    "5.0.2",
+    "5.0.3",
+    "5.0.4",
+    "5.0.5",
+    "5.0.6",
+    "5.0.7",
+    "5.0.8",
+    "5.0.9",
+    "5.0.10",
+    "5.0.11",
+    "5.0.12",
+    "5.0.13",
+    "5.0.14",
+    "5.0.15",
+    "5.0.16",
+    "5.0.17"
+  ],
+  "legacyNginxStartupSha256": [
+    "ac784e66197144d0f9308596c879a4f19e4eefefa94532d12a8055e9dd460527",
+    "ea03a6628a39a8d057284839627b7cf44dc492b1d16d2cc43edb80bc0c214057"
+  ]
+}
