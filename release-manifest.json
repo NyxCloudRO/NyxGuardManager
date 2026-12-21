@@ -1,15 +1,15 @@
 {
   "format": "nyxguard-current-distribution-v1",
   "manager": {
-    "version": "6.0.1",
+    "version": "6.0.2",
     "tags": [
-      "6.0.1",
+      "6.0.2",
       "latest"
     ],
-    "image": "nyxmael/nyxguardmanager@sha256:6768e53dcc64216d477ec601c62cafce2d932f9124aa4429cae617090f849a3b",
+    "image": "nyxmael/nyxguardmanager@sha256:4190f52e117484a43b2c12d17007a1ae0be611a4ebdf12d4f60c7b50bf67b78f",
     "platform": "linux/amd64",
-    "sourceRevision": "d38aa877f980ab8d5bfdbcb2026f1c718c41fb4b",
-    "sourceFingerprint": "d38aa877f980ab8d5bfdbcb2026f1c718c41fb4b1648a7c04eccda68123a675b"
+    "sourceRevision": "61e8b3bd83769f1dd0bd117c930619be0acf59ae",
+    "sourceFingerprint": "61e8b3bd83769f1dd0bd117c930619be0acf59aedc9ec3c0e880b68c8e1f92cc"
   },
   "agent": {
     "version": "5.0.2",
@@ -21,19 +21,19 @@
     "image": "nyxmael/nyxguardmanager-mariadb:10.11.20@sha256:d864443ca120a650b605187d0f806b735070720e96451ad320e87778220b985c"
   },
   "grafana": {
-    "version": "2.0.1",
-    "asset": "nyxguard-manager-grafana-dashboard-2.0.1.json"
+    "version": "3.0.0",
+    "asset": "nyxguard-manager-grafana-dashboard-3.0.0.json"
   },
   "github": {
-    "officialTag": "6.0.1",
+    "officialTag": "6.0.2",
     "historicalWithdrawnTag": "v6.0.0",
     "distributionBranch": "main"
   },
   "sha256": {
-    "install.sh": "be074973ccfc67af64b2936032b463758c04be08bc41d2db024f15f0cae30dc8",
-    "update.sh": "5b435a3f3ce7ed6fe27810a3598ed53c46bbe049971097509f7a32ce20937f70",
-    "docker-compose.yml": "1aac69e17f19db0136d021af33133dbb4c5d1d023ea3e719e3b291555079921c",
-    "monitoring/grafana/nyxguard-manager-grafana-dashboard-2.0.1.json": "a108ad1461955923f48ac4d2f9e710ad151063883a62b1ab28819cfa0fcdc313",
-    "monitoring/grafana/nyxguard-main.json": "a108ad1461955923f48ac4d2f9e710ad151063883a62b1ab28819cfa0fcdc313"
+    "install.sh": "a8417b25ab55b8cf09fdcbdf6a6f766c01a79126cd2a0f3fc669cf56327790d7",
+    "update.sh": "899a6ee8b9b2fc457c9499815197515c3f571ba5f395a87bc0f3a256ae0c0986",
+    "docker-compose.yml": "7c542bddc8fd4e7f6a519e4f9445d5aaf841f6b562327420f7a70154990b4512",
+    "monitoring/grafana/nyxguard-manager-grafana-dashboard-3.0.0.json": "ab6aca23d59c4442cb2ad3b594121ffc047c35f06a72e45fbfc5fb143bbe9d94",
+    "monitoring/grafana/nyxguard-main.json": "ab6aca23d59c4442cb2ad3b594121ffc047c35f06a72e45fbfc5fb143bbe9d94"
   }
 }

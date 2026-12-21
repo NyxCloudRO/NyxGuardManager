@@ -1,6 +1,6 @@
 # Public host updater
 
-Current Manager release: **6.0.1**, compatible hardened VPN Agent **5.0.2**, patched MariaDB **10.11.20**, schema **51**. See the [current release guide](../docs/upgrade-6.0.0.md). Historical source and recovery paths follow.
+Current Manager release: **6.0.2**, compatible hardened VPN Agent **5.0.2**, patched MariaDB **10.11.20**, schema **51**. See the [current release guide](../docs/upgrade-6.0.2.md). Historical source and recovery paths follow.
 
 
 ## Historical adapter and runtime provenance through 5.0.9

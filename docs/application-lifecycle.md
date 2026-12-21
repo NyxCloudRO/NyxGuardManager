@@ -1,6 +1,6 @@
 # Application lifecycle
 
-NyxGuard Manager 6.0.0 is a Docker Compose application for Linux amd64. The host installer and updater provide the supported provisioning, upgrade and recovery path.
+NyxGuard Manager 6.0.2 is a Docker Compose application for Linux amd64. The host installer and updater provide the supported provisioning, upgrade and recovery path.
 
 ## Provisioning
 
@@ -10,7 +10,7 @@ Keep the installer-generated Compose configuration, named volumes, database cred
 
 ## Normal upgrade
 
-Follow the [6.0.0 upgrade guide](upgrade-6.0.0.md). The updater validates the starting version, schema, component identities, running configuration and required space. It confirms the target through the terminal and takes a verified cold backup. It preserves persistent mounts through changes to Manager, optional Agent and the appropriate database image. It confirms readiness, schema and configuration before accepting the release.
+Follow the [6.0.2 upgrade guide](upgrade-6.0.2.md). The updater validates the starting version, schema, component identities, running configuration and required space. It confirms the target through the terminal and takes a verified cold backup. It preserves persistent mounts through changes to Manager, optional Agent and the appropriate database image. It confirms readiness, schema and configuration before accepting the release.
 
 Recovery data and local diagnostics are root-only under the installation's `.upgrade` directory. Backups and archives can grow with the installation. Keep a separate backup with a tested recovery path.
 

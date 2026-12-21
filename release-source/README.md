@@ -1,6 +1,6 @@
 # Release source map
 
-Current Manager release: **6.0.1**, compatible hardened VPN Agent **5.0.2**, patched MariaDB **10.11.20**, schema **51**. See the [current release guide](6.0.0/README.md). Historical source and recovery paths follow.
+Current Manager release: **6.0.2**, compatible hardened VPN Agent **5.0.2**, patched MariaDB **10.11.20**, schema **51**. See the [current release guide](6.0.2/README.md). Historical source and recovery paths follow.
 
 
 `release-source/` contains the versioned build inputs, asserted compiled

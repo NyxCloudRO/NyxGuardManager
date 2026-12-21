@@ -13,11 +13,11 @@ curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/upd
 bash /tmp/nyxguard-update.sh --restore-backup /opt/nyxguardmanager/.upgrade/backup-<timestamp>
 ```
 
-Use the current `main` updater shown above for a supported 6.0.0 backup. The restore asks for confirmation. Later writes will be lost. Never switch an old Manager image onto an incompatible newer schema. A checksum or restore verification failure preserves the pending record and returns an error; retain the backup for investigation. For a custom installation set `INSTALL_DIR` to its existing directory.
+Use the current `main` updater shown above for a supported 6.0.x backup. The restore asks for confirmation. Later writes will be lost. Never switch an old Manager image onto an incompatible newer schema. A checksum or restore verification failure preserves the pending record and returns an error; retain the backup for investigation. For a custom installation set `INSTALL_DIR` to its existing directory.
 
 ## Historical recovery through 5.0.9
 
-The material below describes the previous recovery implementation and historical major transitions. It does not describe the normal 6.0.0 upgrade workflow.
+The material below describes the previous recovery implementation and historical major transitions. It does not describe the normal 6.0.2 upgrade workflow.
 
 # Advanced recovery and independent installations
 
