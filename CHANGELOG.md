@@ -1,6 +1,37 @@
 # NyxGuard Manager changelog
 
-## 6.0.2 — Traffic inspection and resource monitoring (2026-12-21)
+## 6.0.3 — Advanced Traffic Intelligence and Update Manager Reliability
+
+Manager 6.0.3 adds five views to the existing Dashboard and Live Traffic chart. It also makes the boundary between release preparation in Manager and installation on the host explicit.
+
+### Update Manager and upgrade reliability
+
+- On 6.0.1 and 6.0.2 the preparation endpoint rejected the request before a job existed. The terminal stayed empty and the administrator received a generic diagnostic reference. **Use the host CLI to reach 6.0.3 from either version.** Installing a new release cannot change the updater inside a running older image.
+- Starting with 6.0.3, administrators can prepare a newer stable release after acknowledging the backup choice. Manager records the job, compares the official GitHub release and tagged manifest with the Docker Hub digest and platform, then displays the host command. Preparation expires after one hour. Reopen Update Manager to inspect the most recent job, including interrupted checks and diagnostic references.
+- **Host confirmation is required.** Run the displayed command as root on the installation host and verify the target. Follow the host terminal for the image pull, policy checks, persistent backup, service restart, verification and recovery. The browser does not control Docker or run host commands. Seeing the target version after reconnecting only confirms the running version.
+
+### Advanced Traffic Intelligence
+
+- Switch between traffic volume, HTTP status families, security detections, transfer and HTTP error rate inside either chart. Use the interval selector, keyboard inspection and series controls to investigate a peak. Hold Live Traffic to inspect earlier intervals.
+- Request counts and HTTP families come from retained access records. HTTP errors are responses with status 400 or above. Their share uses all observed requests as the denominator. Empty intervals have no error percentage. Unknown outcomes remain separate.
+- RX measures request length and TX measures bytes sent per interval. Incomplete byte observations leave a gap in the affected series. These are byte totals, not rates.
+- Security intervals count recorded Bot Defence, DDoS, SQL Shield and other detection events. Multiple events may concern one request. A detection does not prove a block or a successful attack. Retained history cannot establish uninterrupted coverage.
+
+### Dashboard and support pages
+
+- Six compact KPI tiles use distinct icons, aligned figures and consistent colors for requests, non-error responses, HTTP errors, unique IP addresses, RX and TX. An address count does not measure individual people.
+- Ice blue memory instruments, aqua VPN accents and steel blue IP indicators complement the cyan traffic traces. Chart controls wrap on narrower displays.
+- Professional Support License and Diagnostics & Support have separate cyan and amber headers with inset text, custom icons and responsive action placement.
+
+### Installation and compatibility
+
+Use the official installer for new hosts. For supported 5.0.0–5.0.17 and 6.0.0–6.0.2 installations, take an independent backup and run the official host updater. The host checks the installed schema and release policy. This release retains schema 51, MariaDB 10.11.20, VPN Agent 5.0.2 (hardened.1), Grafana dashboard 3.0.0 and NMPLA 1.1.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | bash
+```
+
+## 6.0.2 — Traffic inspection and resource monitoring
 
 Administrators can now hold a traffic spike in view while new requests arrive, compare HTTP outcomes at the same instant and distinguish a quiet period from missing observations. Manager 6.0.2 also reduces repeated work when multiple Dashboard panels read retained traffic.
 
@@ -100,7 +131,7 @@ Administrators can now hold a traffic spike in view while new requests arrive, c
 - Compare exact Manager 6.0.0 image identities during the ordinary host update procedure. Recognized earlier images use guarded refresh. The exact current image returns without a service restart.
 - Include NMPLA Version 1.1 and the independently licensed runtime notices in the Manager image.
 
-## 6.0.0 · 2026-12-13
+## 6.0.0
 
 NyxGuard Manager 6.0.0 brings the reverse proxy, protection controls, account security and operational monitoring into a redesigned administration console. It also introduces a data-preserving move to Schema 51 and separates Manager's limited host observations from Docker orchestration.
 
@@ -243,7 +274,7 @@ Cold or changing historical scans can still take seconds; favorable synthetic wa
 
 ---
 
-## [5.0.15] - 2026-10-20
+## [5.0.15]
 
 - Prevent backend heap exhaustion when Dashboard and Live Traffic scan larger retained access-log histories. Bound the optional parsed-log cache by estimated memory and record count; continue scanning every retained record when a file is too large to cache.
 - Preserve traffic totals, time ranges, pagination, blocked-request attribution and the distinction between unavailable values and measured zero.
@@ -251,7 +282,7 @@ Cold or changing historical scans can still take seconds; favorable synthetic wa
 
 Schema remains 49. VPN Agent remains independently versioned at 5.0.2. Existing licensing, security runtime and persistent-data formats are retained. Production deployment and post-deployment validation are separate operator actions.
 
-## 5.0.14 — 2026-10-20
+## 5.0.14
 
 NyxGuard Manager 5.0.14 brings the development cycle's access controls, interface refinements and monitoring corrections together. Administrators gain a dedicated read-only NyxAgent experience, clearer policy navigation, more reliable traffic collection and alerts, and a portable monitoring setup. The release retains the six supported languages, twelve themes, existing licensing model and independently versioned VPN Agent.
 
@@ -321,7 +352,7 @@ NyxGuard Manager 5.0.14 brings the development cycle's access controls, interfac
 - Real external ACME issuance/renewal was not repeated in this qualification. Existing local TLS and Certbot compatibility evidence has a narrower scope.
 - Build reproduction requires documented local base images and pinned vendor inputs. The history-free source archive alone is not a standalone application rebuild kit.
 
-## 5.0.13 — 2026-10-13
+## 5.0.13
 
 - Refined Proxy Host setup with a stable five-step wizard and live configuration summary.
 - Added consistent management toolbars, responsive action menus, and accessible in-app confirmations.
@@ -334,7 +365,7 @@ NyxGuard Manager 5.0.14 brings the development cycle's access controls, interfac
 
 See [release notes](release-source/5.0.13/RELEASE-NOTES.md) for details.
 
-## 5.0.12 — 2026-10-11
+## 5.0.12
 
 - Restored compact Protected Apps rows, domain badges, keyboard focus, confirmed-state updates and security-change confirmations.
 - Preserved recovery installation identity across retries and improved safe licensing transport/configuration diagnostics.
@@ -347,7 +378,7 @@ See [release notes](release-source/5.0.13/RELEASE-NOTES.md) for details.
 
 See [release notes](release-source/5.0.12/RELEASE-NOTES.md) for qualification and limitations.
 
-## 5.0.11 — 2026-10-11
+## 5.0.11
 
 - Repaired Certbot initialization, immutable dependency seeding, corruption recovery and Cloudflare DNS plugin handling.
 - Repaired certificate API confidentiality: certificate JSON omits stored private keys, PEM material and provider credentials while retaining safe presence indicators. Authorized binary certificate export remains available.
@@ -360,7 +391,7 @@ See [release notes](release-source/5.0.12/RELEASE-NOTES.md) for qualification an
 
 See [release notes](release-source/5.0.11/RELEASE-NOTES.md) for compatibility, qualification scope and known limitations.
 
-## 5.0.10 — 2026-10-10
+## 5.0.10
 
 - Replace normal upgrade handovers with one self-contained host updater using Compose, the existing MariaDB service and persistent storage.
 - Verify a cold pre-migration backup, official artifact identities, supported source schema, migrations, service health and durable data; restore only on genuine failure.
@@ -370,7 +401,7 @@ See [release notes](release-source/5.0.11/RELEASE-NOTES.md) for compatibility, q
 - Build Manager with a sanitized filesystem and fresh layer history, excluding inherited runtime credentials and user-data paths.
 
 
-## [5.0.9] - 2026-10-09
+## [5.0.9]
 
 - Preserve distinct legacy Threat History associations across duplicate events, interrupted migrations and retry.
 - Accept legitimate unactivated licensing SQL NULL states while retaining strict sealed-state authentication and identity checks.
@@ -380,14 +411,14 @@ See [release notes](release-source/5.0.11/RELEASE-NOTES.md) for compatibility, q
 - Keep schema 45, VPN Agent 5.0.1, mandatory verified SQL backups and staged restore. Guarded sources are 5.0.0–5.0.8.
 - Synchronize root/sudo one-line installation instructions and preserve historical Ubuntu/Debian support independently of hotfix testing.
 
-## 5.0.8 — 2026-10-09
+## 5.0.8
 
 - Accept valid completed historical handover target ledgers without weakening checksum, identity, schema or recovery validation.
 - Check retained transaction compatibility before preparing replacement service names.
 - Preserve verified SQL backup/restore, schema 45, VPN Agent 5.0.1 and guarded source versions 5.0.0–5.0.7.
 - Sanitize public documentation, correct current version examples, and add dependency and publication hygiene gates.
 
-## 5.0.7 — 2026-10-09
+## 5.0.7
 
 - Keep staged SQL restore monitoring on a separate connection; tolerate transient observation failures within bounded idle and total deadlines. Verify complete restored rows/schema before backup acceptance.
 - Stop failed SQL helpers and remove only their newly allocated failed staging schemas/import users; preserve diagnostic containers and protected recovery sets.
@@ -411,7 +442,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [5.0.5] - 2026-10-08
+## [5.0.5]
 
 NyxGuard Manager 5.0.5 strengthens the existing updater, protected backups, and recovery workflow. The database remains at schema 45, and VPN Agent 5.0.1 remains compatible.
 
@@ -430,7 +461,7 @@ NyxGuard Manager 5.0.5 strengthens the existing updater, protected backups, and 
 
 Retain an independent database and volume backup before updating. Rollback after database migration requires a verified pre-upgrade recovery set; configuration exports alone cannot restore the database.
 
-## [5.0.4] - 2026-10-07
+## [5.0.4]
 
 Corrective upgrade/recovery release; schema 45 and VPN Agent 5.0.1 retained.
 License and Diagnostics & Support reuse the shared page shell. Expired crawler
@@ -438,7 +469,7 @@ allowances expose effective state and require fresh verification for renewal.
 Ubuntu 26.04 LTS Manager operation is supported (tested on 26.04.1).
 See the [release notes](release-source/5.0.4/RELEASE-NOTES.md).
 
-## [5.0.3] - 2026-10-04
+## [5.0.3]
 
 NyxGuard Manager 5.0.3 extends historical analytics, administrative audit intelligence, and the shared application workspace. The database advances to 45 migrations.
 
@@ -463,7 +494,7 @@ NyxGuard Manager 5.0.3 extends historical analytics, administrative audit intell
 
 Use the supported updater from 5.0.2 and keep an independent database/volume backup. Migrations 44 and 45 are forward-only: rollback requires a verified pre-upgrade database and volume recovery set. Configuration exports alone cannot restore the database.
 
-## [5.0.2] - 2026-10-03
+## [5.0.2]
 
 NyxGuard Manager 5.0.2 improves audit integrity, temporary security-rule cleanup, traffic-view performance, and responsive administration. This release brings the database to 43 migrations.
 
@@ -501,7 +532,7 @@ The VPN Agent remains compatible with the unchanged 5.0.1 Agent image. Release v
 
 A global action/button spacing audit is planned for a future release. Save/Cancel, Edit/Delete, Delete All and adjacent actions, confirmations, table actions, modal footers, and compact toolbars still need a consistent modest-spacing review across supported viewport sizes. This release corrects the Traffic Rules Save/Cancel spacing; it does not claim to resolve every action group.
 
-## [5.0.1] - 2026-10-01
+## [5.0.1]
 
 ### Improved
 
@@ -522,7 +553,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - 5.0.0 installations can update to 5.0.1 through the supported same-major handover. Retain an independent backup before updating. The VPN Agent is published under the matching 5.0.1 tag with unchanged 5.0.0 image content.
 - Database migration count remains 42; no new migration is added.
 
-## [5.0.0] - 2026-09-27
+## [5.0.0]
 
 ### Added
 
@@ -552,7 +583,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - The in-app 4.0.18 to 5.0.0 upgrade requires working Docker socket group access, all five named volumes, the paired VPN agent, and a Compose-managed installation. It creates a verified SQL, volume, Compose, image and vault recovery set before migration. Operators should retain a separate host backup as well. The generic host-side `update.sh` does not perform major upgrades.
 - Restoring a 4.x application after migration 42 requires restoring the matching pre-upgrade database and application volumes.
 
-## [4.0.18] - 2026-08-30
+## [4.0.18]
 
 ### Added
 
@@ -571,7 +602,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Ensured the public updater removes stale Compose build-metadata overrides so upgraded installations report the image's authoritative version.
 - Updated application, container, installer, Compose, and documentation version metadata to `4.0.18`.
 
-## [4.0.16] - 2026-07-23
+## [4.0.16]
 
 ### Fixed
 
@@ -585,7 +616,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Promoted the unchanged VPN agent to matching `4.0.16` and `latest` tags at digest `sha256:4f4c347e6c18ac316b21ff76a00c1f3eba171645fb1ffe9a91bb07d3b20161c7`.
 - Updated application, container, installer, Compose, and documentation version metadata to `4.0.16`.
 
-## [4.0.15] - 2026-07-18
+## [4.0.15]
 
 ### Fixed
 
@@ -605,7 +636,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Added regression coverage for recent, stale, missing, and interface-down handshake states.
 - Republished the `4.0.15` Manager image with the tested in-app handover and frontend-loading corrections; `4.0.15` and `latest` resolve to digest `sha256:28ad5ca15a1c44bb35377cfb2a96b25ee2803e7c561cf9aec502821d5178e209`.
 
-## [4.0.14] - 2026-07-15
+## [4.0.14]
 
 ### Major improvement — Multi-site WireGuard VPN Client
 
@@ -633,7 +664,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Added a comprehensive networking guide for remote-site planning, routing, firewalls, NAT, diagnostics, application publishing, and multi-site deployments.
 - Expanded release documentation and in-app guidance for production planning and day-two operations.
 
-## [4.0.13] - 2026-07-13
+## [4.0.13]
 
 ### Added
 - Published the official `nyxmael/nyxguardmanager:4.0.13` Docker image and updated `latest` to the identical release digest.
@@ -655,7 +686,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 ### Security
 - Bound hardened access cookies to the protected hostname by using the browser-enforced `__Host-` prefix with `Secure` and `Path=/`.
 
-## [4.0.12] - 2026-05-16
+## [4.0.12]
 
 ### Added
 - Added a fresh Docker release image for `4.0.12`.
@@ -673,7 +704,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Preserved the certificate expiry table display fix in the new release image.
 - Fixed several theme and panel consistency issues across modern, AppPage, and legacy menu surfaces.
 
-## [4.0.11] - 2026-05-02
+## [4.0.11]
 
 ### Added
 - Added a fresh Docker release image for `4.0.11`.
@@ -703,7 +734,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Fixed bundled Grafana dashboard export so fresh installs and future deployments include the latest production dashboard fixes.
 - Fixed SSO save handling for enablement, provider URL, client ID, client secret, and application slug settings.
 
-## [4.0.10] - 2026-05-01
+## [4.0.10]
 
 ### Added
 - Added a refreshed Docker release image for `4.0.10`.
@@ -729,7 +760,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Fixed Update Manager version detection so the app uses the runtime build version before package metadata.
 - Fixed Docker image pull/apply behavior in the Update Manager to use published plain Docker tags like `4.0.10` instead of non-existent `v4.0.10` tags.
 
-## [4.0.9] - 2026-04-29
+## [4.0.9]
 
 ### Changed
 - Updated release references and setup examples to `4.0.9`.
@@ -744,7 +775,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Unified Certificates table row hover styling so each certificate uses one consistent hover color.
 - Improved startup compatibility after NyxGuard Manager branding updates.
 
-## [4.0.7] - 2026-04-28
+## [4.0.7]
 
 ### Changed
 - Updated release references to `4.0.7`.
@@ -759,7 +790,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Fixed IPs & Locations JSON export so it still downloads the current window payload when the result set is empty.
 - Improved frontend loading after updates so the app renders fully instead of showing only the background.
 
-## [4.0.5] - 2026-04-25
+## [4.0.5]
 
 ### Fixed
 - Updated the app-wide runtime, footer, settings, login, and Event Center version markers to `4.0.5`.
@@ -774,19 +805,19 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Improved Nyx Cobalt sidebar color coverage and account dropdown contrast.
 - Scoped theme-specific account dropdown color fixes so other themes keep their own palette while retaining the dropdown stacking fix.
 
-## [4.0.4] - 2026-04-23
+## [4.0.4]
 
 ### Fixed
 - Improved bundled UI compatibility for the `4.0.4` release.
 
-## [4.0.3] - 2026-04-23
+## [4.0.3]
 
 ### Fixed
 - Fixed the built-in Update Manager modal so all update steps and options remain visible on shorter viewports.
 - Made the update dialog top-aligned and scrollable, with viewport-height fallback handling for browsers without dynamic viewport unit support.
 - Updated the bundled UI version marker to show `4.0.3`.
 
-## [4.0.2] - 2026-04-23
+## [4.0.2]
 
 ### Fixed
 - Improved the release update flow for tagged installs.
@@ -794,13 +825,13 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Kept temporary allow/deny rules out of active-ban API results after expiry.
 - Preserved private/internal and trusted-self source ranges from automatic ban actions.
 
-## [4.0.1] - 2026-04-22
+## [4.0.1]
 
 ### UI
 - Replaced the sidebar Discord entry with a standard `Community` menu item.
 - The new `Community` link opens `https://community.nyxcloud.ro/`.
 
-## [4.0.0] - 2026-03-07
+## [4.0.0]
 
 ### Distribution
 - NyxGuard Manager is now distributed exclusively as a prebuilt Docker image (`nyxmael/nyxguardmanager`) from Docker Hub.
@@ -942,7 +973,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 
 ---
 
-## [3.0.4] - 2026-02-11
+## [3.0.4]
 
 ### Added
 - NyxGuard dashboard host observability block with live host metrics: CPU usage, RAM usage, HDD used/free/total.
@@ -959,7 +990,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Refined theme naming and palette separation for clearer visual identity between themes.
 - Improved attacks view visual language (theme-adaptive attack card/pills/select controls) while keeping readability high.
 
-## [3.0.3] - 2026-02-10
+## [3.0.3]
 
 ### Changed
 - UI/UX polish: refined left sidebar density and spacing (more compact, more readable).
@@ -969,17 +1000,17 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Login branding: updated the login header branding to match the global header palette.
 - Navigation copy: renamed GlobalGate menu entry to **GlobalGate Shieldwall**.
 
-## [3.0.2] - 2026-02-10
+## [3.0.2]
 
 ### Changed
 - Container hardening: removed remaining system Python wheel packages to further reduce reported CVEs.
 
-## [3.0.1] - 2026-02-10
+## [3.0.1]
 
 ### Changed
 - Container hardening: reduced shipped CVE surface by removing runtime-unneeded tooling.
 
-## [3.0.0] - 2026-02-10
+## [3.0.0]
 
 ### Added
 - NyxGuard GlobalGate Security Layer: expanded global protection controls and tuning options.
@@ -999,7 +1030,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Real client IP handling behind proxies/CDNs (including Cloudflare).
 - Multiple security hardening and stability fixes across backend routing and NyxGuard modules.
 
-## [2.0.5] - 2026-02-09
+## [2.0.5]
 
 ### Added
 - Live Traffic: new windows Last 7d and Last 30d.
@@ -1011,25 +1042,25 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - Version display (login + footer): now shows only the current version.
 - Access log format: includes Rx and Tx fields for traffic aggregation.
 
-## [2.0.4] - 2026-02-09
+## [2.0.4]
 
 ### Fixed
 - GeoIP: prevent nginx config errors when only one GeoIP provider is installed.
 
-## [2.0.3] - 2026-02-09
+## [2.0.3]
 
 ### Changed
 - GeoIP auto-update: avoid re-downloading MaxMind databases on frequent restarts.
 - GeoIP: added support for uploading an IP2Location .mmdb as a fallback country database.
 
-## [2.0.2] - 2026-02-09
+## [2.0.2]
 
 ### Changed
 - Container image publishing: installs now pull nyxmael/nyxguardmanager by default.
 - Security: rebuilt the Docker image on the latest upstream base to pick up upstream patches.
 - Security: rebuilt cert-prune from source during image build.
 
-## [2.0.1] - 2026-02-09
+## [2.0.1]
 
 ### Added
 - NyxGuard dashboard: IP Intelligence insights panel.
@@ -1050,7 +1081,7 @@ A global action/button spacing audit is planned for a future release. Save/Cance
 - NyxGuard rules: IP rule creation works correctly.
 - NyxGuard bulk toggles: fixed WAF bulk endpoint routing.
 
-## [2.0.0] - 2026-02-08
+## [2.0.0]
 
 ### Added
 - Initial NyxGuard Manager v2.0.0 release.
