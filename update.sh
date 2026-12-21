@@ -20,6 +20,7 @@ LAST_OFFICIAL_600_IMAGE='sha256:9e15604b742eb09f8cf1b6164b8f710e6e42da9f805c0306
 CORRECTED_600_IMAGE='sha256:9938a285615659d09b72e0d17f4e02ae92d9d74978d0f701c64a35df8b11ef76'
 ACCEPTED_601_IMAGE='sha256:6768e53dcc64216d477ec601c62cafce2d932f9124aa4429cae617090f849a3b'
 ACCEPTED_602_IMAGE='sha256:4190f52e117484a43b2c12d17007a1ae0be611a4ebdf12d4f60c7b50bf67b78f'
+ACCEPTED_603_IMAGE='sha256:fda668139057fb7eb7b9dc9a572cd406f6c67296016d9dec8eab518c29e340cc'
 
 STARTED=time.monotonic()
 OPERATION='Preflight'
@@ -684,6 +685,7 @@ def prepare_release(current,target,manager,refresh=False):
  if target=='6.0.0':ref+='@'+CORRECTED_600_IMAGE
  if target=='6.0.1':ref+='@'+ACCEPTED_601_IMAGE
  if target=='6.0.2':ref+='@'+ACCEPTED_602_IMAGE
+ if target=='6.0.3':ref+='@'+ACCEPTED_603_IMAGE
  docker('pull',ref)
  image=json.loads(docker('image','inspect',ref,capture=True))[0]
  if image['Config'].get('Labels',{}).get('org.opencontainers.image.version')!=target:raise RuntimeError('Target image version label differs')
@@ -694,6 +696,8 @@ def prepare_release(current,target,manager,refresh=False):
   raise RuntimeError('The verified Manager 6.0.1 image is unavailable')
  if target=='6.0.2' and 'nyxmael/nyxguardmanager@'+ACCEPTED_602_IMAGE not in (image.get('RepoDigests') or []):
   raise RuntimeError('The verified Manager 6.0.2 image is unavailable')
+ if target=='6.0.3' and 'nyxmael/nyxguardmanager@'+ACCEPTED_603_IMAGE not in (image.get('RepoDigests') or []):
+  raise RuntimeError('The verified Manager 6.0.3 image is unavailable')
  docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','if(require("/app/package.json").version!=='+json.dumps(target)+'||process.env.NPM_BUILD_VERSION!=='+json.dumps(target)+')process.exit(1)',capture=True)
  policy=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','console.log(JSON.stringify(require("/app/internal/release-policy.json")))',capture=True))
  baseline=snapshot(manager,metadata_only=True)
@@ -876,6 +880,7 @@ def main():
   raise RuntimeError('Official image has no verified registry digest')
  if target=='6.0.1':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_601_IMAGE
  if target=='6.0.2':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_602_IMAGE
+ if target=='6.0.3':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_603_IMAGE
  cs=[inspect(cid(s)) for s in services]
  installed_manager=next(c for c in cs if c['Id']==manager)
  nginx_startup_mount=reviewed_nginx_startup_mount(cfg['services']['nyxguard-manager'],image,installed_manager,policy)

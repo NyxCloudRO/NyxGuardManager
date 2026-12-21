@@ -2,13 +2,13 @@
 
 All network addresses and identities in this guide are illustrative placeholders. Replace them with your own configuration.
 
-NyxGuard Manager 6.0.2 can connect to multiple remote sites as a WireGuard client. Each site has its own interface, routes, status, lifecycle controls, and connectivity test. Remote applications remain private and can be used as NyxGuard Proxy Host upstreams after the tunnel is working.
+NyxGuard Manager 6.0.3 can connect to multiple remote sites as a WireGuard client. Each site has its own interface, routes, status, lifecycle controls, and connectivity test. Remote applications remain private and can be used as NyxGuard Proxy Host upstreams after the tunnel is working.
 
 ## Architecture and security boundary
 
 The supported stack uses two compatible images:
 
-- `nyxmael/nyxguardmanager:6.0.2` runs the web application without network-administration privileges.
+- `nyxmael/nyxguardmanager:6.0.3` runs the web application without network-administration privileges.
 - `nyxmael/nyxguardmanager-vpn-agent:5.0.2-hardened.1` owns WireGuard operations and receives only `NET_ADMIN` plus `/dev/net/tun`.
 
 The agent shares the manager network namespace but listens only on loopback. Calls are authenticated with a random token stored in a dedicated shared volume. Client private keys stay in the restricted VPN volume and are never returned by the API.
@@ -116,7 +116,7 @@ curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/ins
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | bash
 ```
 
-Ordinary sudo users replace `bash` with `sudo bash`. Manager 6.0.2 accepts supported 5.0.0–5.0.17, 6.0.0 and 6.0.1 installations under the published source/schema policy and preserves installed VPN topology. Its compatible Agent is 5.0.2, using the hardened image pinned in the release policy. Historical 4.x major transitions remain in their release runbooks. See [application lifecycle](application-lifecycle.md) for normal upgrades and backups.
+Ordinary sudo users replace `bash` with `sudo bash`. Manager 6.0.3 accepts supported 5.0.0–5.0.17, 6.0.0, 6.0.1 and 6.0.2 installations under the published source/schema policy and preserves installed VPN topology. Its compatible Agent is 5.0.2, using the hardened image pinned in the release policy. Historical 4.x major transitions remain in their release runbooks. See [application lifecycle](application-lifecycle.md) for normal upgrades and backups.
 
 ### Host TUN prerequisite
 
