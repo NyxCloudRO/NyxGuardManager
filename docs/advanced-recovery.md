@@ -17,7 +17,7 @@ Use the current `main` updater shown above for a supported 6.0.x backup. The res
 
 ## Historical recovery through 5.0.9
 
-The material below describes the previous recovery implementation and historical major transitions. It does not describe the normal 6.0.3 upgrade workflow.
+The material below describes the previous recovery implementation and historical major transitions. It does not describe the normal 6.0.4 upgrade workflow.
 
 # Advanced recovery and independent installations
 
