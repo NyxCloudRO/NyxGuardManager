@@ -1,6 +1,6 @@
 # NyxGuard Manager Security and Infrastructure Monitoring
 
-Dashboard **3.0.0** supports Manager **6.0.1** through **6.0.3** with Prometheus. Host panels require a node_exporter target. Grafana reads Prometheus and never needs the Manager integration token.
+Dashboard **3.0.0** supports Manager **6.0.1** through **6.0.4** with Prometheus. Host panels require a node_exporter target. Grafana reads Prometheus and never needs the Manager integration token.
 
 ## Set up Prometheus
 
@@ -24,7 +24,7 @@ Replace the example hostname and port with your Manager TLS endpoint. Configure 
 
 ## Import the dashboard
 
-1. Download Dashboard 3.0.0 from the Manager 6.0.3 integration screen or [release assets](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/6.0.3). Use the release file on Manager 6.0.1.
+1. Download Dashboard 3.0.0 from the Manager 6.0.4 integration screen or [release assets](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/6.0.4). Use the release file on Manager 6.0.1.
 2. In Grafana, add or select your existing Prometheus datasource. Verify it connects to the Prometheus instance scraping Manager.
 3. Open Dashboards, choose New and Import, then upload the downloaded JSON. Select the Prometheus datasource, Manager job and Manager instance in the dashboard.
 4. If you collect host metrics, select the matching optional host job and host instance. Host resource graphs use native node_exporter metrics and have separate selectors to prevent mixing a Grafana host with a Manager host.

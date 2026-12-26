@@ -40,12 +40,12 @@ class HostFixture(unittest.TestCase):
   self.fail('Unexpected Docker operation before safe rejection: '+args[0])
  def open_file(self,*args,**kw):
   file=builtins.open(*args,**kw);self.files.append(file);return file
- def run_command(self,target,disk_free=0):
+ def run_command(self,target,disk_free=0,repair='0'):
   self.target=target
   fake_disk=types.SimpleNamespace(disk_usage=lambda location:types.SimpleNamespace(free=disk_free))
   def run(args,**kw):
    self.assertEqual(args[:2],['du','-sb']);return '1024 fixture\n'
-  with patch.dict(os.environ,{'FORCE_TAG':target},clear=True),patch.object(os,'geteuid',return_value=0),patch.dict(runner,
+  with patch.dict(os.environ,{'FORCE_TAG':target,'NYXGUARD_REPAIR_VPN':repair},clear=True),patch.object(os,'geteuid',return_value=0),patch.dict(runner,
    ROOT=self.root,STATE=self.root/'.upgrade',DIAGNOSTIC=None,
    config=lambda:{'services':self.services},cid=lambda service,**kw:service,
    version=lambda service:self.current,latest=lambda:self.fail('Unexpected network latest lookup'),
