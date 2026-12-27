@@ -2,13 +2,13 @@
 
 All network addresses and identities in this guide are illustrative placeholders. Replace them with your own configuration.
 
-NyxGuard Manager 6.0.4 can connect to multiple remote sites as a WireGuard client. Each site has its own interface, routes, status, lifecycle controls, and connectivity test. Remote applications remain private and can be used as NyxGuard Proxy Host upstreams after the tunnel is working.
+NyxGuard Manager 6.0.5 can connect to multiple remote sites as a WireGuard client. Each site has its own interface, routes, status, lifecycle controls, and connectivity test. Remote applications remain private and can be used as NyxGuard Proxy Host upstreams after the tunnel is working.
 
 ## Architecture and security boundary
 
 The supported stack uses two compatible images:
 
-- `nyxmael/nyxguardmanager:6.0.4` runs the web application without network-administration privileges.
+- `nyxmael/nyxguardmanager:6.0.5` runs the web application without network-administration privileges.
 - `nyxmael/nyxguardmanager-vpn-agent:5.0.2-hardened.1` owns WireGuard operations and receives only `NET_ADMIN` plus `/dev/net/tun`.
 
 The agent shares the manager network namespace but listens only on loopback. Calls are authenticated with a random token stored in a dedicated shared volume. Client private keys stay in the restricted VPN volume and are never returned by the API.
@@ -116,7 +116,7 @@ curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/ins
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | bash
 ```
 
-Ordinary sudo users replace `bash` with `sudo bash`. Manager 6.0.4 accepts supported 5.0.0–5.0.17, 6.0.0, 6.0.1, 6.0.2 and 6.0.3 installations under the published source/schema policy and preserves installed VPN topology. Its compatible Agent is 5.0.2, using the hardened image pinned in the release policy. Historical 4.x major transitions remain in their release runbooks. See [application lifecycle](application-lifecycle.md) for normal upgrades and backups.
+Ordinary sudo users replace `bash` with `sudo bash`. Manager 6.0.5 accepts supported 5.0.0–5.0.17, 6.0.0, 6.0.1, 6.0.2, 6.0.3 and 6.0.4 installations under the published source/schema policy and preserves installed VPN topology. Its compatible Agent is 5.0.2, using the hardened image pinned in the release policy. Historical 4.x major transitions remain in their release runbooks. See [application lifecycle](application-lifecycle.md) for normal upgrades and backups.
 
 ### Host TUN prerequisite
 
@@ -175,3 +175,15 @@ Never include client private keys in screenshots, logs, support tickets, exporte
 See the current [supported operating systems](../README.md#supported-operating-systems), including Ubuntu 26.04 LTS (tested on 26.04.1). VPN requires the host to expose TUN; a restricted LXC guest without that device remains Manager-only.
 
 For a manual restart, restart Manager and then its VPN Agent as a pair. The Agent must join the current Manager network namespace. Check availability through **Settings → VPN Client**, in addition to individual container health.
+
+## VPN Agent recovery
+
+- On hosts with VPN enabled, startup waits for Manager readiness within a bounded window. The startup helper checks that the VPN Agent shares the running Manager’s network namespace, even when both containers report healthy.
+- An Agent already stopped at orderly service shutdown stays on hold at the next service start. After an abrupt power loss, the previous intent may be unknown.
+
+### Before retrying an upgrade
+
+- Installation and upgrade use the same startup helper. If a provisioned Agent is stopped, the updater pauses and explains how to inspect it. Once you confirm it should run, use `bash update.sh --resume-vpn-agent` with the 6.0.5 updater, then rerun the normal upgrade. Recovery can reactivate configured networking and does not install a missing Agent.
+- Manager-only installations can continue without an Agent. Database schema 51, MariaDB 10.11.20 and VPN Agent 5.0.2-hardened.1 are unchanged.
+
+Check the service journal, Manager health, TUN device and network policy first. Respect intentional stops. Use the installation systemd unit for whole-stack restarts. A direct Manager restart can leave the Agent in the previous network namespace. Set INSTALL_DIR for a nonstandard installation.

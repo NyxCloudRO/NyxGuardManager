@@ -37,7 +37,7 @@ class Preparation(unittest.TestCase):
         def inspect(service, **kwargs):
             exited = service == 'nyxguard-manager' and exited_at is not None and clock.now >= exited_at
             healthy = service != 'nyxguard-manager' or clock.now >= ready_at
-            return {'Id': service, 'RestartCount': 0, 'State': {
+            return {'Id': service, 'HostConfig': {'NetworkMode': 'container:nyxguard-manager'}, 'RestartCount': 0, 'State': {'Pid': os.getpid(),
                 'Status': 'exited' if exited else 'running', 'Running': not exited,
                 'Health': {'Status': 'healthy' if healthy else 'starting'}}}
 

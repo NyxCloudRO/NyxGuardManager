@@ -13,7 +13,7 @@ VAULT_DIR="${NYXGUARD_VAULT_DIR:-/var/lib/nyxguard-licensing}"
 HTTP_PORT="${NYXGUARD_HTTP_PORT:-80}"
 HTTPS_PORT="${NYXGUARD_HTTPS_PORT:-443}"
 ADMIN_PORT="${NYXGUARD_ADMIN_PORT:-8443}"
-APP_TAG="${APP_TAG:-}" # Optional override (example: 6.0.4). If empty, auto-detect latest.
+APP_TAG="${APP_TAG:-}" # Optional override (example: 6.0.5). If empty, auto-detect latest.
 SETUP_REQUIRE_MFA="${NYXGUARD_SETUP_REQUIRE_MFA:-0}"
 VPN_MODE="${NYXGUARD_VPN:-auto}" # auto, off, or required for fresh provisioning.
 REQUIRE_VPN="${NYXGUARD_REQUIRE_VPN:-0}" # Set to 1 to abort when /dev/net/tun is unavailable.
@@ -379,11 +379,117 @@ write_version_file() {
 
 install_systemd_unit() {
   local vpn_enabled="$1"
-  local services=" nyxguard-manager db vpn-client-agent"
-  if [[ "${vpn_enabled}" != "1" ]]; then
-    services=" nyxguard-manager db"
-  fi
+  local start="/usr/bin/docker compose --env-file ${INSTALL_DIR}/.env -f ${INSTALL_DIR}/docker-compose.yml up -d --no-recreate db nyxguard-manager"
+  local stop="/usr/bin/docker compose --env-file ${INSTALL_DIR}/.env -f ${INSTALL_DIR}/docker-compose.yml stop"
+  if [[ "$vpn_enabled" == 1 ]]; then
+    install -d -m 700 "${INSTALL_DIR}/.upgrade"
+    cat >"${INSTALL_DIR}/.upgrade/vpn_lifecycle.py" <<'NYX_LIFECYCLE'
+"""One bounded systemd transaction for a provisioned, namespace-sharing Agent."""
+import fcntl
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
 
+ROOT = Path(__file__).resolve().parent.parent
+STATE = ROOT / '.upgrade'
+HOLD = STATE / 'vpn-admin-stop'
+AGENT = 'vpn-client-agent'
+MANAGER = 'nyxguard-manager'
+
+
+def docker(*args):
+    return subprocess.check_output(['/usr/bin/docker', *args], text=True, timeout=90).strip()
+
+
+def compose(*args):
+    files = ['-f', str(ROOT/'docker-compose.yml')]
+    if (ROOT/'docker-compose.vpn.yml').exists():
+        files.extend(['-f', str(ROOT/'docker-compose.vpn.yml')])
+    return docker('compose', '--project-directory', str(ROOT), '--env-file', str(ROOT/'.env'), *files, *args)
+
+
+def container(service):
+    ids = compose('ps', '-aq', service).split()
+    if len(ids) != 1:
+        raise SystemExit(service + ' missing or ambiguous. Check Compose and provisioning before startup.')
+    return json.loads(docker('inspect', ids[0]))[0]
+
+
+def healthy(service, seconds, expected):
+    end = time.monotonic() + seconds
+    previous = None
+    while True:
+        c = container(service)
+        if c['Id'] != expected:
+            raise SystemExit(service + ' changed during startup. Review the replacement.')
+        state = c['State']
+        status = state.get('Health', {}).get('Status', 'unknown')
+        sample = state['Status'], status
+        if sample != previous:
+            print(service, *sample, flush=True)
+            previous = sample
+        if sample == ('running', 'healthy'):
+            return c
+        if state['Status'] in ('exited', 'dead', 'paused') or time.monotonic() >= end:
+            raise SystemExit(service + ' readiness failed. Inspect service health and retry the unit after correction.')
+        time.sleep(2)
+
+
+def lifecycle(action):
+    if action == 'stop':
+        # Capture an operator stop before Compose stops the whole project.
+        if container(AGENT)['State']['Running']:
+            HOLD.unlink(missing_ok=True)
+        else:
+            HOLD.touch(mode=0o600)
+        compose('stop')
+        return
+    if action != 'start':
+        raise SystemExit('Expected start or stop')
+    compose('up', '-d', '--no-recreate', 'db', MANAGER)
+    agent = container(AGENT)
+    if HOLD.exists() and not agent['State']['Running']:
+        print('vpn-client-agent held after prior stop. Use an explicit container start to resume.')
+        return
+    manager = healthy(MANAGER, 300, container(MANAGER)['Id'])
+    current = container(AGENT)
+    if (agent['Id'] != current['Id'] or
+            current['HostConfig']['NetworkMode'] != 'container:' + manager['Id']):
+        raise SystemExit('vpn-client-agent namespace mismatch. Review Manager replacement before recreating the Agent.')
+    if not current['State']['Running']:
+        if current['State']['Status'] not in ('created', 'exited') or agent['State']['FinishedAt'] != current['State']['FinishedAt']:
+            raise SystemExit('vpn-client-agent changed state. Check for an administrative stop.')
+        docker('start', current['Id'])
+    elif namespace(current) != namespace(manager):
+        # A plain Manager restart can rotate its netns without changing its ID.
+        # Restart only the still-running, pinned peer, once per startup.
+        print('vpn-client-agent stale namespace. Rejoining current Manager.', flush=True)
+        docker('restart', current['Id'])
+    ready = healthy(AGENT, 120, current['Id'])
+    manager = healthy(MANAGER, 0, manager['Id'])
+    if namespace(ready) != namespace(manager):
+        raise SystemExit('vpn-client-agent network namespace is stale. Review the Manager lifecycle.')
+    HOLD.unlink(missing_ok=True)
+
+
+def namespace(c):
+    return Path('/proc', str(c['State']['Pid']), 'ns/net').stat().st_ino
+
+
+if __name__ == '__main__':
+    with (STATE/'lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if (STATE/'pending.json').exists():
+            raise SystemExit('Resolve interrupted upgrade before ordinary service startup.')
+        lifecycle(sys.argv[1])
+NYX_LIFECYCLE
+    chmod 600 "${INSTALL_DIR}/.upgrade/vpn_lifecycle.py"
+    printf enabled >"${INSTALL_DIR}/.upgrade/vpn-expected"
+    start="/usr/bin/python3 ${INSTALL_DIR}/.upgrade/vpn_lifecycle.py start"
+    stop="/usr/bin/python3 ${INSTALL_DIR}/.upgrade/vpn_lifecycle.py stop"
+  fi
   cat >/etc/systemd/system/${INSTANCE}manager.service <<UNIT
 [Unit]
 Description=NyxGuard Manager (Docker Compose)
@@ -395,9 +501,9 @@ Wants=network-online.target
 Type=oneshot
 RemainAfterExit=yes
 WorkingDirectory=${INSTALL_DIR}
-ExecStart=/usr/bin/docker compose --env-file ${INSTALL_DIR}/.env -f ${INSTALL_DIR}/docker-compose.yml up -d --no-recreate --remove-orphans${services}
-ExecStop=/usr/bin/docker compose --env-file ${INSTALL_DIR}/.env -f ${INSTALL_DIR}/docker-compose.yml stop
-TimeoutStartSec=0
+ExecStart=${start}
+ExecStop=${stop}
+TimeoutStartSec=600
 
 [Install]
 WantedBy=multi-user.target
@@ -496,6 +602,9 @@ main() {
   if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.4 ]]; then
     image_ref+="@sha256:27fa28d0598f956ee69018d51fffda7aa43ae2602db9f6b17ac4e1f03a3c4e12"
   fi
+  if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.5 ]]; then
+    image_ref+="@sha256:75270edd5eaf846fbc4614cb4cd352434e1c2607b6bdfba5e25f504a316b7f99"
+  fi
   if [[ -n "${NYXGUARD_ACCEPTED_IMAGE_ID:-}" ]]; then
     [[ "$NYXGUARD_ACCEPTED_IMAGE_ID" =~ ^sha256:[a-f0-9]{64}$ && "$(docker image inspect -f '{{.Id}}' "$image_ref")" == "$NYXGUARD_ACCEPTED_IMAGE_ID" ]] || { echo "ERROR: Prefetched target artifact differs." >&2; return 1; }
   else
@@ -522,6 +631,10 @@ main() {
   if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.4 ]]; then
     docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image_ref" | grep -Fxq "$IMAGE_REPO@sha256:27fa28d0598f956ee69018d51fffda7aa43ae2602db9f6b17ac4e1f03a3c4e12" ||
       { echo "ERROR: The verified Manager 6.0.4 image is unavailable." >&2; return 1; }
+  fi
+  if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.5 ]]; then
+    docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image_ref" | grep -Fxq "$IMAGE_REPO@sha256:75270edd5eaf846fbc4614cb4cd352434e1c2607b6bdfba5e25f504a316b7f99" ||
+      { echo "ERROR: The verified Manager 6.0.5 image is unavailable." >&2; return 1; }
   fi
   [[ "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$image_ref")" == "${selected_tag#v}" ]] || { echo "ERROR: Target artifact version differs." >&2; return 1; }
   docker run --rm --network none --no-healthcheck --entrypoint node -e ACCEPTED_VERSION="${selected_tag#v}" "$image_ref" -e 'const fs=require("fs");if(JSON.parse(fs.readFileSync("/app/package.json")).version!==process.env.ACCEPTED_VERSION||process.env.NPM_BUILD_VERSION!==process.env.ACCEPTED_VERSION)process.exit(1)' || { echo "ERROR: Target runtime version identity differs." >&2; return 1; }

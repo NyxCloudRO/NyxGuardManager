@@ -22,6 +22,7 @@ ACCEPTED_601_IMAGE='sha256:6768e53dcc64216d477ec601c62cafce2d932f9124aa4429cae61
 ACCEPTED_602_IMAGE='sha256:4190f52e117484a43b2c12d17007a1ae0be611a4ebdf12d4f60c7b50bf67b78f'
 ACCEPTED_603_IMAGE='sha256:fda668139057fb7eb7b9dc9a572cd406f6c67296016d9dec8eab518c29e340cc'
 ACCEPTED_604_IMAGE='sha256:27fa28d0598f956ee69018d51fffda7aa43ae2602db9f6b17ac4e1f03a3c4e12'
+ACCEPTED_605_IMAGE='sha256:75270edd5eaf846fbc4614cb4cd352434e1c2607b6bdfba5e25f504a316b7f99'
 
 STARTED=time.monotonic()
 OPERATION='Preflight'
@@ -144,6 +145,52 @@ def readiness_budget(policy,total):
  # the budget; heartbeats never extend the maximum or idle deadlines.
  return min(policy['maximumBudgetMs']+60000,max(300000,policy['fixedBudgetMs']+total*policy['workUnitBudgetMs']+60000))
 
+def resume_vpn():
+ if (STATE/'pending.json').exists():raise RuntimeError('Recover the interrupted upgrade before Agent recovery')
+ if 'vpn-client-agent' not in config()['services']:raise RuntimeError('No VPN service configured. No service activated.')
+ manager=cid('nyxguard-manager')
+ health({'services':['db','nyxguard-manager']})
+ c=inspect(cid('vpn-client-agent')); peer=inspect(manager)
+ if c['HostConfig']['NetworkMode']!='container:'+peer['Id']:
+  raise RuntimeError('vpn-client-agent refers to a different Manager. Review the replacement and use Compose to recreate the provisioned Agent.')
+ if not pathlib.Path('/dev/net/tun').exists():raise RuntimeError('vpn-client-agent requires usable TUN')
+ state=c['State'];status=state['Status']
+ if status in ('exited','created'):
+  log('Explicitly starting the existing vpn-client-agent')
+  docker('start',c['Id'])
+ elif status=='running':
+  if vpn_netns(peer)!=vpn_netns(c):
+   log('Rejoining the restarted Manager namespace once')
+   docker('restart',c['Id'])
+  elif state.get('Health',{}).get('Status')=='unhealthy':
+   raise RuntimeError('vpn-client-agent unhealthy. Inspect TUN and health logs before a manual restart.')
+ else:raise RuntimeError('vpn-client-agent '+status+'. Review lifecycle state before recovery.')
+ health({'services':['db','nyxguard-manager','vpn-client-agent']})
+ (STATE/'vpn-admin-stop').unlink(missing_ok=True)
+ log('VPN Agent verified. No upgrade performed.')
+
+def vpn_netns(c):
+ return pathlib.Path('/proc',str(c['State']['Pid']),'ns/net').stat().st_ino
+
+def vpn_preflight(agent,manager):
+ ids=agent.split()
+ if len(ids)!=1:raise RuntimeError('vpn-client-agent identity ambiguous. Inspect Compose replicas before upgrading.')
+ c=inspect(ids[0]);state=c['State'];status=state['Status']
+ health_status=state.get('Health',{}).get('Status','unknown')
+ diagnostic('vpn-preflight',state=status,health=health_status,exitCode=state.get('ExitCode'))
+ if status in ('exited','created','dead','paused','removing'):
+  action='Review the container before repair.'
+  if status in ('exited','created'):
+   action='If intended to run, verify Manager health and TUN, then run the same updater with --resume-vpn-agent only. Verify health and retry. For permanent disablement remove the stopped Agent service container only after disabling its startup.'
+  raise RuntimeError('vpn-client-agent '+status+' (exit '+str(state.get('ExitCode','unknown'))+'). Cannot verify a required installed service. Stop intent unknown. '+action)
+ if health_status=='unhealthy' or (status=='restarting' and c.get('RestartCount',0)>=3):
+  raise RuntimeError('vpn-client-agent '+status+'/'+health_status+'. Upgrade blocked. Inspect Agent health, TUN and Manager namespace, correct the fault and retry.')
+ if c['HostConfig']['NetworkMode']!='container:'+inspect(manager)['Id']:
+  raise RuntimeError('vpn-client-agent namespace mismatch. Review Manager replacement and recreate the Agent against the current Manager before retrying.')
+
+def vpn_namespace(manager,agent):
+ if agent['HostConfig']['NetworkMode']!='container:'+manager['Id'] or vpn_netns(agent)!=vpn_netns(manager):
+  raise RuntimeError('vpn-client-agent network namespace is stale. Run the updater with --resume-vpn-agent only to rejoin a restarted Manager. Review replacements separately.')
 def health(m,readiness=None):
  configured=os.environ.get('NYXGUARD_READINESS_TIMEOUT_SECONDS')
  if configured is not None and (not configured.isdigit() or not 1<=int(configured)<=1800):
@@ -227,6 +274,8 @@ def health(m,readiness=None):
      log('Startup operation: '+('application progress temporarily unavailable' if received_progress else 'container preparation; waiting for backend startup progress')+'; bounded readiness checks remain active')
     last_report=now
    if good:
+    if 'vpn-client-agent' in m['services']:
+     vpn_namespace(manager,inspect(cid('vpn-client-agent',timeout=command_budget()),timeout=command_budget()))
     database_id=sample('database lookup',cid,'db',timeout=command_budget())
     sample('database acceptance',docker,'exec',database_id,'sh','-c','MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqladmin ping -uroot --silent',capture=True,timeout=command_budget())
     manager_id=sample('manager lookup',cid,'nyxguard-manager',timeout=command_budget())
@@ -688,6 +737,7 @@ def prepare_release(current,target,manager,refresh=False):
  if target=='6.0.2':ref+='@'+ACCEPTED_602_IMAGE
  if target=='6.0.3':ref+='@'+ACCEPTED_603_IMAGE
  if target=='6.0.4':ref+='@'+ACCEPTED_604_IMAGE
+ if target=='6.0.5':ref+='@'+ACCEPTED_605_IMAGE
  docker('pull',ref)
  image=json.loads(docker('image','inspect',ref,capture=True))[0]
  if image['Config'].get('Labels',{}).get('org.opencontainers.image.version')!=target:raise RuntimeError('Target image version label differs')
@@ -702,6 +752,8 @@ def prepare_release(current,target,manager,refresh=False):
   raise RuntimeError('The verified Manager 6.0.3 image is unavailable')
  if target=='6.0.4' and 'nyxmael/nyxguardmanager@'+ACCEPTED_604_IMAGE not in (image.get('RepoDigests') or []):
   raise RuntimeError('The verified Manager 6.0.4 image is unavailable')
+ if target=='6.0.5' and 'nyxmael/nyxguardmanager@'+ACCEPTED_605_IMAGE not in (image.get('RepoDigests') or []):
+  raise RuntimeError('The verified Manager 6.0.5 image is unavailable')
  docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','if(require("/app/package.json").version!=='+json.dumps(target)+'||process.env.NPM_BUILD_VERSION!=='+json.dumps(target)+')process.exit(1)',capture=True)
  policy=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','console.log(JSON.stringify(require("/app/internal/release-policy.json")))',capture=True))
  baseline=snapshot(manager,metadata_only=True)
@@ -829,6 +881,9 @@ def main():
  try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
  except BlockingIOError:raise RuntimeError('Another host updater or recovery process is already running')
  pending=STATE/'pending.json'
+ if '--resume-vpn-agent' in sys.argv:
+  if sys.argv[1:]!=['--resume-vpn-agent']:raise RuntimeError('Agent recovery must run separately')
+  resume_vpn();return
  if '--restore-backup' in sys.argv:
   if pending.exists():raise RuntimeError('An interrupted upgrade must be recovered first')
   at=sys.argv.index('--restore-backup');backup=pathlib.Path(sys.argv[at+1]).resolve()
@@ -866,7 +921,10 @@ def main():
  if semver(target)<semver(current):raise RuntimeError('Only forward upgrades are supported')
  services=['db','nyxguard-manager']
  agent=compose('ps','-aq','vpn-client-agent',capture=True).strip() if 'vpn-client-agent' in cfg['services'] else ''
+ if not agent and (STATE/'vpn-expected').exists():
+  raise RuntimeError('vpn-client-agent missing. Verify provisioning. If permanently disabled, remove the vpn-expected marker after reviewing startup configuration.')
  if agent:
+  vpn_preflight(agent,manager)
   if not pathlib.Path('/dev/net/tun').exists():raise RuntimeError('Installed VPN Agent requires a usable TUN device')
   services.append('vpn-client-agent')
  m={'services':services,'current':current,'target':target,'database_id':cid('db')}
@@ -886,6 +944,7 @@ def main():
  if target=='6.0.2':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_602_IMAGE
  if target=='6.0.3':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_603_IMAGE
  if target=='6.0.4':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_604_IMAGE
+ if target=='6.0.5':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_605_IMAGE
  cs=[inspect(cid(s)) for s in services]
  installed_manager=next(c for c in cs if c['Id']==manager)
  nginx_startup_mount=reviewed_nginx_startup_mount(cfg['services']['nyxguard-manager'],image,installed_manager,policy)
@@ -958,7 +1017,15 @@ def main():
  if unit:
   override=pathlib.Path(str(unit)+'.d')/'upgrade-recovery.conf';override.parent.mkdir(exist_ok=True)
   base='/usr/bin/docker compose --project-directory '+str(ROOT)+' --env-file '+str(ROOT/'.env')+' -f '+str(ROOT/'docker-compose.yml')
-  atom(override,'[Service]\nExecStartPre=/usr/bin/python3 '+str(STATE/'runner.py')+' --recover-only\nExecStart=\nExecStart='+base+' up -d --no-recreate '+' '.join(services)+'\nExecStop=\nExecStop='+base+' stop\n')
+  lifecycle=STATE/'vpn_lifecycle.py'
+  start=base+' up -d --no-recreate db nyxguard-manager'
+  stop=base+' stop'
+  if agent:
+   atom(lifecycle,'"""One bounded systemd transaction for a provisioned, namespace-sharing Agent."""\nimport fcntl\nimport json\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport time\n\nROOT = Path(__file__).resolve().parent.parent\nSTATE = ROOT / \'.upgrade\'\nHOLD = STATE / \'vpn-admin-stop\'\nAGENT = \'vpn-client-agent\'\nMANAGER = \'nyxguard-manager\'\n\n\ndef docker(*args):\n    return subprocess.check_output([\'/usr/bin/docker\', *args], text=True, timeout=90).strip()\n\n\ndef compose(*args):\n    files = [\'-f\', str(ROOT/\'docker-compose.yml\')]\n    if (ROOT/\'docker-compose.vpn.yml\').exists():\n        files.extend([\'-f\', str(ROOT/\'docker-compose.vpn.yml\')])\n    return docker(\'compose\', \'--project-directory\', str(ROOT), \'--env-file\', str(ROOT/\'.env\'), *files, *args)\n\n\ndef container(service):\n    ids = compose(\'ps\', \'-aq\', service).split()\n    if len(ids) != 1:\n        raise SystemExit(service + \' missing or ambiguous. Check Compose and provisioning before startup.\')\n    return json.loads(docker(\'inspect\', ids[0]))[0]\n\n\ndef healthy(service, seconds, expected):\n    end = time.monotonic() + seconds\n    previous = None\n    while True:\n        c = container(service)\n        if c[\'Id\'] != expected:\n            raise SystemExit(service + \' changed during startup. Review the replacement.\')\n        state = c[\'State\']\n        status = state.get(\'Health\', {}).get(\'Status\', \'unknown\')\n        sample = state[\'Status\'], status\n        if sample != previous:\n            print(service, *sample, flush=True)\n            previous = sample\n        if sample == (\'running\', \'healthy\'):\n            return c\n        if state[\'Status\'] in (\'exited\', \'dead\', \'paused\') or time.monotonic() >= end:\n            raise SystemExit(service + \' readiness failed. Inspect service health and retry the unit after correction.\')\n        time.sleep(2)\n\n\ndef lifecycle(action):\n    if action == \'stop\':\n        # Capture an operator stop before Compose stops the whole project.\n        if container(AGENT)[\'State\'][\'Running\']:\n            HOLD.unlink(missing_ok=True)\n        else:\n            HOLD.touch(mode=0o600)\n        compose(\'stop\')\n        return\n    if action != \'start\':\n        raise SystemExit(\'Expected start or stop\')\n    compose(\'up\', \'-d\', \'--no-recreate\', \'db\', MANAGER)\n    agent = container(AGENT)\n    if HOLD.exists() and not agent[\'State\'][\'Running\']:\n        print(\'vpn-client-agent held after prior stop. Use an explicit container start to resume.\')\n        return\n    manager = healthy(MANAGER, 300, container(MANAGER)[\'Id\'])\n    current = container(AGENT)\n    if (agent[\'Id\'] != current[\'Id\'] or\n            current[\'HostConfig\'][\'NetworkMode\'] != \'container:\' + manager[\'Id\']):\n        raise SystemExit(\'vpn-client-agent namespace mismatch. Review Manager replacement before recreating the Agent.\')\n    if not current[\'State\'][\'Running\']:\n        if current[\'State\'][\'Status\'] not in (\'created\', \'exited\') or agent[\'State\'][\'FinishedAt\'] != current[\'State\'][\'FinishedAt\']:\n            raise SystemExit(\'vpn-client-agent changed state. Check for an administrative stop.\')\n        docker(\'start\', current[\'Id\'])\n    elif namespace(current) != namespace(manager):\n        # A plain Manager restart can rotate its netns without changing its ID.\n        # Restart only the still-running, pinned peer, once per startup.\n        print(\'vpn-client-agent stale namespace. Rejoining current Manager.\', flush=True)\n        docker(\'restart\', current[\'Id\'])\n    ready = healthy(AGENT, 120, current[\'Id\'])\n    manager = healthy(MANAGER, 0, manager[\'Id\'])\n    if namespace(ready) != namespace(manager):\n        raise SystemExit(\'vpn-client-agent network namespace is stale. Review the Manager lifecycle.\')\n    HOLD.unlink(missing_ok=True)\n\n\ndef namespace(c):\n    return Path(\'/proc\', str(c[\'State\'][\'Pid\']), \'ns/net\').stat().st_ino\n\n\nif __name__ == \'__main__\':\n    with (STATE/\'lock\').open(\'a\') as lock:\n        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)\n        if (STATE/\'pending.json\').exists():\n            raise SystemExit(\'Resolve interrupted upgrade before ordinary service startup.\')\n        lifecycle(sys.argv[1])\n')
+   atom(STATE/'vpn-expected','enabled')
+   start='/usr/bin/python3 '+str(lifecycle)+' start'
+   stop='/usr/bin/python3 '+str(lifecycle)+' stop'
+  atom(override,'[Service]\nExecStartPre=/usr/bin/python3 '+str(STATE/'runner.py')+' --recover-only\nExecStart=\nExecStart='+start+'\nExecStop=\nExecStop='+stop+'\n')
   run(['systemctl','daemon-reload'])
  # Baseline after stopping write-producing Manager and Agent, before stopping DB.
  stage('Backup: pausing application writes and capturing the database baseline')
