@@ -17,7 +17,7 @@ class Readiness(unittest.TestCase):
    if category==fail and (always or not failed):failed=True;clock.sleep(10);raise subprocess.TimeoutExpired(['docker','private-not-for-diagnostics'],10)
    return value
   def cid(service,**kw):return attempt('resolve:'+service,service)
-  def inspect(cid,**kw):return attempt('inspect:'+cid,{'Id':cid,'RestartCount':restarts,'State':{'Status':state,'Running':state=='running','Health':{'Status':health}}})
+  def inspect(cid,**kw):return attempt('inspect:'+cid,{'Id':cid,'HostConfig':{'NetworkMode':'container:nyxguard-manager'},'RestartCount':restarts,'State':{'Pid':os.getpid(),'Status':state,'Running':state=='running','Health':{'Status':health}}})
   def docker(*a,**kw):
    if a[0]!='exec':raise AssertionError(a)
    category='database' if a[2]=='sh' else 'nginx' if a[2]=='nginx' else 'application' if a[-1]=='/app/internal/readiness-probe.mjs' else 'progress'
