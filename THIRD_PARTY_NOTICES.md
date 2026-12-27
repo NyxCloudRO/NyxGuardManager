@@ -2,9 +2,9 @@
 
 NyxGuard Manager uses independently licensed material. Its [proprietary agreement](LICENSE.md) applies to the original material identified in that agreement. Each third-party component retains its own copyright and license terms, including any rights to obtain source, modify or redistribute that component.
 
-This notice identifies major components and exact license or source references available for the Manager 6.0.3 distribution. It accompanies the [release manifest](release-manifest.json), which identifies the distributed images. Package-level notices also apply.
+This notice identifies major components and exact license or source references available for the Manager 6.0.4 distribution. It accompanies the [release manifest](release-manifest.json), which identifies the distributed images. Package-level notices also apply.
 
-The [6.0.3 runtime source references](release-source/6.0.1/runtime-sources/README.md) identify versioned inputs and build instructions.
+The [6.0.4 runtime source references](release-source/6.0.1/runtime-sources/README.md) identify versioned inputs and build instructions.
 
 ## Manager application and runtime
 
@@ -32,3 +32,7 @@ The [6.0.3 runtime source references](release-source/6.0.1/runtime-sources/READM
 Manager supplies an importable dashboard definition and integration guidance. Operators deploy the Prometheus and Grafana services separately, under their respective terms. [Prometheus license](https://github.com/prometheus/prometheus/blob/main/LICENSE) · [Grafana licensing](https://grafana.com/licensing/)
 
 For a third-party notice or source inquiry, use the official contact information published on the [NyxCloud website](https://nyxcloud.ro/). Include the component name, version and image digest so that the request can be matched to the distribution.
+
+## Navigation font
+
+IBM Plex Sans is bundled locally under the [SIL Open Font License 1.1](third-party/licenses/ibm-plex-sans.txt).
