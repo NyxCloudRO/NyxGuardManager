@@ -13,7 +13,7 @@ VAULT_DIR="${NYXGUARD_VAULT_DIR:-/var/lib/nyxguard-licensing}"
 HTTP_PORT="${NYXGUARD_HTTP_PORT:-80}"
 HTTPS_PORT="${NYXGUARD_HTTPS_PORT:-443}"
 ADMIN_PORT="${NYXGUARD_ADMIN_PORT:-8443}"
-APP_TAG="${APP_TAG:-}" # Optional override (example: 6.0.5). If empty, auto-detect latest.
+APP_TAG="${APP_TAG:-}" # Optional override (example: 6.0.6). If empty, auto-detect latest.
 SETUP_REQUIRE_MFA="${NYXGUARD_SETUP_REQUIRE_MFA:-0}"
 VPN_MODE="${NYXGUARD_VPN:-auto}" # auto, off, or required for fresh provisioning.
 REQUIRE_VPN="${NYXGUARD_REQUIRE_VPN:-0}" # Set to 1 to abort when /dev/net/tun is unavailable.
@@ -605,6 +605,9 @@ main() {
   if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.5 ]]; then
     image_ref+="@sha256:75270edd5eaf846fbc4614cb4cd352434e1c2607b6bdfba5e25f504a316b7f99"
   fi
+  if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.6 ]]; then
+    image_ref+="@sha256:4bb636e1f89451cd8664567fc2d76342e6cc182c504e9e7c48851d3e7b12b92b"
+  fi
   if [[ -n "${NYXGUARD_ACCEPTED_IMAGE_ID:-}" ]]; then
     [[ "$NYXGUARD_ACCEPTED_IMAGE_ID" =~ ^sha256:[a-f0-9]{64}$ && "$(docker image inspect -f '{{.Id}}' "$image_ref")" == "$NYXGUARD_ACCEPTED_IMAGE_ID" ]] || { echo "ERROR: Prefetched target artifact differs." >&2; return 1; }
   else
@@ -635,6 +638,10 @@ main() {
   if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.5 ]]; then
     docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image_ref" | grep -Fxq "$IMAGE_REPO@sha256:75270edd5eaf846fbc4614cb4cd352434e1c2607b6bdfba5e25f504a316b7f99" ||
       { echo "ERROR: The verified Manager 6.0.5 image is unavailable." >&2; return 1; }
+  fi
+  if [[ "$IMAGE_REPO" == nyxmael/nyxguardmanager && "${selected_tag#v}" == 6.0.6 ]]; then
+    docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image_ref" | grep -Fxq "$IMAGE_REPO@sha256:4bb636e1f89451cd8664567fc2d76342e6cc182c504e9e7c48851d3e7b12b92b" ||
+      { echo "ERROR: The verified Manager 6.0.6 image is unavailable." >&2; return 1; }
   fi
   [[ "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$image_ref")" == "${selected_tag#v}" ]] || { echo "ERROR: Target artifact version differs." >&2; return 1; }
   docker run --rm --network none --no-healthcheck --entrypoint node -e ACCEPTED_VERSION="${selected_tag#v}" "$image_ref" -e 'const fs=require("fs");if(JSON.parse(fs.readFileSync("/app/package.json")).version!==process.env.ACCEPTED_VERSION||process.env.NPM_BUILD_VERSION!==process.env.ACCEPTED_VERSION)process.exit(1)' || { echo "ERROR: Target runtime version identity differs." >&2; return 1; }

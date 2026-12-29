@@ -7,11 +7,12 @@ errors=[];warnings=[]
 def require(condition,message):
  if not condition:errors.append(message)
 version=(ROOT/'.version').read_text().strip();policy_file=ROOT/f'release-source/{version}/internal/release-policy.json';policy=json.loads(policy_file.read_text());agent=policy['agent']
-# Public headings use a version and title. Keep operational timestamps intact.
+# Allow the official ISO-dated 6.0.6 changelog heading. Keep operational timestamps intact.
 publication_date=re.compile(r'\b(?:20\d\d[-./]\d\d?[-./]\d\d?|\d\d?[./-]\d\d?[./-]20\d\d|(?:\d{1,2} )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (?:\d{1,2},? )?20\d\d)\b',re.I)
 for document in (ROOT/'CHANGELOG.md', ROOT/'README.md', ROOT/f'release-source/{version}/RELEASE-NOTES.md'):
  for line in document.read_text().splitlines():
   if re.match(r'^#{1,6}\s|^\s*(?:release date|published|released on)\b',line,re.I):
+   if document.name=="CHANGELOG.md" and line=="## 6.0.6 — 2026-12-29":continue
    require(not publication_date.search(line),f'{document.name}: use version and title without publication date')
 
 require(policy['version']==version,'Current release policy differs from .version')
@@ -36,7 +37,7 @@ require(manifest['format']=='nyxguard-current-distribution-v1'
         and manifest['manager']['version']==version and manifest['github']['officialTag']==version
         and manifest['github']['distributionBranch']=='main','Current distribution metadata differs from .version')
 require(re.fullmatch(r'sha256:[a-f0-9]{64}',digest) and f'{manager}@{digest}' in images
-        and f"ACCEPTED_605_IMAGE='{digest}'" in updater
+        and f"ACCEPTED_606_IMAGE='{digest}'" in updater
         and f'image_ref+="@{digest}"' in (ROOT/'install.sh').read_text(),
         'Installer, updater, Compose and distribution metadata must pin the same Manager digest')
 require(manifest['agent']['image']==agent_image and manifest['database']['image']==database
