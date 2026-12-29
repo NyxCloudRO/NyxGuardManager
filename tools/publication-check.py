@@ -7,12 +7,11 @@ errors=[];warnings=[]
 def require(condition,message):
  if not condition:errors.append(message)
 version=(ROOT/'.version').read_text().strip();policy_file=ROOT/f'release-source/{version}/internal/release-policy.json';policy=json.loads(policy_file.read_text());agent=policy['agent']
-# Allow the official ISO-dated 6.0.6 changelog heading. Keep operational timestamps intact.
+# Public headings use a version and title. Keep operational timestamps intact.
 publication_date=re.compile(r'\b(?:20\d\d[-./]\d\d?[-./]\d\d?|\d\d?[./-]\d\d?[./-]20\d\d|(?:\d{1,2} )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (?:\d{1,2},? )?20\d\d)\b',re.I)
 for document in (ROOT/'CHANGELOG.md', ROOT/'README.md', ROOT/f'release-source/{version}/RELEASE-NOTES.md'):
  for line in document.read_text().splitlines():
   if re.match(r'^#{1,6}\s|^\s*(?:release date|published|released on)\b',line,re.I):
-   if document.name=="CHANGELOG.md" and line=="## 6.0.6 — 2026-12-29":continue
    require(not publication_date.search(line),f'{document.name}: use version and title without publication date')
 
 require(policy['version']==version,'Current release policy differs from .version')
