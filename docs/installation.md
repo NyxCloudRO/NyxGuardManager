@@ -2,11 +2,11 @@
 
 NyxGuard Manager is free-to-use, proprietary, closed-source software. Personal, HomeLab, commercial and enterprise installations are permitted. Professional Support is optional. [License](../LICENSE.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md)
 
-NyxGuard Manager **6.0.5** uses patched MariaDB **10.11.20**, schema **51**, and optional compatible VPN Agent **5.0.2**. Existing users should follow the [6.0.5 upgrade procedure](upgrade-6.0.5.md).
+NyxGuard Manager **6.0.6** uses patched MariaDB **10.11.20**, schema **51**, and optional compatible VPN Agent **5.0.2**. Existing users should follow the [6.0.6 upgrade procedure](upgrade-6.0.6.md).
 
 ## Supported operating systems
 
-The official 6.0.5 image set is Linux amd64. Use systemd, Docker Engine and Compose v2 on a maintained Ubuntu or Debian release.
+The official 6.0.6 image set is Linux amd64. Use systemd, Docker Engine and Compose v2 on a maintained Ubuntu or Debian release.
 
 | Distribution | Support and validation |
 | --- | --- |
