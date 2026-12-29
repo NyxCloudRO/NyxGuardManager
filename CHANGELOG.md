@@ -1,6 +1,6 @@
 # NyxGuard Manager changelog
 
-## 6.0.6 — 2026-12-29
+## 6.0.6 — Bot Defence, host updates and Proxy Host configuration
 
 ### Security
 
