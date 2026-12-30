@@ -24,6 +24,7 @@ ACCEPTED_603_IMAGE='sha256:fda668139057fb7eb7b9dc9a572cd406f6c67296016d9dec8eab5
 ACCEPTED_604_IMAGE='sha256:27fa28d0598f956ee69018d51fffda7aa43ae2602db9f6b17ac4e1f03a3c4e12'
 ACCEPTED_605_IMAGE='sha256:75270edd5eaf846fbc4614cb4cd352434e1c2607b6bdfba5e25f504a316b7f99'
 ACCEPTED_606_IMAGE='sha256:4bb636e1f89451cd8664567fc2d76342e6cc182c504e9e7c48851d3e7b12b92b'
+ACCEPTED_607_IMAGE='sha256:e2a680153aa43beaaceaa14c1f74a1672fad36f213c3793bd70219c3f76f71e4'
 
 STARTED=time.monotonic()
 OPERATION='Preflight'
@@ -740,6 +741,7 @@ def prepare_release(current,target,manager,refresh=False):
  if target=='6.0.4':ref+='@'+ACCEPTED_604_IMAGE
  if target=='6.0.5':ref+='@'+ACCEPTED_605_IMAGE
  if target=='6.0.6':ref+='@'+ACCEPTED_606_IMAGE
+ if target=='6.0.7':ref+='@'+ACCEPTED_607_IMAGE
  pin=os.environ.get('NYX_WEB_PIN')
  if pin:
   if not re.fullmatch('sha256:[a-f0-9]{64}',pin) or '@' in ref:raise RuntimeError('Invalid release identity')
@@ -770,6 +772,8 @@ def prepare_release(current,target,manager,refresh=False):
   raise RuntimeError('The verified Manager 6.0.5 image is unavailable')
  if target=='6.0.6' and 'nyxmael/nyxguardmanager@'+ACCEPTED_606_IMAGE not in (image.get('RepoDigests') or []):
   raise RuntimeError('The verified Manager 6.0.6 image is unavailable')
+ if target=='6.0.7' and 'nyxmael/nyxguardmanager@'+ACCEPTED_607_IMAGE not in (image.get('RepoDigests') or []):
+  raise RuntimeError('The verified Manager 6.0.7 image is unavailable')
  docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','if(require("/app/package.json").version!=='+json.dumps(target)+'||process.env.NPM_BUILD_VERSION!=='+json.dumps(target)+')process.exit(1)',capture=True)
  policy=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','console.log(JSON.stringify(require("/app/internal/release-policy.json")))',capture=True))
  baseline=snapshot(manager,metadata_only=True)
@@ -964,6 +968,7 @@ def main():
  if os.environ.get('NYX_WEB_PIN'):accepted='nyxmael/nyxguardmanager@'+os.environ['NYX_WEB_PIN']
  if target=='6.0.5':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_605_IMAGE
  if target=='6.0.6':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_606_IMAGE
+ if target=='6.0.7':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_607_IMAGE
  cs=[inspect(cid(s)) for s in services]
  installed_manager=next(c for c in cs if c['Id']==manager)
  nginx_startup_mount=reviewed_nginx_startup_mount(cfg['services']['nyxguard-manager'],image,installed_manager,policy)
