@@ -36,7 +36,7 @@ docker exec nyxguard-manager node -p "require('/app/package.json').version"
 docker inspect -f '{{.Image}}' nyxguard-manager
 ```
 
-The Manager 6.0.7 image digest is `sha256:e2a680153aa43beaaceaa14c1f74a1672fad36f213c3793bd70219c3f76f71e4`. Adjust the container name for a custom installation. Verify the three component identities against the [Compose references](../docker-compose.yml), confirm readiness, and sign in to confirm Dashboard and Proxy Hosts. Check representative TLS routes and protected paths with existing credentials. If configured, check monitoring scrapes and WireGuard handshake and permitted-destination connectivity.
+The Manager 6.0.7 image digest is `sha256:7c05f46b8f82029a052c93beff0e1b20ee307e5cf3321e3c7f7f9fc769f0e393`. Adjust the container name for a custom installation. Verify the three component identities against the [Compose references](../docker-compose.yml), confirm readiness, and sign in to confirm Dashboard and Proxy Hosts. Check representative TLS routes and protected paths with existing credentials. If configured, check monitoring scrapes and WireGuard handshake and permitted-destination connectivity.
 
 ## Review account security
 
