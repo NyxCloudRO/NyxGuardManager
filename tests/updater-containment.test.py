@@ -45,7 +45,7 @@ class HostFixture(unittest.TestCase):
   fake_disk=types.SimpleNamespace(disk_usage=lambda location:types.SimpleNamespace(free=disk_free))
   def run(args,**kw):
    self.assertEqual(args[:2],['du','-sb']);return '1024 fixture\n'
-  with patch.dict(os.environ,{'FORCE_TAG':target,'NYXGUARD_REPAIR_VPN':repair},clear=True),patch.object(os,'geteuid',return_value=0),patch.dict(runner,
+  with patch.dict(os.environ,{'DOCKER_CONTEXT':'default','FORCE_TAG':target,'NYXGUARD_REPAIR_VPN':repair},clear=True),patch.object(os,'geteuid',return_value=0),patch.dict(runner,
    ROOT=self.root,STATE=self.root/'.upgrade',DIAGNOSTIC=None,
    config=lambda:{'services':self.services},cid=lambda service,**kw:service,
    version=lambda service:self.current,latest=lambda:self.fail('Unexpected network latest lookup'),
@@ -61,6 +61,20 @@ class HostFixture(unittest.TestCase):
   for name,body in self.original.items():self.assertEqual((self.root/name).read_bytes(),body)
   self.assertFalse((self.root/'.upgrade/pending.json').exists())
   self.assertFalse(list((self.root/'.upgrade').glob('backup-*')))
+
+class PullStream(unittest.TestCase):
+ def test_engine_reports_only_byte_counters(self):
+  events=[]
+  stream=io.BytesIO(b'{"id":"abcdef","status":"Extracting","progressDetail":{"current":17,"units":"seconds"}}\n{"status":"Status: complete"}\n')
+  with patch.dict(runner,report=lambda stage,**data:events.append((stage,data))):
+   runner['read_layers'](stream)
+   self.assertEqual(events[-1][0],'Downloaded')
+   self.assertEqual(events[-1][1]['extracted'],0)
+   self.assertEqual(events[-1][1]['received'],0)
+   with self.assertRaisesRegex(RuntimeError,'Download interrupted'):
+    runner['read_layers'](io.BytesIO(b'{"status":"Pulling"}\n'))
+   with self.assertRaisesRegex(RuntimeError,'^Download failed$'):
+    runner['read_layers'](io.BytesIO(b'{"error":"private registry details"}\n'))
 
 class Containment(HostFixture):
  def test_supported_current_versions_are_noop(self):

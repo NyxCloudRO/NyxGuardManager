@@ -1,15 +1,15 @@
 {
   "format": "nyxguard-current-distribution-v1",
   "manager": {
-    "version": "6.0.7",
+    "version": "6.0.8",
     "tags": [
-      "6.0.7",
+      "6.0.8",
       "latest"
     ],
-    "image": "nyxmael/nyxguardmanager@sha256:7c05f46b8f82029a052c93beff0e1b20ee307e5cf3321e3c7f7f9fc769f0e393",
+    "image": "nyxmael/nyxguardmanager@sha256:4f62d91a693e463e282105ab69cf52d73bc462d99d63a92c9fef8b71a10ad8f3",
     "platform": "linux/amd64",
-    "sourceRevision": "e1c7044aa5418e86e84a59cbf895f74268e7b80b",
-    "sourceFingerprint": "e1c7044aa5418e86e84a59cbf895f74268e7b80bdefbbc37618df52287c5f55d"
+    "sourceRevision": "321908210f8f4d72c4f0ff32d9376fa46f23335b",
+    "sourceFingerprint": "321908210f8f4d72c4f0ff32d9376fa46f23335bcf7404b700b36e0f3296c3d0"
   },
   "agent": {
     "version": "5.0.2",
@@ -25,14 +25,14 @@
     "asset": "nyxguard-manager-grafana-dashboard-3.0.0.json"
   },
   "github": {
-    "officialTag": "6.0.7",
+    "officialTag": "6.0.8",
     "historicalWithdrawnTag": "v6.0.0",
     "distributionBranch": "main"
   },
   "sha256": {
-    "install.sh": "04925597f2ea41bf100de3a503655b3aea605243ef319bacefb4b8ce77fc0005",
-    "update.sh": "547c35c872d27b5f5aeb58d53655f717a36340b27caf69e283d37e1b062aaecc",
-    "docker-compose.yml": "c665fbc7015ae965defb3a22325b0251ba7a767f8f46dfbc758322f1a8ed35f6",
+    "install.sh": "b52cd521a4583145fc20703c720ae4d42d4573c3365dba8dd06fe2693fc8851f",
+    "update.sh": "da9b770265ae011fba70aff3351bf903c1e6b7470cfe4e212acc70748fbe3c84",
+    "docker-compose.yml": "e7876c62297d3b9d2e3808befa66b8984175edf0e0f0e013651cf8a1a95fbee0",
     "monitoring/grafana/nyxguard-manager-grafana-dashboard-3.0.0.json": "ab6aca23d59c4442cb2ad3b594121ffc047c35f06a72e45fbfc5fb143bbe9d94",
     "monitoring/grafana/nyxguard-main.json": "ab6aca23d59c4442cb2ad3b594121ffc047c35f06a72e45fbfc5fb143bbe9d94"
   }

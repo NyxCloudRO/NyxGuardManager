@@ -4,6 +4,10 @@ In Threat Activity, check the detection category, method, sanitized path and cli
 
 Monitoring mode on an application does not cancel global IP denies. Check Traffic Rules for the rule origin, scope and expiration before changing an application policy. Check manual address and country rules separately. An authenticated bypass for one check does not grant blanket access.
 
+## Country observations in Threat Activity
+
+The country shown beside an IP comes from IP Intelligence access logs for the last 24 hours. Observations can take up to a minute to refresh and the lookup covers up to 50,000 addresses. View Evidence distinguishes this context from the recorded detection. Private, reserved and unknown addresses can lack a country. A CIDR is shown as a network. Neither its first address nor a recent observation proves where a historical request originated.
+
 ## Checking effective enforcement
 
 Compare Traffic Rules with the current enforcement state in Threat Activity. Check that the policy is synchronized. A recorded detection can outlive a rule, and a rule can exist without retained detection evidence. A zero count for such a rule says nothing about requests outside the retained history.

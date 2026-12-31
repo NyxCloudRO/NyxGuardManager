@@ -9,7 +9,7 @@
 Manage TLS, reverse proxy routes and application security policies on your own Linux host. NyxGuard Manager gives self-hosters and infrastructure operators a single place to configure traffic controls, investigate events, manage access and reach private services over optional WireGuard tunnels.
 
 <p align="center">
-  <a href="https://github.com/NyxCloudRO/NyxGuardManager/releases/latest"><img alt="Stable release" src="https://img.shields.io/badge/Stable%20release-6.0.7-286981?style=flat-square"></a>
+  <a href="https://github.com/NyxCloudRO/NyxGuardManager/releases/latest"><img alt="Stable release" src="https://img.shields.io/badge/Stable%20release-6.0.8-286981?style=flat-square"></a>
   <a href="https://hub.docker.com/r/nyxmael/nyxguardmanager"><img alt="Docker pulls" src="https://img.shields.io/docker/pulls/nyxmael/nyxguardmanager?style=flat-square&amp;logo=docker&amp;label=Docker%20pulls"></a>
   <a href="#system-requirements"><img alt="Linux amd64" src="https://img.shields.io/badge/Linux-amd64-286981?style=flat-square&amp;logo=linux&amp;logoColor=white"></a>
   <a href="docs/installation.md#supported-operating-systems"><img alt="Ubuntu and Debian" src="https://img.shields.io/badge/Hosts-Ubuntu%20%7C%20Debian-286981?style=flat-square"></a>
@@ -24,7 +24,7 @@ Manage TLS, reverse proxy routes and application security policies on your own L
   <a href="https://nyxcloud.ro/nyxguard/">Product site</a>
 </p>
 
-## NyxGuard Manager 6.0.7
+## NyxGuard Manager 6.0.8
 
 <table>
   <thead>
@@ -36,7 +36,7 @@ Manage TLS, reverse proxy routes and application security policies on your own L
   <tbody>
     <tr>
       <td width="240" align="left">NyxGuard Manager</td>
-      <td width="720" align="left"><strong>6.0.7</strong></td>
+      <td width="720" align="left"><strong>6.0.8</strong></td>
     </tr>
     <tr>
       <td width="240" align="left">VPN Agent</td>
@@ -53,7 +53,7 @@ Manage TLS, reverse proxy routes and application security policies on your own L
   </tbody>
 </table>
 
-This release clarifies [effective IP enforcement and server self-protection](docs/enforcement.md), aligns security timestamps with the deployment timezone and streamlines Threat Activity, action buttons and wizard navigation. [Official release](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/6.0.7) · [Full changelog](CHANGELOG.md)
+Follow [upgrade progress and recovery](docs/update-manager.md), see recent country observations alongside threat evidence and review cleanup results without losing your place. Sign-in fields, dialogs and sidebar lettering have also been refined. [Official release](https://github.com/NyxCloudRO/NyxGuardManager/releases/tag/6.0.8) · [Full changelog](CHANGELOG.md)
 
 ## Capabilities
 
@@ -161,9 +161,11 @@ Open the HTTPS address printed by the installer. Generate a setup authorization 
 
 ## Update in place
 
-For **6.0.6**, **6.0.5**, **6.0.4**, **6.0.3**, **6.0.2**, **6.0.1**, **6.0.0** and supported **5.0.0 through 5.0.17** installations, review the [6.0.7 upgrade procedure](docs/upgrade-6.0.7.md). Schedule downtime, take an independent backup and confirm capacity for new images, the cold backup and verification copies.
+For **6.0.7**, **6.0.6**, **6.0.5**, **6.0.4**, **6.0.3**, **6.0.2**, **6.0.1**, **6.0.0** and supported **5.0.0 through 5.0.17** installations, review the [6.0.8 upgrade procedure](docs/upgrade-6.0.8.md). Schedule downtime, take an independent backup and confirm capacity for new images, the cold backup and verification copies.
 
-On 6.0.6 with the host service available, sign in as an administrator and open Settings → Update Manager. Verify the 6.0.7 offer and select **Install Update**. Confirm only when ready for downtime. For earlier supported releases or a host without the service, use the host updater.
+On 6.0.6 or 6.0.7 with the host service available, sign in as an administrator and open **Settings → Update Manager**. Review the 6.0.8 offer, select **Install Update** and confirm when ready for downtime. Earlier installations and hosts without the service can use the host updater below.
+
+**The new progress and maintenance experience starts with upgrades initiated after 6.0.8 is installed.** The 6.0.7 web updater still runs the first upgrade to 6.0.8. Expect management access and proxy traffic to be interrupted. Keep host console access available.
 
 Root shell:
 
@@ -177,7 +179,7 @@ With sudo:
 curl -fsSL https://raw.githubusercontent.com/NyxCloudRO/NyxGuardManager/main/update.sh | sudo bash
 ```
 
-Download a fresh updater from main and confirm Manager 6.0.7 at the prompt. The updater validates the starting schema and configuration, verifies a cold backup, selects pinned release components, and preserves the existing volumes. Prepare to sign in again after credential migration. Validate proxy routes, TLS, monitoring and any configured VPN afterward.
+Download a fresh updater from main and confirm Manager 6.0.8 at the prompt. The updater validates the starting schema and configuration, verifies a cold backup, selects pinned release components, and preserves the existing volumes. Prepare to sign in again after credential migration. Validate proxy routes, TLS, monitoring and any configured VPN afterward.
 
 For installations staying on 6.0.0, use the [explicit guarded 6.0.0 refresh](docs/upgrade-6.0.0.md#refresh-an-earlier-600-installation).
 
@@ -185,7 +187,7 @@ For installations staying on 6.0.0, use the [explicit guarded 6.0.0 refresh](doc
 
 Sign in with your existing account and open **My Account → Password & Security → Post-upgrade security setup**. The guide shows currently enrolled methods and recovery code status. It offers TOTP and WebAuthn where supported. Administrators can use the protected host console to configure installation emergency recovery. You can return to optional steps later.
 
-[Account security after upgrading](docs/upgrade-6.0.7.md#review-account-security) · [Recovery procedures](docs/advanced-recovery.md)
+[Account security after upgrading](docs/upgrade-6.0.8.md#review-account-security) · [Recovery procedures](docs/advanced-recovery.md)
 
 ## Docker deployment
 

@@ -14,6 +14,7 @@ exec(compile(source, 'update.sh', 'exec'), runner)
 
 
 class Clock:
+    def time(self):return self.monotonic()
     now = 0
 
     def monotonic(self):
