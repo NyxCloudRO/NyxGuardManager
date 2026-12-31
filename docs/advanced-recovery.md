@@ -2,6 +2,8 @@
 
 Ordinary updates use the [canonical root/sudo commands](../README.md#update-in-place). Do not use recovery commands for a healthy ordinary upgrade.
 
+For a disconnected browser, first reopen **Settings → Update Manager** and inspect the latest job. A possible stall alone does not establish failure. Check service health and the host diagnostics before taking recovery action. If automatic rollback restored service, confirm the installed version and resolve the reported problem before retrying. If recovery is pending, retain all recovery files and follow the host instructions. [Upgrade status and access](update-manager.md)
+
 ## Restore a retained host backup
 
 The host updater retains verified cold backups under the installation's `.upgrade/backup-*` directories. Review the root-only `manifest.json` and `result.json` to select the correct pre-upgrade point. Restore uses the exact installation storage paths, previous application identities and matching database files; it does not create a parallel database or application stack.
@@ -17,7 +19,7 @@ Use the current `main` updater shown above for a supported 6.0.x backup. The res
 
 ## Historical recovery through 5.0.9
 
-The material below describes the previous recovery implementation and historical major transitions. It does not describe the normal 6.0.7 upgrade workflow.
+The material below describes the previous recovery implementation and historical major transitions. It does not describe the normal 6.0.8 upgrade workflow.
 
 # Advanced recovery and independent installations
 

@@ -23,8 +23,9 @@ ACCEPTED_602_IMAGE='sha256:4190f52e117484a43b2c12d17007a1ae0be611a4ebdf12d4f60c7
 ACCEPTED_603_IMAGE='sha256:fda668139057fb7eb7b9dc9a572cd406f6c67296016d9dec8eab518c29e340cc'
 ACCEPTED_604_IMAGE='sha256:27fa28d0598f956ee69018d51fffda7aa43ae2602db9f6b17ac4e1f03a3c4e12'
 ACCEPTED_605_IMAGE='sha256:75270edd5eaf846fbc4614cb4cd352434e1c2607b6bdfba5e25f504a316b7f99'
-ACCEPTED_606_IMAGE='sha256:4bb636e1f89451cd8664567fc2d76342e6cc182c504e9e7c48851d3e7b12b92b'
 ACCEPTED_607_IMAGE='sha256:7c05f46b8f82029a052c93beff0e1b20ee307e5cf3321e3c7f7f9fc769f0e393'
+ACCEPTED_608_IMAGE='sha256:4f62d91a693e463e282105ab69cf52d73bc462d99d63a92c9fef8b71a10ad8f3'
+ACCEPTED_606_IMAGE='sha256:4bb636e1f89451cd8664567fc2d76342e6cc182c504e9e7c48851d3e7b12b92b'
 
 STARTED=time.monotonic()
 OPERATION='Preflight'
@@ -42,14 +43,181 @@ def failure_reason(error):
  if isinstance(error,subprocess.TimeoutExpired):return 'Command exceeded '+str(error.timeout)+' seconds'
  if isinstance(error,OSError):return type(error).__name__+' errno '+str(error.errno)
  return type(error).__name__
+# The runner is the sole event producer. A private inherited pipe avoids
+# interpreting registry, compose or container stdout as trusted job events.
+import concurrent.futures, http.client, socket, urllib.parse
+EVENT_FD=int(os.environ.get('NYX_EVENT_FD','-1'))
+ACTIVE_STEP=''
+STEP_AT=0
+WATCH=None
+WATCH_NAME=None
+WATCH_INPUT=None
+ACTIVITY={}
+def report(step,**metrics):
+ global ACTIVE_STEP,STEP_AT,ACTIVITY,EVENT_FD
+ now=int(time.time())
+ if step!=ACTIVE_STEP:
+  STEP_AT=now
+  ACTIVE_STEP=step
+  ACTIVITY={}
+ ACTIVITY.update(metrics)
+ event=dict(step=step,since=STEP_AT,at=now,**ACTIVITY)
+ line=json.dumps(event,separators=(',',':'))+'\n'
+ if EVENT_FD>=0:
+  try:os.write(EVENT_FD,line.encode())
+  except OSError:EVENT_FD=-1
+ if WATCH and WATCH.poll() is None:
+  try:os.write(WATCH.stdin.fileno(),line.encode())
+  except OSError:pass
+ diagnostic('progress',**event)
+ print('[%ds] %s %s'%(time.monotonic()-STARTED,step,' '.join('%s=%s'%x for x in ACTIVITY.items())),flush=True)
+
+def prepare_watch(manager):
+ global WATCH_INPUT
+ if 'NYX_WATCH' not in os.environ:return
+ try:
+  client=json.loads(os.environ['NYX_WATCH'])
+  bindings=manager['HostConfig']['PortBindings']['8443/tcp']
+  if len(bindings)!=1:raise ValueError()
+  port=bindings[0]['HostPort']
+  addr=bindings[0]['HostIp']
+  network=manager['HostConfig']['NetworkMode']
+  if not port.isdecimal() or network not in manager['NetworkSettings']['Networks'] or network in ('host','none'):raise ValueError()
+  if addr:
+   import ipaddress
+   ip=ipaddress.ip_address(addr)
+   addr=('['+str(ip)+']' if ip.version==6 else str(ip))+':'
+  # No persistent volume, Docker socket or installation environment in the reader.
+  def pem(ext):
+   return docker('exec','-u','0',manager['Id'],'cat','/data/custom_ssl/admin.'+ext,capture=True)
+  WATCH_INPUT=(network,addr+port+':8443',manager['Image'],json.dumps(dict(client,cert=pem('crt'),key=pem('key'))))
+ except Exception:report('Watch unavailable')
+
+def open_watch():
+ global WATCH,WATCH_NAME,WATCH_INPUT
+ if not WATCH_INPUT or WATCH:return
+ network,binding,image,data=WATCH_INPUT
+ WATCH_NAME='nyx-status-'+uuid.uuid4().hex
+ try:
+  WATCH=subprocess.Popen(['docker','run','--rm','-i','--name',WATCH_NAME,'--network',network,'-p',binding,
+   '--user','1000:1000','--cap-drop=ALL','--security-opt=no-new-privileges','--read-only','--no-healthcheck',
+   '--memory=128m','--pids-limit=48','--entrypoint','node',image,'/app/internal/maintenance.mjs'],
+   stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+  WATCH.stdin.write((data+'\n').encode());WATCH.stdin.flush()
+  os.set_blocking(WATCH.stdin.fileno(),False)
+ except OSError:report('Watch unavailable')
+
+def close_watch():
+ global WATCH
+ if not WATCH:return
+ proc,WATCH=WATCH,None
+ try:
+  proc.stdin.close()
+  if proc.wait(timeout=4)!=0:report('Watch unavailable')
+ except (OSError,subprocess.TimeoutExpired):
+  docker('rm','-f',WATCH_NAME,capture=True,timeout=12)
+  proc.wait(timeout=5)
+
+class Engine(http.client.HTTPConnection):
+ def connect(self):
+  self.sock=socket.socket(socket.AF_UNIX)
+  self.sock.settimeout(self.timeout)
+  self.sock.connect('/var/run/docker.sock')
+
+def pull_release(ref):
+ # Standard local Docker Engine pull stream. Never count image full_size
+ # as a network transfer total, or expose registry strings to the browser.
+ if not re.fullmatch(r'nyxmael/nyxguardmanager:[0-9.]+(?:@sha256:[0-9a-f]{64})?',ref):raise RuntimeError('Invalid release identity')
+ if os.environ.get('DOCKER_HOST') or os.environ.get('DOCKER_CONTEXT'):
+  report('Download')
+  docker('pull',ref);return
+ name,tag=ref.split(':',1)
+ if '@' in tag:tag=tag.split('@')[1]
+ conn=Engine('localhost',timeout=120)
+ report('Download')
+ try:
+  conn.request('POST','/v1.44/images/create?'+urllib.parse.urlencode(dict(fromImage=name,tag=tag)),body=b'')
+  response=conn.getresponse()
+  if response.status!=200:raise RuntimeError('Download failed')
+  read_layers(response)
+ except (OSError,http.client.HTTPException,ValueError) as error:
+  raise RuntimeError('Download interrupted') from error
+ finally:conn.close()
+
+def read_layers(stream):
+ transferred=set();hit=False;layers={};cached=set();complete=set();extracted={};last=time.monotonic();previous=0
+ start=last;seen=False
+ while True:
+  line=stream.readline(65537)
+  if not line:break
+  if len(line)>65536:raise RuntimeError('Invalid download response')
+  item=json.loads(line)
+  if 'error' in item or 'errorDetail' in item:raise RuntimeError('Download failed')
+  status=item.get('status','');key=item.get('id','')
+  if status.startswith('Status:'):seen=True;hit='up to date' in status
+  if not re.fullmatch('[a-f0-9]{6,64}',key):continue
+  if len(layers)>4096:raise RuntimeError('Unexpected layer count')
+  detail=item.get('progressDetail') or {}
+  current=int(detail.get('current',0));total=int(detail.get('total',0))
+  layers.setdefault(key,0)
+  if status=='Already exists':cached.add(key)
+  if status=='Download complete':transferred.add(key)
+  if detail.get('units') not in (None,'B','bytes'):current=total=0
+  if status=='Downloading':layers[key]=current
+  if status.startswith('Retrying'):report('Retry download');layers[key]=0
+  if status=='Extracting':extracted[key]=current
+  if status in ('Pull complete','Already exists'):complete.add(key)
+  t=time.monotonic()
+  if t-start>3600:raise RuntimeError('Download timeout')
+  if t-last>=1:
+   count=sum(layers.values())
+   report('Download',received=count,transferred=len(transferred),layers=len(layers),cached=len(cached),finished=len(complete),
+          rate=max(0,int((count-previous)/(t-last))),extracted=sum(extracted.values()),
+          layer=current,layerSize=total,extracting=status=='Extracting')
+   previous=count;last=t
+ if not seen:raise RuntimeError('Download interrupted')
+ report('Downloaded',received=sum(layers.values()),transferred=len(transferred),hit=hit,layers=len(layers),cached=len(cached),finished=len(complete),extracted=sum(extracted.values()))
+
+def tar_position(pid,archive):
+ try:
+  for fd in pathlib.Path('/proc',str(pid),'fd').iterdir():
+   if os.readlink(fd)==str(archive):
+    return int((fd.parent.parent/'fdinfo'/fd.name).read_text().split()[1])
+ except (OSError,ValueError,IndexError):pass
+ return 0
+
+def verified_archive(archive,source,index,count,resource):
+ info=dict(volume=index,volumes=count,resource=resource)
+ report('Archive',**info)
+ run(['tar','--xattrs','--acls','--numeric-owner','-cpf',str(archive),'-C',source,'.'],meter=archive)
+ size=archive.stat().st_size
+ info.update(size=size)
+ # Hash immutable, closed bytes alongside extraction. Both comparisons still
+ # run against a quiescent source and a freshly extracted directory.
+ with tempfile.TemporaryDirectory(dir=STATE) as dest, concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+  report('Extract backup',**info)
+  checksum=pool.submit(sha,archive)
+  run(['tar','--xattrs','--acls','--numeric-owner','-xpf',str(archive),'-C',dest],meter=archive)
+  report('Checksum',**info)
+  digest=checksum.result()
+  for step,path in [('Compare copy',dest),('Compare source',source)]:
+   report(step,**info)
+   run(['tar','--compare','--numeric-owner','-f',str(archive),'-C',path],capture=True,meter=archive)
+  report('Archive verified',**info)
+  return digest
+
+
 def log(s):
  print('['+str(int(time.monotonic()-STARTED))+'s] '+s,flush=True)
  diagnostic('message',message=s)
 def stage(name):
  global OPERATION
  OPERATION=name;log(name)
-def run(args,*,capture=False,input=None,timeout=900):
+ for prefix,step in [('Preflight and','Preflight'),('Release identity','Artifact verified'),('Readiness:','Readiness'),('Recovery point','Backup verified'),('Release:','Installing'),('Acceptance:','Validate data'),('Rollback: checking','Check rollback'),('Rollback: verifying','Check recovery'),('Rollback: restoring persistent','Restore data'),('Rollback:','Restoring')]:
+  if name.startswith(prefix):report(step);break
+def run(args,*,capture=False,input=None,timeout=900,meter=None):
  started=time.monotonic();done=threading.Event();output=[];errors=[]
+ last_position=0;last_io=started
  # One communicate call owns the pipes and input throughout heartbeat waits.
  # A separate session lets cancellation also stop descendants holding pipes open.
  process=subprocess.Popen(args,stdin=subprocess.PIPE if input is not None else None,text=True,stdout=subprocess.PIPE if capture else None,stderr=subprocess.PIPE if capture else None,start_new_session=True)
@@ -61,9 +229,15 @@ def run(args,*,capture=False,input=None,timeout=900):
  try:
   worker.start()
   while True:
-   remaining=timeout-(time.monotonic()-started)
-   if remaining<=0:raise subprocess.TimeoutExpired(args,timeout)
-   if done.wait(min(HEARTBEAT_SECONDS,remaining)):break
+   remaining=(1800-(time.monotonic()-last_io)) if meter else timeout-(time.monotonic()-started)
+   if remaining<=0:raise subprocess.TimeoutExpired(args,1800 if meter else timeout)
+   if done.wait(min(2 if meter else HEARTBEAT_SECONDS,remaining)):break
+   if meter:
+    position=tar_position(process.pid,meter)
+    if position>last_position:
+     last_position=position;last_io=time.monotonic()
+     report(ACTIVE_STEP,position=position)
+    continue
    log(OPERATION+' remains active; operation elapsed '+str(int(time.monotonic()-started))+'s.')
   if errors:raise errors[0]
  except BaseException:
@@ -265,6 +439,7 @@ def health(m,readiness=None):
     safe_progress={k:v for k,v in progress.items() if k!='attempt'} if progress else None
     startup_stage='application-startup' if received_progress else 'container-preparation'
     diagnostic('readiness',services=statuses,progress=safe_progress,startupStage=startup_stage,budgetSeconds=int(deadline-started))
+    report('Migration' if progress and progress['phase'].startswith('migration') else 'Readiness',services={k:v['health'] if v['health']!='not configured' else v['state'] for k,v in statuses.items()})
     log('Service health: '+', '.join(svc+' '+v['state']+'/'+v['health'] for svc,v in statuses.items()))
     if progress:
      message='Startup operation: '+progress['phase']
@@ -282,6 +457,7 @@ def health(m,readiness=None):
     sample('database acceptance',docker,'exec',database_id,'sh','-c','MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqladmin ping -uroot --silent',capture=True,timeout=command_budget())
     manager_id=sample('manager lookup',cid,'nyxguard-manager',timeout=command_budget())
     sample('nginx acceptance',docker,'exec',manager_id,'nginx','-t',capture=True,timeout=command_budget())
+    report('Healthy')
     log('Services are healthy; database and Nginx checks passed.')
     return
   except PollFailure as error:
@@ -648,7 +824,7 @@ def restore(m):
  stage('Rollback: restoring the verified previous installation.')
  backup=pathlib.Path(m['backup'])
  if m['phase']!='applying':
-  compose('start','db');compose('start','nyxguard-manager')
+  compose('start','db');close_watch();compose('start','nyxguard-manager')
   if 'vpn-client-agent' in m['services']:compose('start','vpn-client-agent')
   health(m)
   (STATE/'pending.json').unlink();log('Previous services restarted; no data restoration was needed.');return
@@ -656,6 +832,7 @@ def restore(m):
  for name,digest in m['hashes'].items():
   if sha(backup/name)!=digest:raise RuntimeError('Recovery backup checksum failed; services remain stopped')
  compose('stop','-t','120',*m['services'])
+ open_watch()
  stage('Rollback: restoring persistent storage')
  for i,p in enumerate(m['storage']):
   dest=pathlib.Path(p)
@@ -677,6 +854,7 @@ def restore(m):
  if m.get('database_reconfigured'):
   compose('up','-d','--no-deps','db');m['rollback_database_id']=cid('db');save(m)
  else:compose('start','db')
+ close_watch()
  compose('up','-d','--no-deps','nyxguard-manager')
  if 'vpn-client-agent' in m['services']:compose('up','-d','--no-deps','--force-recreate','vpn-client-agent')
  health(m)
@@ -740,13 +918,15 @@ def prepare_release(current,target,manager,refresh=False):
  if target=='6.0.3':ref+='@'+ACCEPTED_603_IMAGE
  if target=='6.0.4':ref+='@'+ACCEPTED_604_IMAGE
  if target=='6.0.5':ref+='@'+ACCEPTED_605_IMAGE
- if target=='6.0.6':ref+='@'+ACCEPTED_606_IMAGE
  if target=='6.0.7':ref+='@'+ACCEPTED_607_IMAGE
+ if target=='6.0.8':ref+='@'+ACCEPTED_608_IMAGE
+ if target=='6.0.6':ref+='@'+ACCEPTED_606_IMAGE
  pin=os.environ.get('NYX_WEB_PIN')
  if pin:
   if not re.fullmatch('sha256:[a-f0-9]{64}',pin) or '@' in ref:raise RuntimeError('Invalid release identity')
   ref+='@'+pin
- docker('pull',ref)
+ pull_release(ref)
+ report('Verify image')
  image=json.loads(docker('image','inspect',ref,capture=True))[0]
  if image['Config'].get('Labels',{}).get('org.opencontainers.image.version')!=target:raise RuntimeError('Target image version label differs')
  if pin:
@@ -770,10 +950,12 @@ def prepare_release(current,target,manager,refresh=False):
   raise RuntimeError('The verified Manager 6.0.4 image is unavailable')
  if target=='6.0.5' and 'nyxmael/nyxguardmanager@'+ACCEPTED_605_IMAGE not in (image.get('RepoDigests') or []):
   raise RuntimeError('The verified Manager 6.0.5 image is unavailable')
- if target=='6.0.6' and 'nyxmael/nyxguardmanager@'+ACCEPTED_606_IMAGE not in (image.get('RepoDigests') or []):
-  raise RuntimeError('The verified Manager 6.0.6 image is unavailable')
  if target=='6.0.7' and 'nyxmael/nyxguardmanager@'+ACCEPTED_607_IMAGE not in (image.get('RepoDigests') or []):
   raise RuntimeError('The verified Manager 6.0.7 image is unavailable')
+ if target=='6.0.8' and 'nyxmael/nyxguardmanager@'+ACCEPTED_608_IMAGE not in (image.get('RepoDigests') or []):
+  raise RuntimeError('The verified Manager 6.0.8 image is unavailable')
+ if target=='6.0.6' and 'nyxmael/nyxguardmanager@'+ACCEPTED_606_IMAGE not in (image.get('RepoDigests') or []):
+  raise RuntimeError('The verified Manager 6.0.6 image is unavailable')
  docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','if(require("/app/package.json").version!=='+json.dumps(target)+'||process.env.NPM_BUILD_VERSION!=='+json.dumps(target)+')process.exit(1)',capture=True)
  policy=json.loads(docker('run','--rm','--network','none','--entrypoint','node',image['Id'],'-e','console.log(JSON.stringify(require("/app/internal/release-policy.json")))',capture=True))
  baseline=snapshot(manager,metadata_only=True)
@@ -951,6 +1133,7 @@ def main():
  m={'services':services,'current':current,'target':target,'database_id':cid('db')}
  health(m)
  image,policy,preflight=prepare_release(current,target,manager,refresh)
+ report('Dependencies')
  agent_ref,agent_image=prepare_agent(policy,bool(agent)) if 'vpn-client-agent' in cfg['services'] else (None,None)
  access_transition=image['Config'].get('Labels',{}).get('org.nyxguard.access-credential-format')=='1'
  access_credentials=None
@@ -967,8 +1150,9 @@ def main():
  if target=='6.0.4':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_604_IMAGE
  if os.environ.get('NYX_WEB_PIN'):accepted='nyxmael/nyxguardmanager@'+os.environ['NYX_WEB_PIN']
  if target=='6.0.5':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_605_IMAGE
- if target=='6.0.6':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_606_IMAGE
  if target=='6.0.7':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_607_IMAGE
+ if target=='6.0.8':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_608_IMAGE
+ if target=='6.0.6':accepted='nyxmael/nyxguardmanager@'+ACCEPTED_606_IMAGE
  cs=[inspect(cid(s)) for s in services]
  installed_manager=next(c for c in cs if c['Id']==manager)
  nginx_startup_mount=reviewed_nginx_startup_mount(cfg['services']['nyxguard-manager'],image,installed_manager,policy)
@@ -1015,6 +1199,9 @@ def main():
    if not any(value.startswith(c) for value in remaining):continue
    raise
   if other['Id'] not in owned and any(x.get('Name') in volume_names or x['Source'] in storage for x in other['Mounts']):raise RuntimeError('Persistent storage is shared by another container; stop and review ownership')
+ report('Capacity',volumes=len(storage))
+ names={'/data':'Manager','/etc/letsencrypt':'TLS','/var/lib/mysql':'MariaDB','/etc/wireguard':'VPN'}
+ resources={x['Source']:names.get(x['Destination'],'Storage') for c in cs for x in c['Mounts']}
  total=0
  for p in storage:total+=int(run(['du','-sb',p],capture=True).split()[0])
  # Backup + verification extraction + recovery headroom + target image download.
@@ -1051,10 +1238,17 @@ def main():
    stop='/usr/bin/python3 '+str(lifecycle)+' stop'
   atom(override,'[Service]\nExecStartPre=/usr/bin/python3 '+str(STATE/'runner.py')+' --recover-only\nExecStart=\nExecStart='+start+'\nExecStop=\nExecStop='+stop+'\n')
   run(['systemctl','daemon-reload'])
+ prepare_watch(installed_manager)
  # Baseline after stopping write-producing Manager and Agent, before stopping DB.
  stage('Backup: pausing application writes and capturing the database baseline')
  try:
+  report('Stop writers',agent=bool(agent))
   compose('stop','-t','60',*[s for s in services if s!='db'])
+  open_watch()
+  import datetime
+  stopped=inspect(manager)['State']['FinishedAt']
+  stop_time=int(datetime.datetime.fromisoformat(stopped.replace('Z','+00:00')).timestamp())
+  report('Database snapshot',stopped=stop_time,agent=bool(agent))
   db=inspect(m['database_id'])
   # Capture SQL through an ephemeral read-only process in the old image, sharing
   # only the existing DB network; no replacement stack or cloned database.
@@ -1079,6 +1273,7 @@ def main():
   require_source(policy,current,target,m['baseline'],refresh)
   if any(m['baseline'][key]!=preflight[key] for key in ('migrations','tableEngines','databaseVersion','innodbAvailable')):
    raise RuntimeError('Database prerequisites changed after upgrade preflight')
+  report('Stop database')
   compose('stop','-t','120','db')
   if inspect(m['database_id'])['State']['ExitCode']!=0:raise RuntimeError('Database did not shut down cleanly; cold backup refused')
   for c in cs:
@@ -1099,14 +1294,10 @@ def main():
   for i,p in enumerate(storage):
    log('Persistent storage archive '+str(i+1)+' of '+str(len(storage)))
    archive=backup/(str(i)+'.tar')
-   run(['tar','--xattrs','--acls','--numeric-owner','-cpf',str(archive),'-C',p,'.'])
-   # Verify readability, extraction and archive/source agreement while quiescent.
-   with tempfile.TemporaryDirectory(dir=STATE) as dest:
-    run(['tar','--xattrs','--acls','--numeric-owner','-xpf',str(archive),'-C',dest])
-    run(['tar','--compare','--numeric-owner','-f',str(archive),'-C',dest],capture=True)
-   run(['tar','--compare','--numeric-owner','-f',str(archive),'-C',p],capture=True)
+   m['hashes'][archive.name]=verified_archive(archive,p,i+1,len(storage),resources.get(p,"Storage"))
+  report('Check files')
   for p in backup.rglob('*'):
-   if p.is_file():m['hashes'][str(p.relative_to(backup))]=sha(p)
+   if p.is_file() and str(p.relative_to(backup)) not in m['hashes']:m['hashes'][str(p.relative_to(backup))]=sha(p)
   m['phase']='backed_up';atom(backup/'manifest.json',json.dumps(m));save(m)
  except BaseException as primary:
   # Keep recovery pending until restarted services have passed health checks.
@@ -1158,12 +1349,16 @@ def main():
   m['phase']='applying';save(m)
   atom(ROOT/'docker-compose.yml',json.dumps(new))
   if (ROOT/'docker-compose.vpn.yml').exists():(ROOT/'docker-compose.vpn.yml').unlink()
+  report('Start database')
   if m.get('database_reconfigured'):
    compose('up','-d','--no-deps','db');m['database_active_id']=cid('db');save(m)
   else:compose('start','db')
+  report('Start Manager')
+  close_watch()
   compose('up','-d','--no-deps','nyxguard-manager')
   # Recreate the Agent in the new Manager network namespace with existing storage.
   stage('Starting services')
+  if agent:report('Start VPN')
   if agent:compose('up','-d','--no-deps','--force-recreate','vpn-client-agent')
   health(m,policy.get('readiness'))
   verify_database_identity(m)
@@ -1199,6 +1394,7 @@ def main():
   if nginx_startup_mount and any(mount['Destination']==nginx_startup_mount['target'] for mount in inspect(cid('nyxguard-manager'))['Mounts']):
    raise RuntimeError('The legacy NGINX startup mount still masks packaged startup')
   if sha(pathlib.Path(vault))!=m['hashes']['files/'+str(files.index(vault))]:raise RuntimeError('Licensing vault key changed')
+  report('Data verified')
   atom(ROOT/'.version',target+'\n')
   atom(backup/'result.json',json.dumps({'result':'success','from':current,'to':target,'image':accepted,'database_container_preserved':not m.get('database_reconfigured',False),'volumes_preserved':True,'legacy_nginx_startup_mount_removed':bool(nginx_startup_mount)}))
 
@@ -1212,7 +1408,7 @@ def main():
    else:
     docker('cp',cid('nyxguard-manager')+':/app/internal/install-storage-host.py',str(installer))
     run(['python3',str(installer),str(ROOT),cid('nyxguard-manager')])
-  pending.unlink();log('Upgrade successful: '+current+' -> '+target+'. Persistent storage preserved; database engine prerequisites verified.')
+  pending.unlink();report('Completed');log('Upgrade successful: '+current+' -> '+target+'. Persistent storage preserved; database engine prerequisites verified.')
   log('Verified Manager image: '+accepted)
  except BaseException as primary:
   failed_stage=OPERATION
@@ -1227,6 +1423,8 @@ def main():
   raise
 
 if __name__=='__main__':
+ import atexit
+ atexit.register(close_watch)
  def interrupted(sig,frame):raise RuntimeError('Upgrade interrupted')
  signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted);signal.signal(signal.SIGHUP,interrupted)
  try:main()

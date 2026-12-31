@@ -5,6 +5,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 source=(ROOT/'update.sh').read_text().split("<<'NYXGUARD_HOST_UPGRADE_PY'\n",1)[1].split('\nNYXGUARD_HOST_UPGRADE_PY',1)[0]
 r={'__name__':'fixture','__file__':str(ROOT/'update.sh')};exec(compile(source,'update.sh','exec'),r)
 class Clock:
+ def time(self):return self.monotonic()
  def __init__(self):self.now=0
  def monotonic(self):return self.now
  def sleep(self,n):self.now+=n
