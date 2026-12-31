@@ -4,6 +4,14 @@ In Threat Activity, check the detection category, method, sanitized path and cli
 
 Monitoring mode on an application does not cancel global IP denies. Check Traffic Rules for the rule origin, scope and expiration before changing an application policy. Check manual address and country rules separately. An authenticated bypass for one check does not grant blanket access.
 
+## Checking effective enforcement
+
+Compare Traffic Rules with the current enforcement state in Threat Activity. Check that the policy is synchronized. A recorded detection can outlive a rule, and a rule can exist without retained detection evidence. A zero count for such a rule says nothing about requests outside the retained history.
+
+Automatic IP bans exclude recognized server addresses. Public address discovery has a time limit and can fail. Check the actual exemption status, especially after an address change. A network rule can still apply to the rest of the range. Manual denies and independent application checks continue to apply.
+
+When correlating public block messages with administrative events, use the deployment timezone and the offset for the event date. Check the deployment clock and timezone before comparing external logs.
+
 ## Bot Defence
 
 The old factory client list is recognized as a complete preset. If you need explicit client restrictions, review your custom list. For example, `deny:curl` rejects matching requests with 403 even when a crawler exception would otherwise apply. A client-name match alone does not ban the IP. Custom URI signatures can match query strings.
